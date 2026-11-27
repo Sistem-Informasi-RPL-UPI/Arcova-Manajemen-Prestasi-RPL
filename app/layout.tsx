@@ -1,19 +1,41 @@
+
 import type { Metadata } from "next";
 import "./globals.css";
 
+import Header from "@/component/Header";
+import Footer from "@/component/Footer";
+
 export const metadata: Metadata = {
-  title: "Next.js Fullstack CRUD - Prisma & API Routes",
-  description: "Setup Fullstack Next.js Frontend dan Backend dengan Prisma",
+  title: "Dashboard | Rekayasa Perangkat Lunak",
+  description:
+    "Wadah kolaborasi akademik dan portofolio mahasiswa Rekayasa Perangkat Lunak.",
 };
 
 export default function RootLayout({
   children,
-}: {
+}: Readonly<{
   children: React.ReactNode;
-}) {
+}>) {
   return (
-    <html lang="id" className="h-full antialiased">
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html lang="id">
+      <body className="min-h-screen bg-[#F2F3FF] antialiased">
+
+        <div className="flex min-h-screen flex-col">
+
+          {/* Header */}
+          <Header />
+
+          {/* Main Content */}
+          <main className="flex-1">
+            {children}
+          </main>
+
+          {/* Footer */}
+          <Footer />
+
+        </div>
+
+      </body>
     </html>
   );
 }
