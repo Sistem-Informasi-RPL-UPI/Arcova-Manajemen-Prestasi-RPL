@@ -7,35 +7,7 @@ export default function Home() {
 
       <main className="mx-auto max-w-[1440px] space-y-6">
 
-        {/* Welcome Section */}
-        <section className="flex flex-col items-start justify-between gap-5 rounded-xl bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:p-8">
 
-          <div>
-            <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">
-              Halo, Najwa Zahra!
-            </h1>
-
-            <div className="mt-3 flex flex-wrap gap-2">
-              <span className="rounded-full bg-sky-100 px-3 py-1 text-xs font-semibold text-sky-800">
-                Angkatan 2024
-              </span>
-
-              <span className="rounded-full bg-indigo-100 px-3 py-1 text-xs font-semibold text-indigo-800">
-                NIM: 2409812
-              </span>
-            </div>
-          </div>
-
-          {/* Point Card */}
-          <div className="flex h-20 w-32 flex-col items-center justify-center rounded-xl bg-[#1006C9] text-white">
-            <span className="text-xl font-bold">107</span>
-            <span className="text-xs">Poin</span>
-            <span className="text-[10px] text-indigo-200">
-              Target: 100
-            </span>
-          </div>
-
-        </section>
 
         {/* Dashboard Statistics */}
         <section className="grid grid-cols-1 gap-6 lg:grid-cols-5">

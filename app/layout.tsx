@@ -6,9 +6,9 @@ import Header from "@/component/Header";
 import Footer from "@/component/Footer";
 
 export const metadata: Metadata = {
-  title: "Dashboard | Rekayasa Perangkat Lunak",
+  title: "Rekayasa Perangkat Lunak | UPI Cibiru",
   description:
-    "Wadah kolaborasi akademik dan portofolio mahasiswa Rekayasa Perangkat Lunak.",
+    "Wadah kolaborasi akademik, repositori proyek rekayasa perangkat lunak terintegrasi, dan direktori portofolio mahasiswa Rekayasa Perangkat Lunak.",
 };
 
 export default function RootLayout({
@@ -19,14 +19,13 @@ export default function RootLayout({
   return (
     <html lang="id">
       <body className="min-h-screen bg-[#F2F3FF] antialiased">
-
         <div className="flex min-h-screen flex-col">
 
-          {/* Header */}
+          {/* Header: TopNav + Profile Mahasiswa */}
           <Header />
 
-          {/* Main Content */}
-          <main className="flex-1">
+          {/* Content setiap halaman */}
+          <main className="w-full flex-1">
             {children}
           </main>
 
@@ -34,7 +33,6 @@ export default function RootLayout({
           <Footer />
 
         </div>
-
       </body>
     </html>
   );
