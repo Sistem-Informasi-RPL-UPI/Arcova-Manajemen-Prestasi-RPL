@@ -1,16 +1,31 @@
-
 import Link from "next/link";
 import Image from "next/image";
 import TopNav from "./TopNav";
-import PointCard from "./PointCard";
+import TopNavAdmin from "./TopNavAdmin";
 
-export default function Header() {
+interface HeaderProps {
+  variant?: "user" | "admin";
+}
+
+export default function Header({ variant = "user" }: HeaderProps) {
+  const isAdmin = variant === "admin";
+
   return (
     <header className="w-full">
 
-      {/* Top Navigation */}
-      <div className="sticky top-0 z-50 border-b border-slate-200 bg-white">
-        <div className="relative mx-auto flex h-16 max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-12">
+        {/* Brand */}
+        <Link
+          href={isAdmin ? "/admin/manage/prestasi" : "/"}
+          className="flex items-center gap-3"
+        >
+          <Image
+            src="/LOGO RPL UPI.png"
+            alt="Logo RPL UPI"
+            width={45}
+            height={45}
+            className="h-10 w-10 shrink-0 object-contain"
+            priority
+          />
 
           <Link href="/" className="flex items-center gap-2">
             <Image
@@ -31,6 +46,9 @@ export default function Header() {
             <TopNav />
           </div>
 
+        {/* Navigation */}
+        <div className="absolute left-1/2 flex h-full -translate-x-1/2 items-center">
+          {isAdmin ? <TopNavAdmin /> : <TopNav />}
         </div>
       </div>
 
@@ -53,7 +71,6 @@ export default function Header() {
           </div>
 
           {/* Point Card Component */}
-          <PointCard />
 
         </div>
       </section>

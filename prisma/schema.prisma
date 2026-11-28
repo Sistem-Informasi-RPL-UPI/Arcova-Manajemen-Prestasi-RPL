@@ -6,9 +6,81 @@ datasource db {
   provider = "mysql"
 }
 
-model User {
-  id        Int      @id @default(autoincrement())
-  name      String
-  email     String   @unique
-  createdAt DateTime @default(now())
+enum CalculationMethod {
+  Matrix
+  Average
+}
+
+model MahasiswaExtend {
+  id            String @id @default(uuid())
+  nim           String @unique @db.VarChar(10)
+  totalPrestasi Int    @default(0) @map("total_prestasi") @db.UnsignedInt
+  poins         Int    @default(0) @db.UnsignedInt
+
+  achievements Achievement[]
+
+  @@map("mahasiswa_extend")
+}
+
+model CategoryGroup {
+  id    String @id @default(uuid())
+  title String @db.VarChar(100)
+  order Int    @default(0) @db.UnsignedSmallInt
+
+  categories Category[]
+
+  @@index([title, order])
+  @@map("category_group")
+}
+
+model Category {
+  id                String            @id @default(uuid())
+  groupId           String            @map("group_id")
+  title             String            @db.VarChar(150)
+  format            Json
+  calculationMethod CalculationMethod @map("calculation_method")
+  calculation       Json?
+
+  group        CategoryGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  achievements Achievement[]
+
+  @@unique([groupId, title])
+  @@map("category")
+}
+
+model Achievement {
+  id              String   @id @default(uuid())
+  categoryId      String   @map("category_id")
+  mahasiswaId     String   @map("mahasiswa_id")
+  poin            Int      @default(0) @db.UnsignedSmallInt
+  identifierMonth String   @map("identifier_month") @db.VarChar(7) // YYYY-MM
+  data            Json
+  createdAt       DateTime @default(now()) @map("created_at") @db.DateTime(0)
+
+  category  Category        @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  mahasiswa MahasiswaExtend @relation(fields: [mahasiswaId], references: [id], onDelete: Cascade)
+
+  @@index([categoryId])
+  @@index([mahasiswaId, identifierMonth])
+  @@map("achievement")
+}
+
+model Files {
+  id             String @id @default(uuid())
+  mimetypes      String @db.VarChar(10) // .png, .pdf, .jpg, .jpeg
+  attachmentPath String @map("attachment_path") @db.VarChar(500)
+
+  @@map("files")
+}
+
+model Contest {
+  id          String   @id @default(uuid()) @db.Char(36)
+  title       String   @db.VarChar(200)
+  deadline    DateTime @db.DateTime(0)
+  link        String   @db.VarChar(500)
+  thumbnail  String   @db.VarChar(500)
+  isDisplayed Boolean  @default(false) @map("is_displayed")
+
+  @@index([isDisplayed, deadline])
+  @@map("contest")
 }
