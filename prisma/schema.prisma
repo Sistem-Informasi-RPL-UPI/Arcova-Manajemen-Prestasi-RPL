@@ -18,14 +18,14 @@ model MahasiswaExtend {
   poins         Int    @default(0) @db.UnsignedInt
 
   achievements Achievement[]
-  
+
   @@map("mahasiswa_extend")
 }
 
 model CategoryGroup {
   id    String @id @default(uuid())
   title String @db.VarChar(100)
-  order Int    @db.UnsignedSmallInt @default(0)
+  order Int    @default(0) @db.UnsignedSmallInt
 
   categories Category[]
 
@@ -52,7 +52,7 @@ model Achievement {
   id              String   @id @default(uuid())
   categoryId      String   @map("category_id")
   mahasiswaId     String   @map("mahasiswa_id")
-  poin            Int      @db.UnsignedSmallInt @default(0)
+  poin            Int      @default(0) @db.UnsignedSmallInt
   identifierMonth String   @map("identifier_month") @db.VarChar(7) // YYYY-MM
   data            Json
   createdAt       DateTime @default(now()) @map("created_at") @db.DateTime(0)
@@ -78,6 +78,7 @@ model Contest {
   title       String   @db.VarChar(200)
   deadline    DateTime @db.DateTime(0)
   link        String   @db.VarChar(500)
+  thumbnail  String   @db.VarChar(500)
   isDisplayed Boolean  @default(false) @map("is_displayed")
 
   @@index([isDisplayed, deadline])

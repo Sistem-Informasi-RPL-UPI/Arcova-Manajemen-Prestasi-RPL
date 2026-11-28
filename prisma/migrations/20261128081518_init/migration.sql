@@ -62,6 +62,7 @@ CREATE TABLE `contest` (
     `title` VARCHAR(200) NOT NULL,
     `deadline` DATETIME(0) NOT NULL,
     `link` VARCHAR(500) NOT NULL,
+    `thumbnail` VARCHAR(500) NOT NULL,
     `is_displayed` BOOLEAN NOT NULL DEFAULT false,
 
     INDEX `contest_is_displayed_deadline_idx`(`is_displayed`, `deadline`),

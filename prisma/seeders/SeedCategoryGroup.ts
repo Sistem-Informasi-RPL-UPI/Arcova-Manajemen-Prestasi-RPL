@@ -17,7 +17,7 @@ export const CATEGORY_GROUP_IDS = {
 export const categoryGroupData = [
   {
     id: CATEGORY_GROUP_IDS.group1,
-    title: "Pengalaman Belajar dan Prestasi dari Kompetensi", // Maksimal 100 karakter
+    title: "Pengalaman Belajar dan Prestasi dari Kompetensi",
     order: 1,
   },
   {
