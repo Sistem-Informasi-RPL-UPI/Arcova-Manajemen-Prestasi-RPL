@@ -4,35 +4,19 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-interface TopNavProps {
-  variant: "admin" | "user";
-}
+const navItems = [
+  {
+    label: "Dashboard",
+    href: "/dashboard",
+  },
+  {
+    label: "Manage",
+    href: "/manage",
+  },
+];
 
-export default function TopNav({ variant }: TopNavProps) {
+export default function TopNav() {
   const pathname = usePathname().toLowerCase();
-
- const navItems =
-  variant === "admin"
-    ? [
-        {
-          label: "Manage Prestasi",
-          href: "/admin/manage/prestasi",
-        },
-        {
-          label: "Manage Lomba",
-          href: "/admin/manage/lomba",
-        },
-      ]
-    : [
-        {
-          label: "Dashboard",
-          href: "/",
-        },
-        {
-          label: "Manage",
-          href: "/manage",
-        },
-      ];
 
   return (
     <nav className="flex h-full items-center gap-5 sm:gap-8">
