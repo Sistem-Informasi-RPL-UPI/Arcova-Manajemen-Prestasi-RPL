@@ -7,11 +7,11 @@ export const metadata: Metadata = {
   description: "Manajemen Prestasi RPL",
 };
 
+// Header dan Footer dipindah ke layout per grup rute:
+// app/(public)/layout.tsx (landing) dan app/(app)/layout.tsx (dashboard, manage, form, admin).
 export default function RootLayout({
   children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+}: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="id">
       <body>
