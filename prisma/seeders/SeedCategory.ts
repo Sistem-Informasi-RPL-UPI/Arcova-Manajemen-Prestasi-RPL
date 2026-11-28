@@ -1,4 +1,8 @@
-import { CalculationMethod, type Prisma, type PrismaClient } from "@prisma/client";
+import {
+  CalculationMethod,
+  type Prisma,
+  type PrismaClient,
+} from "@prisma/client";
 import { CATEGORY_GROUP_IDS } from "./SeedCategoryGroup";
 
 /**
@@ -11,9 +15,11 @@ import { CATEGORY_GROUP_IDS } from "./SeedCategoryGroup";
  * - `format` & `calculation` berbentuk JSON dan dapat disesuaikan dengan kebutuhan form/penilaian.
  */
 export const CATEGORY_IDS = {
-  lombaNasional: "30000000-0000-4000-8000-000000000001",
-  jurnalIlmiah: "30000000-0000-4000-8000-000000000002",
-  ketuaOrganisasi: "30000000-0000-4000-8000-000000000003",
+  hargaSatuanPengalamanBelajarKompetensi: "30000000-0000-4000-8000-000000000001",
+  sertifikatKompetensiKerja: "30000000-0000-4000-8000-000000000002",
+  pengakuanBelajarKepanitiaan: "30000000-0000-4000-8000-000000000003",
+  kegiatanPelatihanWorkshop: "30000000-0000-4000-8000-000000000003",
+  pengakuanJabatanOrganisasi: "30000000-0000-4000-8000-000000000003",
 } as const;
 
 export const categoryData: Array<{
@@ -25,85 +31,375 @@ export const categoryData: Array<{
   calculation: Prisma.InputJsonValue;
 }> = [
   {
-    id: CATEGORY_IDS.lombaNasional,
+    id: CATEGORY_IDS.hargaSatuanPengalamanBelajarKompetensi,
     groupId: CATEGORY_GROUP_IDS.group1,
-    title: "Lomba Akademik / Non-Akademik",
+    title: "Harga Satuan Pengalaman Belajar dari Kompetensi",
     format: {
-      fields: [
-        { name: "nama_lomba", label: "Nama Lomba", type: "text", required: true },
-        {
-          name: "tingkat",
-          label: "Tingkat",
-          type: "select",
-          options: ["Regional", "Nasional", "Internasional"],
-          required: true,
+      "Tim Pemain": {
+        questionType: "dropdown",
+        showInTable: true,
+        payload: [
+          { value: "Individual", poin: 30 },
+          { value: "Beregu", poin: 50 },
+        ],
+      },
+      "Nama Kegiatan Kompetensi": {
+        questionType: "input_text",
+        showInTable: true,
+      },
+      Penyelenggara: {
+        questionType: "input_text",
+        showInTable: true,
+      },
+      "Peserta / Mahasiswa": {
+        questionType: "table_data",
+        showConditional: { "Tim Pemain": "Beregu" },
+        matchTo: "mahasiswa",
+        column: {
+          NIM: { type: "string", unique: true },
+          Posisi: { type: "enum", value: ["Ketua", "Anggota"] },
         },
-        {
-          name: "peringkat",
-          label: "Peringkat",
-          type: "select",
-          options: ["Juara 1", "Juara 2", "Juara 3", "Finalis"],
-          required: true,
+      },
+      "Dosen Pembimbing": {
+        questionType: "table_data",
+        matchTo: "dosen",
+        column: {
+          NIP: { type: "string", unique: true },
         },
-        { name: "sertifikat", label: "File Sertifikat", type: "file", required: true },
+      },
+      "Durasi Waktu": {
+        questionType: "dropdown",
+        payload: [
+          { value: "<3 Bulan", poin: 50 },
+          { value: "3-6 Bulan", poin: 70 },
+          { value: ">6 Bulan", poin: 100 },
+        ],
+      },
+      "Level Event": {
+        questionType: "dropdown",
+        payload: [
+          { value: "Kabupaten/Kota", poin: 20 },
+          { value: "Provinsi", poin: 30 },
+          { value: "Nasional", poin: 40 },
+          { value: "ASEAN", poin: 50 },
+          { value: "Asia", poin: 60 },
+          { value: "Dunia", poin: 70 },
+        ],
+      },
+      "Prestasi/Luaran": {
+        questionType: "dropdown",
+        payload: [
+          { value: "Lolos Babak Kualifikasi", poin: 50 },
+          { value: "Juara IV", poin: 50 },
+          { value: "Juara III", poin: 80 },
+          { value: "Juara II", poin: 90 },
+          { value: "Juara I", poin: 100 },
+        ],
+      },
+      "Kategori Event": {
+        questionType: "dropdown",
+        payload: [
+          { value: "Multi-event umum", poin: 80 },
+          { value: "Multi-event khusus", poin: 70 },
+          { value: "Single-event umum", poin: 70 },
+          { value: "Single-event khusus", poin: 60 },
+        ],
+      },
+      "Relevansi Bidang Ilmu": {
+        questionType: "dropdown",
+        payload: [
+          { value: "Tidak Relevan", poin: 20 },
+          { value: "Kurang Relevan", poin: 30 },
+          { value: "Relevan", poin: 50 },
+          { value: "Sangat Relevan", poin: 80 },
+        ],
+      },
+      "Kontribusi IKU": {
+        questionType: "dropdown",
+        payload: [
+          { value: "Tidak menunjang IKU", poin: 30 },
+          { value: "Menunjang IKU", poin: 100 },
+        ],
+      },
+      "Bukti Perolehan Juara": { questionType: "upload" },
+      "Dokumentasi Keikutsertaan": { questionType: "upload" },
+      "Bukti Pengumuman": { questionType: "upload" },
+      "Surat Tugas": { questionType: "upload" },
+    },
+    calculationMethod: CalculationMethod.Average,
+    calculation: {
+      items: [
+        "Durasi Waktu",
+        "Level Event",
+        "Tim Pemain",
+        "Prestasi/Luaran",
+        "Kategori Event",
+        "Relevansi Bidang Ilmu",
+        "Kontribusi IKU",
       ],
+    },
+  },
+  {
+    id: CATEGORY_IDS.sertifikatKompetensiKerja,
+    groupId: CATEGORY_GROUP_IDS.group1,
+    title: "Sertifikat Kompetensi Kerja",
+    format: {
+      "Nama Sertifikat": {
+        questionType: "input_text",
+        showInTable: true,
+      },
+      "Nama Lembaga": {
+        questionType: "input_text",
+        showInTable: true,
+      },
+      "Kategori Peserta": {
+        questionType: "dropdown",
+        payload: [{ value: "Perorangan" }, { value: "Beregu / Tim" }],
+      },
+      "Tanggal Sertifikasi": {
+        questionType: "input_date",
+        showInTable: true,
+      },
+      "Level Event": {
+        questionType: "dropdown",
+        payload: [
+          { value: "Nasional", poin: 25 },
+          { value: "Internasional", poin: 50 },
+        ],
+      },
+      "Relevansi Bidang Ilmu": {
+        questionType: "dropdown",
+        payload: [
+          { value: "Tidak Relevan", poin: 10 },
+          { value: "Kurang Relevan", poin: 20 },
+          { value: "Relevan", poin: 40 },
+          { value: "Sangat Relevan", poin: 50 },
+        ],
+      },
+      "Kontribusi IKU": {
+        questionType: "dropdown",
+        payload: [
+          { value: "Tidak menunjang IKU", poin: 10 },
+          { value: "Menunjang IKU", poin: 20 },
+        ],
+      },
+      "Peserta / Mahasiswa": {
+        questionType: "table_data",
+        showConditional: { "Kategori Peserta": "Beregu / Tim" },
+        matchTo: "mahasiswa",
+        column: {
+          NIM: { type: "string", unique: true },
+          Posisi: { type: "enum", value: ["Ketua", "Anggota"] },
+        },
+      },
+      "Dosen Pembimbing": {
+        questionType: "table_data",
+        matchTo: "dosen",
+        column: {
+          NIP: { type: "string", unique: true },
+        },
+      },
+      "File Sertifikat": { questionType: "upload" },
+      "Portofolio Pengakuan Pengalaman Belajar": { questionType: "upload" },
+    },
+    calculationMethod: CalculationMethod.Average,
+    calculation: {
+      items: ["Level Event", "Relevansi Bidang Ilmu", "Kontribusi IKU"],
+    },
+  },
+  {
+    id: CATEGORY_IDS.pengakuanBelajarKepanitiaan,
+    groupId: CATEGORY_GROUP_IDS.group1,
+    title: "Pengakuan Belajar dari Kepanitiaan",
+    format: {
+      "Kategori Peserta": {
+        questionType: "dropdown",
+        payload: [{ value: "Perorangan" }, { value: "Beregu/Tim" }],
+      },
+      "Nama Kepanitiaan": {
+        questionType: "input_text",
+        showInTable: true,
+      },
+      "Nama Penyelenggara": {
+        questionType: "input_text",
+        showInTable: true,
+      },
+      "Lingkup Kepanitiaan": {
+        questionType: "dropdown",
+        payload: [
+          {
+            value:
+              "Kegiatan keorganisasian mahasiswa (semua level) dan program studi",
+          },
+          { value: "Kegiatan tingkat fakultas dan organisasi" },
+          { value: "Kegiatan tingkat kabupaten/kota" },
+          { value: "Kegiatan tingkat provinsi" },
+          { value: "Kegiatan tingkat nasional" },
+          { value: "Kegiatan tingkat internasional" },
+        ],
+      },
+      "Relevansi Bidang Ilmu": {
+        questionType: "dropdown",
+        payload: [
+          { value: "Tidak Relevan" },
+          { value: "Kurang Relevan" },
+          { value: "Relevan" },
+        ],
+      },
+      "Peserta / Mahasiswa": {
+        questionType: "table_data",
+        showConditional: { "Kategori Peserta": "Beregu/Tim" },
+        matchTo: "mahasiswa",
+        column: {
+          NIM: { type: "string", unique: true },
+          Posisi: { type: "enum", value: ["Ketua", "Anggota"] },
+        },
+      },
+      "Dosen Pembimbing": {
+        questionType: "table_data",
+        matchTo: "dosen",
+        column: {
+          NIP: { type: "string", unique: true },
+        },
+      },
+      "Surat Tugas Kepanitiaan / Sertifikat + Foto Kegiatan": {
+        questionType: "upload",
+      },
     },
     calculationMethod: CalculationMethod.Matrix,
     calculation: {
-      matrix: {
-        Internasional: { "Juara 1": 100, "Juara 2": 85, "Juara 3": 70, Finalis: 40 },
-        Nasional: { "Juara 1": 75, "Juara 2": 60, "Juara 3": 50, Finalis: 25 },
-        Regional: { "Juara 1": 50, "Juara 2": 40, "Juara 3": 30, Finalis: 15 },
+      "Kegiatan keorganisasian mahasiswa (semua level) dan program studi": {
+        "Tidak Relevan": 1,
+        "Kurang Relevan": 2,
+        Relevan: 3,
+      },
+      "Kegiatan tingkat fakultas dan organisasi": {
+        "Tidak Relevan": 2,
+        "Kurang Relevan": 3,
+        Relevan: 5,
+      },
+      "Kegiatan tingkat kabupaten/kota": {
+        "Tidak Relevan": 3,
+        "Kurang Relevan": 5,
+        Relevan: 7,
+      },
+      "Kegiatan tingkat provinsi": {
+        "Tidak Relevan": 4,
+        "Kurang Relevan": 5,
+        Relevan: 7,
+      },
+      "Kegiatan tingkat nasional": {
+        "Tidak Relevan": 7,
+        "Kurang Relevan": 10,
+        Relevan: 15,
+      },
+      "Kegiatan tingkat internasional": {
+        "Tidak Relevan": 10,
+        "Kurang Relevan": 15,
+        Relevan: 20,
       },
     },
   },
   {
-    id: CATEGORY_IDS.jurnalIlmiah,
-    groupId: CATEGORY_GROUP_IDS.group2,
-    title: "Publikasi Jurnal Ilmiah",
+    id: CATEGORY_IDS.kegiatanPelatihanWorkshop,
+    groupId: CATEGORY_GROUP_IDS.group1,
+    title: "Kegiatan Pelatihan dan Workshop",
     format: {
-      fields: [
-        { name: "judul_artikel", label: "Judul Artikel", type: "text", required: true },
-        { name: "nama_jurnal", label: "Nama Jurnal", type: "text", required: true },
-        {
-          name: "indeksasi",
-          label: "Indeksasi",
-          type: "select",
-          options: ["Scopus", "Sinta 1-2", "Sinta 3-6"],
-          required: true,
-        },
-        { name: "nilai_reviewer", label: "Nilai Reviewer", type: "number", required: false },
-      ],
+      "Nama Pelatihan / Workshop": {
+        questionType: "input_text",
+        showInTable: true,
+      },
+      "Durasi Waktu": {
+        questionType: "dropdown",
+        payload: [
+          { value: "10 - 15 jam", poin: 10 },
+          { value: "16 - 24 jam", poin: 20 },
+          { value: "25 - 32 jam", poin: 30 },
+          { value: "33 - 40 jam", poin: 40 },
+          { value: "> 40 jam", poin: 50 },
+        ],
+      },
+      "Level Kegiatan": {
+        questionType: "dropdown",
+        showInTable: true,
+        payload: [
+          { value: "Fakultas / Kabupaten / Kota", poin: 20 },
+          { value: "Universitas / Provinsi", poin: 30 },
+          { value: "Nasional", poin: 40 },
+          { value: "Internasional", poin: 50 },
+        ],
+      },
+      "Relevansi Bidang Ilmu": {
+        questionType: "dropdown",
+        payload: [
+          { value: "Kurang Relevan", poin: 30 },
+          { value: "Relevan", poin: 50 },
+        ],
+      },
+      "Bukti Hasil Karya": { questionType: "upload" },
+      "Dokumentasi Keikutsertaan": { questionType: "upload" },
     },
     calculationMethod: CalculationMethod.Average,
     calculation: {
-      weights: { Scopus: 100, "Sinta 1-2": 75, "Sinta 3-6": 50 },
+      items: ["Durasi Waktu", "Level Kegiatan", "Relevansi Bidang Ilmu"],
     },
   },
   {
-    id: CATEGORY_IDS.ketuaOrganisasi,
-    groupId: CATEGORY_GROUP_IDS.group3,
-    title: "Kepengurusan Organisasi Mahasiswa",
+    id: CATEGORY_IDS.pengakuanJabatanOrganisasi,
+    groupId: CATEGORY_GROUP_IDS.group1,
+    title: "Pengakuan Jabatan dalam Organisasi",
     format: {
-      fields: [
-        { name: "nama_organisasi", label: "Nama Organisasi", type: "text", required: true },
-        {
-          name: "jabatan",
-          label: "Jabatan",
-          type: "select",
-          options: ["Ketua", "Wakil Ketua", "Sekretaris/Bendahara", "Anggota"],
-          required: true,
-        },
-        { name: "periode", label: "Periode Jabatan", type: "text", required: true },
-      ],
+      "Jabatan dalam Organisasi": {
+        questionType: "dropdown",
+        showInTable: true,
+        payload: [
+          { value: "Ketua" },
+          { value: "Wakil Ketua,Ketua-1,Ketua-2,Ketua Bidang" },
+          { value: "Sekretaris dan Wakil Sekretaris" },
+          { value: "Bendahara dan Wakil Bendahara" },
+          { value: "Anggota Aktif" },
+        ],
+      },
+      "Nama Organisasi": {
+        questionType: "input_text",
+        showInTable: true,
+      },
+      "Relevansi Bidang Ilmu": {
+        questionType: "dropdown",
+        payload: [
+          { value: "Tidak Relevan" },
+          { value: "Kurang Relevan" },
+          { value: "Relevan" },
+        ],
+      },
+      "Surat Ketetapan (SK) Kepengurusan": { questionType: "upload" },
     },
     calculationMethod: CalculationMethod.Matrix,
     calculation: {
-      matrix: {
-        Ketua: 50,
-        "Wakil Ketua": 40,
-        "Sekretaris/Bendahara": 35,
-        Anggota: 20,
+      Ketua: {
+        "Tidak Relevan": 10,
+        "Kurang Relevan": 15,
+        Relevan: 20,
+      },
+      "Wakil Ketua,Ketua-1,Ketua-2,Ketua Bidang": {
+        "Tidak Relevan": 5,
+        "Kurang Relevan": 10,
+        Relevan: 15,
+      },
+      "Sekretaris dan Wakil Sekretaris": {
+        "Tidak Relevan": 5,
+        "Kurang Relevan": 10,
+        Relevan: 15,
+      },
+      "Bendahara dan Wakil Bendahara": {
+        "Tidak Relevan": 5,
+        "Kurang Relevan": 10,
+        Relevan: 15,
+      },
+      "Anggota Aktif": {
+        "Tidak Relevan": 0,
+        "Kurang Relevan": 5,
+        Relevan: 10,
       },
     },
   },

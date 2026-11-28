@@ -1,0 +1,54 @@
+import { prisma } from "@/lib/prisma";
+import type { Lomba, LandingData } from "@/types/landing";
+import { buildTop10 } from "@/lib/portfolio/aggregate";
+import { angkatanDariNim, tanggalJakarta } from "@/lib/portfolio/mappers";
+
+export async function getLandingData(): Promise<LandingData> {
+  const [grouped, contests] = await Promise.all([
+    // Satu baris per mahasiswa (hanya agregat), bukan semua achievement.
+    prisma.achievement.groupBy({
+      by: ["mahasiswaId"],
+      _sum: { poin: true },
+      _count: { _all: true },
+    }),
+    prisma.contest.findMany({
+      where: { isDisplayed: true, deadline: { gte: new Date() } },
+      orderBy: { deadline: "asc" },
+      take: 10,
+    }),
+  ]);
+
+  const mhs = await prisma.mahasiswaExtend.findMany({
+    where: { id: { in: grouped.map((g) => g.mahasiswaId) } },
+    select: { id: true, nim: true },
+  });
+  const nimById = new Map(mhs.map((m) => [m.id, m.nim]));
+
+  // TODO (Auth/SSO): nama asli belum ada di schema; sementara "Mahasiswa <NIM>".
+  const top10 = buildTop10(
+    grouped.flatMap((g) => {
+      const nim = nimById.get(g.mahasiswaId);
+      if (!nim) return [];
+      return [
+        {
+          profileId: g.mahasiswaId,
+          nim,
+          nama: `Mahasiswa ${nim}`,
+          angkatan: angkatanDariNim(nim),
+          totalPoin: g._sum.poin ?? 0,
+          jumlahPortofolio: g._count._all,
+        },
+      ];
+    }),
+  );
+
+  const lomba: Lomba[] = contests.map((c) => ({
+    id: c.id,
+    title: c.title,
+    tanggal: tanggalJakarta(c.deadline),
+    posterUrl: c.thumbnail || undefined,
+    link: c.link,
+  }));
+
+  return { top10, lomba };
+}
