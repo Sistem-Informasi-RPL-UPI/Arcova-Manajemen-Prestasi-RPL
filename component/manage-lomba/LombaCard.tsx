@@ -1,4 +1,3 @@
-
 import type { Lomba } from "@/Data/admin-lomba/lombaData";
 
 interface LombaCardProps {
@@ -15,20 +14,48 @@ const bannerStyles = {
   dark: "bg-gradient-to-br from-[#182235] to-[#171638]",
 };
 
+// Judul banner khusus untuk 4 data awal (berdasarkan kode)
+const bannerTitles: Record<string, string> = {
+  "LMB-001": "IEEExtreme 20.0",
+  "LMB-002": "SMART IT COMPETITION 2026",
+  "LMB-003": "GEMASTIK XVIII",
+  "LMB-004": "RPL HACKATHON & DESIGN FEST",
+};
+
 export default function LombaCard({
   lomba,
   onEdit,
   onDelete,
   onToggle,
 }: LombaCardProps) {
+  const hasPoster = !!lomba.poster;
+  const isSeed = lomba.code in bannerTitles;
+  const bannerTitle = bannerTitles[lomba.code] ?? lomba.title;
+
   return (
     <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
       {/* Banner */}
       <div
-        className={`relative flex h-44 flex-col items-center justify-center px-5 text-center text-white ${bannerStyles[lomba.banner]}`}
+        className={`relative flex h-44 flex-col items-center justify-center overflow-hidden px-5 text-center text-white ${
+          hasPoster ? "bg-slate-900" : bannerStyles[lomba.banner]
+        }`}
       >
+        {/* Poster (kalau ada) */}
+        {hasPoster && (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={lomba.poster}
+              alt={lomba.title}
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+            {/* gradien gelap tipis supaya badge tetap terbaca */}
+            <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-black/20" />
+          </>
+        )}
+
         <span
-          className={`absolute left-4 top-4 rounded-full px-3 py-1 text-[10px] font-semibold ${
+          className={`absolute left-4 top-4 z-10 rounded-full px-3 py-1 text-[10px] font-semibold ${
             lomba.status === "tayang"
               ? "bg-emerald-500 text-white"
               : "bg-amber-500 text-white"
@@ -37,64 +64,63 @@ export default function LombaCard({
           {lomba.status === "tayang" ? "● Tayang" : "Draft"}
         </span>
 
-        <span className="absolute right-4 top-4 rounded bg-black/30 px-2 py-1 text-[10px] font-semibold">
+        <span className="absolute right-4 top-4 z-10 rounded bg-black/30 px-2 py-1 text-[10px] font-semibold">
           {lomba.code}
         </span>
 
-        {lomba.banner === "blue" && (
-          <span className="mb-2 rounded-full bg-white/15 px-3 py-1 text-[10px]">
-            {"</>"} ⚙
-          </span>
-        )}
+        {/* Konten banner (hanya kalau tidak ada poster) */}
+        {!hasPoster && (
+          <>
+            {lomba.banner === "blue" && (
+              <span className="relative mb-2 rounded-full bg-white/15 px-3 py-1 text-[10px]">
+                {"</>"} ⚙
+              </span>
+            )}
 
-        {lomba.banner === "green" && (
-          <span className="mb-2 rounded bg-black/15 px-3 py-1 text-[10px] font-bold tracking-wider">
-            {lomba.category}
-          </span>
-        )}
+            {lomba.banner === "green" && (
+              <span className="relative mb-2 rounded bg-black/15 px-3 py-1 text-[10px] font-bold tracking-wider">
+                {lomba.category}
+              </span>
+            )}
 
-        {lomba.banner === "navy" && (
-          <span className="mb-2 text-3xl">🏆</span>
-        )}
+            {lomba.banner === "navy" && (
+              <span className="relative mb-2 text-3xl">🏆</span>
+            )}
 
-        {lomba.banner === "dark" && (
-          <span className="mb-2 rounded bg-white/10 px-3 py-1 text-[10px]">
-            ▣ {lomba.category}
-          </span>
-        )}
+            {lomba.banner === "dark" && (
+              <span className="relative mb-2 rounded bg-white/10 px-3 py-1 text-[10px]">
+                ▣ {lomba.category}
+              </span>
+            )}
 
-        <h3 className="max-w-sm text-lg font-bold leading-tight">
-          {lomba.banner === "blue"
-            ? "IEEExtreme 20.0"
-            : lomba.banner === "green"
-              ? "SMART IT COMPETITION 2026"
-              : lomba.banner === "navy"
-                ? "GEMASTIK XVIII"
-                : "RPL HACKATHON & DESIGN FEST"}
-        </h3>
+            <h3 className="relative line-clamp-3 max-w-sm text-lg font-bold leading-tight">
+              {bannerTitle}
+            </h3>
 
-        {lomba.banner === "blue" && (
-          <span className="mt-2 rounded-full bg-yellow-400 px-3 py-1 text-[10px] font-bold text-slate-900">
-            {lomba.category}
-          </span>
-        )}
+            {lomba.banner === "blue" && (
+              <span className="relative mt-2 rounded-full bg-yellow-400 px-3 py-1 text-[10px] font-bold text-slate-900">
+                {lomba.category}
+              </span>
+            )}
 
-        {lomba.banner === "green" && (
-          <span className="mt-2 rounded-full bg-white px-3 py-1 text-[10px] font-bold text-emerald-700">
-            TOTAL HADIAH Rp10.000.000
-          </span>
-        )}
+            {isSeed && lomba.banner === "green" && (
+              <span className="relative mt-2 rounded-full bg-white px-3 py-1 text-[10px] font-bold text-emerald-700">
+                TOTAL HADIAH Rp10.000.000
+              </span>
+            )}
 
-        {lomba.banner === "navy" && (
-          <span className="mt-2 text-[10px] text-blue-100">
-            Pagelaran Mahasiswa Nasional Bidang TIK
-          </span>
-        )}
+            {isSeed && lomba.banner === "navy" && (
+              <span className="relative mt-2 text-[10px] text-blue-100">
+                Pagelaran Mahasiswa Nasional Bidang TIK
+              </span>
+            )}
 
-        {lomba.banner === "dark" && (
-          <span className="mt-2 text-[10px] text-slate-300">
-            Universitas Pendidikan Indonesia • Cibiru
-          </span>
+            {isSeed && lomba.banner === "dark" && (
+              <span className="relative mt-2 text-[10px] text-slate-300">
+                Universitas Pendidikan Indonesia • Cibiru
+              </span>
+            )}
+          </>
         )}
       </div>
 

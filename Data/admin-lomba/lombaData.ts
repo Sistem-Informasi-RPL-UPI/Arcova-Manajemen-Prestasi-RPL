@@ -1,4 +1,3 @@
-
 export type LombaStatus = "tayang" | "draft";
 
 export interface Lomba {
@@ -11,6 +10,7 @@ export interface Lomba {
   link: string;
   status: LombaStatus;
   banner: "blue" | "green" | "navy" | "dark";
+  poster?: string;
 }
 
 export const initialLombaData: Lomba[] = [
