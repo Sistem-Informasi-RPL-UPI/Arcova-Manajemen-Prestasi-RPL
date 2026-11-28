@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 
 import Hero from "@/component/landing/Hero";
@@ -8,20 +9,30 @@ import Faq from "@/component/landing/Faq";
 import CtaSection from "@/component/landing/CtaSection";
 
 import { beritaRpl } from "@/lib/data";
-import { mockLomba, mockTop10 } from "@/lib/mock-landing";
+import { getLandingData } from "@/lib/services/landingService";
 
 export const metadata: Metadata = {
   title: "Portofolio Mahasiswa | Rekayasa Perangkat Lunak",
 };
 
+async function TopDanLomba() {
+  const { top10, lomba } = await getLandingData();
+  return (
+    <>
+      <Top10 students={top10} />
+      <BeritaSection items={beritaRpl} />
+      <LombaSection items={lomba} />
+    </>
+  );
+}
+
 export default function LandingPage() {
-  // TODO (tugas Integrasi Landing): ganti mockTop10 dan mockLomba dengan data dari API.
   return (
     <>
       <Hero />
-      <Top10 students={mockTop10} />
-      <BeritaSection items={beritaRpl} />
-      <LombaSection items={mockLomba} />
+      <Suspense fallback={<div className="mx-auto h-96 max-w-6xl animate-pulse rounded-xl bg-white" />}>
+        <TopDanLomba />
+      </Suspense>
       <Faq />
       <CtaSection />
     </>

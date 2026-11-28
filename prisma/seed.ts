@@ -4,6 +4,7 @@ import { seedMahasiswaExtend } from "./seeders/SeedMahasiswaExtend";
 import { seedCategoryGroup } from "./seeders/SeedCategoryGroup";
 import { seedCategory } from "./seeders/SeedCategory";
 import { seedAchievement } from "./seeders/SeedAchievement";
+import { seedFiles } from "./seeders/SeedFiles";
 import { seedContest } from "./seeders/SeedContest";
 
 /**
@@ -24,6 +25,7 @@ async function main(): Promise<void> {
   await seedAchievement(prisma);
 
   // 4. Tabel independen lainnya
+  await seedFiles(prisma);
   await seedContest(prisma);
 
   console.log("\nSemua seeder berhasil dijalankan!");

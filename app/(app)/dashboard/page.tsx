@@ -1,8 +1,28 @@
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import DashboardView from "@/component/dashboard/DashboardView";
+import { getDashboardData } from "@/lib/services/dashboardService";
+import { getCurrentNim } from "@/lib/auth-stub";
 
-import Link from "next/link";
+export const metadata: Metadata = { title: "Dashboard | Portofolio Mahasiswa" };
 
-export default function Home() {
+async function DashboardContent() {
+  // Dipanggil langsung di server (tanpa fetch ke /api/dashboard sendiri).
+  // TODO (Integrasi Dashboard): getCurrentNim() diganti sesi login dari Auth.
+  const data = await getDashboardData({ nim: getCurrentNim() });
+  if (!data) {
+    return (
+      <p className="rounded-xl bg-white p-8 text-center text-slate-600 shadow-sm">
+        Data portofolio belum tersedia untuk akun ini.
+      </p>
+    );
+  }
+  return <DashboardView data={data} />;
+}
+
+export default function DashboardPage() {
   return (
+<<<<<<< HEAD
     <div className="min-h-screen bg-[#F2F3FF] px-5 py-6 sm:px-8 lg:px-12">
 
       <main className="mx-auto max-w-[1440px] space-y-6">
@@ -160,6 +180,13 @@ export default function Home() {
 
         </section>
 
+=======
+    <div className="px-5 py-6 sm:px-8 lg:px-12">
+      <main className="mx-auto max-w-[1440px]">
+        <Suspense fallback={<div className="h-64 animate-pulse rounded-xl bg-white" />}>
+          <DashboardContent />
+        </Suspense>
+>>>>>>> staging
       </main>
     </div>
   );

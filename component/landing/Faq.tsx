@@ -1,30 +1,25 @@
-/**
- * FAQ memakai <details> bawaan HTML, jadi tidak butuh JavaScript.
- * Pertanyaan sengaja disesuaikan dengan konsep sistem (tanpa verifikasi admin,
- * bukan pengganti SIAK). Silakan ubah isinya.
- */
+/** FAQ landing page: tiga pertanyaan sesuai desain UI. */
 const faqs = [
   {
-    q: "Apakah seluruh data portofolio dapat diakses secara publik?",
-    a: "Profil mahasiswa bisa dibuka pengunjung dalam tampilan baca saja. Yang ditampilkan hanya informasi dasar, total poin, dan daftar kegiatan. Berkas bukti tidak ditampilkan.",
+    q: "Apakah seluruh data karya dapat diakses secara publik?",
+    a: "Tidak seluruhnya. Pengunjung hanya dapat melihat informasi profil dan portofolio yang ditampilkan secara publik. Berkas bukti pribadi tidak ditampilkan.",
   },
   {
-    q: "Apakah sistem ini menggantikan SIAK UPI?",
-    a: "Tidak. Pelaporan prestasi resmi tetap dilakukan melalui SIAK sesuai prosedur UPI. Sistem ini membantu mengelola portofolio dan melihat perolehan poin berdasarkan pedoman.",
+    q: "Kapan batas waktu pengunggahan dan revisi berkas?",
+    a: "Pengelolaan dan pembaruan portofolio dapat dilakukan mahasiswa melalui menu Manage. Perhatikan ketentuan dan jadwal resmi yang ditetapkan oleh program studi.",
   },
   {
-    q: "Bagaimana poin dihitung?",
-    a: "Poin dihitung otomatis dari isian tiap kategori mengikuti aturan pedoman UPI, lalu dijumlahkan menjadi total poin di dashboard.",
-  },
-  {
-    q: "Bagaimana mengubah atau menghapus data portofolio?",
-    a: "Masuk, buka menu Manage, pilih kategori, lalu gunakan tombol Edit atau Hapus pada baris data. Poin dihitung ulang otomatis.",
+    q: "Apa perbedaan fungsi pengunggahan portofolio mahasiswa?",
+    a: "Portofolio digunakan untuk mendokumentasikan pengalaman, kegiatan, dan prestasi mahasiswa serta membantu memperkirakan poin berdasarkan pedoman. Pelaporan prestasi resmi tetap mengikuti prosedur SIAK UPI.",
   },
 ];
 
 export default function Faq() {
   return (
-    <section id="faq" className="mx-auto max-w-[1440px] scroll-mt-24 px-5 py-14 sm:px-8 lg:px-12">
+    <section
+      id="faq"
+      className="mx-auto max-w-[1440px] scroll-mt-24 px-5 py-14 sm:px-8 lg:px-12"
+    >
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_2fr]">
         <div>
           <p className="text-xs font-bold uppercase tracking-widest text-[#1006C9]">
@@ -39,18 +34,27 @@ export default function Faq() {
         </div>
 
         <div className="space-y-3">
-          {faqs.map((f) => (
+          {faqs.map((faq) => (
             <details
-              key={f.q}
+              key={faq.q}
               className="group rounded-lg border border-slate-200 bg-white px-5 py-4 open:shadow-sm"
             >
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-slate-900 [&::-webkit-details-marker]:hidden">
-                {f.q}
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0 text-slate-500 transition-transform group-open:rotate-180" aria-hidden="true">
+                {faq.q}
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-4 w-4 shrink-0 text-slate-500 transition-transform group-open:rotate-180"
+                  aria-hidden="true"
+                >
                   <path d="M6 9l6 6 6-6" />
                 </svg>
               </summary>
-              <p className="mt-3 text-sm leading-relaxed text-slate-500">{f.a}</p>
+              <p className="mt-3 text-sm leading-relaxed text-slate-500">{faq.a}</p>
             </details>
           ))}
         </div>
