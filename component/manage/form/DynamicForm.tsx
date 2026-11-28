@@ -1,96 +1,39 @@
-
 "use client";
 
-import { useState } from "react";
 import FormField from "./FormField";
 import type { CategoryField } from "@/types/manage";
+import { isVisible, type FieldValue, type FormValues } from "@/lib/form/points";
 
 interface DynamicFormProps {
   format: Record<string, CategoryField>;
-  onDataChange?: (data: Record<string, unknown>) => void;
+  values: FormValues;
+  errors: Record<string, string>;
+  onChange: (name: string, value: FieldValue) => void;
 }
 
-export default function DynamicForm({
-  format,
-  onDataChange,
-}: DynamicFormProps) {
-  const [values, setValues] = useState<Record<string, unknown>>({});
-
-  const fields = Object.entries(format);
-
-  function handleChange(name: string, value: unknown) {
-    const updated = {
-      ...values,
-      [name]: value,
-    };
-
-    setValues(updated);
-    onDataChange?.(updated);
-  }
-
-  function isVisible(config: CategoryField) {
-    if (!config.showConditional) return true;
-
-    return Object.entries(config.showConditional).every(
-      ([fieldName, expectedValue]) =>
-        values[fieldName] === expectedValue
-    );
-  }
-
+/**
+ * Menggambar field sesuai `format` kategori dari database. Seluruh nilai disimpan di form induk
+ * (terkontrol), field yang bergantung pada `showConditional` muncul atau hilang otomatis.
+ */
+export default function DynamicForm({ format, values, errors, onChange }: DynamicFormProps) {
   return (
-    <div className="space-y-4">
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-        <div className="mb-5">
-          <h3 className="text-sm font-bold text-slate-900">
-            Informasi Pengalaman Belajar
-          </h3>
+    <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+      <div className="mb-5">
+        <h3 className="text-sm font-bold text-slate-900">Informasi Pengalaman Belajar</h3>
+        <p className="mt-1 text-xs text-slate-400">Lengkapi informasi sesuai kategori yang dipilih.</p>
+      </div>
 
-          <p className="mt-1 text-xs text-slate-400">
-            Lengkapi informasi sesuai kategori yang dipilih.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-          {fields.map(([name, config]) => {
-            if (!isVisible(config)) return null;
-
-            return (
-              <div
-                key={name}
-                className={
-                  config.questionType === "upload" ||
-                  config.questionType === "table_data"
-                    ? "md:col-span-2"
-                    : ""
-                }
-                onChange={(event) => {
-                  const target = event.target as HTMLInputElement;
-
-                  if (
-                    target.name &&
-                    config.questionType !== "table_data" &&
-                    target.type !== "file"
-                  ) {
-                    handleChange(target.name, target.value);
-                  }
-                }}
-              >
-                <FormField
-                  name={name}
-                  config={config}
-                  required={config.questionType !== "table_data"}
-                  onTableChange={(fieldName, value) =>
-                    handleChange(fieldName, value)
-                  }
-                  onFileChange={(fieldName, file) =>
-                    handleChange(fieldName, file)
-                  }
-                />
-              </div>
-            );
-          })}
-        </div>
-      </section>
-    </div>
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+        {Object.entries(format).map(([name, config]) => {
+          if (!isVisible(config, values)) return null;
+          const lebar = config.questionType === "upload" || config.questionType === "table_data";
+          return (
+            <div key={name} className={lebar ? "md:col-span-2" : ""}>
+              <FormField name={name} config={config} value={values[name]} error={errors[name]} onChange={onChange} />
+            </div>
+          );
+        })}
+      </div>
+    </section>
   );
 }
