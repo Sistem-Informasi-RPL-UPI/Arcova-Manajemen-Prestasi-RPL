@@ -16,12 +16,16 @@ const navItems = [
 ];
 
 export default function TopNav() {
-  const pathname = usePathname();
+  const pathname = usePathname().toLowerCase();
 
   return (
     <nav className="flex h-full items-center gap-5 sm:gap-8">
       {navItems.map((item) => {
-        const isActive = pathname === item.href;
+        const isActive =
+          item.href === "/"
+            ? pathname === "/"
+            : pathname === item.href ||
+              pathname.startsWith(`${item.href}/`);
 
         return (
           <Link

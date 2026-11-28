@@ -1,77 +1,112 @@
-
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Pencil, Trash2 } from "lucide-react";
-import { categoryData } from "@/Data/manage/data";
 
 interface TableProps {
-  selectedCategory: number;
+  selectedCategory: string;
 }
 
-interface Column {
-  key: string;
-  label: string;
-  align?: "left" | "center";
+interface CategoryFormat {
+  questionType: string;
+  showInTable?: boolean;
+  payload?: {
+    value: string;
+    poin?: number;
+  }[];
 }
 
-const tableColumns: Record<number, Column[]> = {
-  1: [
-    { key: "no", label: "No", align: "center" },
-    { key: "name", label: "Nama Sertifikat" },
-    { key: "institution", label: "Nama Lembaga" },
-    { key: "date", label: "Tanggal Sertifikasi", align: "center" },
-    { key: "points", label: "Kalkulasi Poin", align: "center" },
-  ],
-  2: [
-    { key: "no", label: "No", align: "center" },
-    { key: "name", label: "Nama Kegiatan" },
-    { key: "institution", label: "Instansi" },
-    { key: "role", label: "Peran" },
-    { key: "date", label: "Periode", align: "center" },
-    { key: "points", label: "Kalkulasi Poin", align: "center" },
-  ],
-  3: [
-    { key: "no", label: "No", align: "center" },
-    { key: "name", label: "Nama Organisasi" },
-    { key: "role", label: "Jabatan" },
-    { key: "level", label: "Tingkat" },
-    { key: "date", label: "Periode", align: "center" },
-    { key: "points", label: "Kalkulasi Poin", align: "center" },
-  ],
-  4: [
-    { key: "no", label: "No", align: "center" },
-    { key: "name", label: "Nama Pelatihan" },
-    { key: "institution", label: "Penyelenggara" },
-    { key: "date", label: "Tanggal", align: "center" },
-    { key: "duration", label: "Durasi", align: "center" },
-    { key: "points", label: "Kalkulasi Poin", align: "center" },
-  ],
-  5: [
-    { key: "no", label: "No", align: "center" },
-    { key: "name", label: "Nama Kompetisi" },
-    { key: "institution", label: "Penyelenggara" },
-    { key: "level", label: "Tingkat", align: "center" },
-    { key: "achievement", label: "Prestasi" },
-    { key: "points", label: "Kalkulasi Poin", align: "center" },
-  ],
-};
+interface Achievement {
+  id: string;
+  poin: number;
+  identifierMonth: string;
+  data: Record<string, unknown>;
+  createdAt: string;
+  mahasiswa: {
+    nim: string;
+  };
+}
+
+interface TableResponse {
+  success: boolean;
+  message: string;
+  data: {
+    category: {
+      id: string;
+      title: string;
+      format: Record<string, CategoryFormat>;
+    };
+    achievements: Achievement[];
+  };
+}
 
 export default function Table({ selectedCategory }: TableProps) {
-  const columns = tableColumns[selectedCategory] ?? [];
-  const data = (categoryData[selectedCategory] ?? []) as Record<
-    string,
-    string | number
-  >[];
+  const [achievements, setAchievements] = useState<Achievement[]>([]);
+  const [format, setFormat] = useState<Record<string, CategoryFormat>>({});
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const [showDelete, setShowDelete] = useState(false);
-  const [selectedItem, setSelectedItem] = useState<
-    Record<string, string | number> | null
-  >(null);
+  const [selectedItem, setSelectedItem] = useState<Achievement | null>(null);
 
-  function handleDelete(item: Record<string, string | number>) {
+  useEffect(() => {
+    if (!selectedCategory) return;
+
+    const controller = new AbortController();
+
+    async function fetchAchievements() {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await fetch(
+          `/api/achievements?categoryId=${selectedCategory}`,
+          { signal: controller.signal }
+        );
+
+        const result: TableResponse = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error(result.message || "Gagal mengambil data.");
+        }
+
+        setAchievements(result.data.achievements);
+        setFormat(result.data.category.format);
+      } catch (err) {
+        if (err instanceof Error && err.name !== "AbortError") {
+          setError(err.message);
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    }
+
+    fetchAchievements();
+
+    return () => controller.abort();
+  }, [selectedCategory]);
+
+  const columns = Object.entries(format)
+    .filter(([, config]) => config.showInTable !== false)
+    .map(([key]) => key);
+
+  function handleDelete(item: Achievement) {
     setSelectedItem(item);
     setShowDelete(true);
+  }
+
+  function formatValue(value: unknown): string {
+    if (value === null || value === undefined || value === "") {
+      return "-";
+    }
+
+    if (typeof value === "object") {
+      return JSON.stringify(value);
+    }
+
+    return String(value);
   }
 
   return (
@@ -80,40 +115,63 @@ export default function Table({ selectedCategory }: TableProps) {
         <table className="w-full min-w-[850px] border-collapse text-left">
           <thead className="bg-slate-100 text-[11px] font-semibold uppercase text-slate-600">
             <tr>
+              <th className="px-6 py-4 text-center">No</th>
+
+              <th className="px-6 py-4">NIM</th>
+
               {columns.map((column) => (
-                <th
-                  key={column.key}
-                  className={`px-6 py-4 ${
-                    column.align === "center" ? "text-center" : ""
-                  }`}
-                >
-                  {column.label}
+                <th key={column} className="px-6 py-4">
+                  {column}
                 </th>
               ))}
+
+              <th className="px-6 py-4 text-center">
+                Kalkulasi Poin
+              </th>
+
               <th className="px-6 py-4 text-center">Aksi</th>
             </tr>
           </thead>
 
           <tbody className="divide-y divide-slate-100 text-xs text-slate-800">
-            {data.length > 0 ? (
-              data.map((item, index) => (
-                <tr key={String(item.no ?? index)} className="hover:bg-slate-50">
+            {loading ? (
+              <tr>
+                <td
+                  colSpan={columns.length + 4}
+                  className="px-6 py-10 text-center text-slate-400"
+                >
+                  Memuat data...
+                </td>
+              </tr>
+            ) : error ? (
+              <tr>
+                <td
+                  colSpan={columns.length + 4}
+                  className="px-6 py-10 text-center text-red-500"
+                >
+                  {error}
+                </td>
+              </tr>
+            ) : achievements.length > 0 ? (
+              achievements.map((item, index) => (
+                <tr key={item.id} className="hover:bg-slate-50">
+                  <td className="px-6 py-6 text-center">
+                    {index + 1}
+                  </td>
+
+                  <td className="px-6 py-6">
+                    {item.mahasiswa.nim}
+                  </td>
+
                   {columns.map((column) => (
-                    <td
-                      key={column.key}
-                      className={`px-6 py-6 ${
-                        column.align === "center" ? "text-center" : ""
-                      } ${
-                        column.key === "points"
-                          ? "font-bold text-[#1006C9]"
-                          : ""
-                      }`}
-                    >
-                      {column.key === "points"
-                        ? `${item[column.key] ?? "-"} Poin`
-                        : item[column.key] ?? "-"}
+                    <td key={column} className="px-6 py-6">
+                      {formatValue(item.data[column])}
                     </td>
                   ))}
+
+                  <td className="px-6 py-6 text-center font-bold text-[#1006C9]">
+                    {item.poin} Poin
+                  </td>
 
                   <td className="px-6 py-6">
                     <div className="flex items-center justify-center gap-2">
@@ -143,7 +201,7 @@ export default function Table({ selectedCategory }: TableProps) {
             ) : (
               <tr>
                 <td
-                  colSpan={columns.length + 1}
+                  colSpan={columns.length + 4}
                   className="px-6 py-10 text-center text-slate-400"
                 >
                   Belum ada data pada kategori ini.
@@ -171,7 +229,7 @@ export default function Table({ selectedCategory }: TableProps) {
             </p>
 
             <p className="mt-3 text-center text-sm font-semibold text-slate-700">
-              {selectedItem.name}
+              {selectedItem.mahasiswa.nim}
             </p>
 
             <div className="mt-6 flex gap-3">

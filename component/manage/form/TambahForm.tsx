@@ -1,53 +1,43 @@
 
 "use client";
 
+import { useState } from "react";
+import type { FormEvent } from "react";
 import DynamicForm from "./DynamicForm";
-import { formConfigurations } from "@/Data/manage/formData";
-import { saveStoredData } from "@/Data/manage/storage";
+import type { Category } from "@/types/manage";
 
 interface TambahFormProps {
-  categoryId: number;
+  category: Category;
   onBack: () => void;
 }
 
 export default function TambahForm({
-  categoryId,
+  category,
   onBack,
 }: TambahFormProps) {
-  const config = formConfigurations[categoryId];
+  const [formData, setFormData] = useState<Record<string, unknown>>({});
 
-  if (!config) {
-    return <p>Konfigurasi formulir tidak ditemukan.</p>;
-  }
+ function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  e.preventDefault();
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  console.log(
+    "Apakah file berupa objek File?",
+    formData["Bukti Pengumuman"] instanceof File
+  );
 
-    const formElement = e.currentTarget;
-    const formData = new FormData(formElement);
+  console.log(
+    "File sebenarnya:",
+    formData["Bukti Pengumuman"]
+  );
 
-    const values: Record<string, string> = {};
+  console.log("Data Form:", formData);
 
-    formData.forEach((value, key) => {
-      if (value instanceof File) {
-        // Untuk sementara simpan nama file saja
-        values[key] = value.name;
-      } else {
-        values[key] = value;
-      }
-    });
-
-    saveStoredData(categoryId, values);
-
-    alert("Data berhasil disimpan!");
-
-    onBack();
-  }
+  alert("Data form berhasil dikumpulkan. Silakan cek Console Browser.");
+}
 
   return (
     <div className="min-h-screen bg-[#F7F9FC] px-5 py-8 sm:px-8 lg:px-10">
       <main className="mx-auto max-w-[1200px] space-y-5">
-
         <button
           type="button"
           onClick={onBack}
@@ -57,8 +47,6 @@ export default function TambahForm({
         </button>
 
         <form onSubmit={handleSubmit} className="space-y-5">
-
-          {/* Form Header */}
           <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             <div className="flex items-center gap-4">
               <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#1006C9] text-2xl text-white">
@@ -71,7 +59,7 @@ export default function TambahForm({
                 </p>
 
                 <h1 className="mt-1 text-lg font-bold text-slate-900 sm:text-xl">
-                  {config.title}
+                  {category.title}
                 </h1>
               </div>
             </div>
@@ -80,15 +68,17 @@ export default function TambahForm({
               <span className="font-bold text-[#1006C9]">ⓘ</span>
 
               <p className="text-xs leading-5 text-slate-600">
-                {config.notice}
+                Lengkapi seluruh informasi dan dokumen sesuai
+                ketentuan kategori pengalaman belajar yang dipilih.
               </p>
             </div>
           </section>
 
-          {/* Dynamic Form */}
-          <DynamicForm sections={config.sections} />
+          <DynamicForm
+            format={category.format}
+            onDataChange={setFormData}
+          />
 
-          {/* Footer Form */}
           <section className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center">
             <p className="text-xs text-slate-400">
               Pastikan seluruh data dan dokumen lampiran telah diisi
@@ -112,7 +102,6 @@ export default function TambahForm({
               </button>
             </div>
           </section>
-
         </form>
       </main>
     </div>

@@ -1,22 +1,22 @@
 
+import type { Category } from "@/types/manage";
+
 interface KategoriCardProps {
-  id: number;
-  title: string;
-  count: number;
+  category: Category;
   icon: string;
   isActive: boolean;
   onClick: () => void;
 }
 
 export default function KategoriCard({
-  title,
-  count,
+  category,
   icon,
   isActive,
   onClick,
 }: KategoriCardProps) {
   return (
     <button
+      type="button"
       onClick={onClick}
       className={`flex min-h-[157px] w-full flex-col items-start rounded-xl border p-4 text-left shadow-sm transition-shadow duration-200 hover:shadow-md ${
         isActive
@@ -42,12 +42,12 @@ export default function KategoriCard({
               : "bg-slate-100 text-slate-600"
           }`}
         >
-          {count} Data
+          {category._count.achievements} Data
         </span>
       </div>
 
       <h3 className="mt-4 text-sm font-bold leading-5">
-        {title}
+        {category.title}
       </h3>
     </button>
   );

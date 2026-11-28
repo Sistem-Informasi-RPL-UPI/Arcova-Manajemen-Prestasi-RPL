@@ -1,21 +1,19 @@
-
 "use client";
 
 import Table from "./Table";
 import TambahButton from "./TambahButton";
-import { categoryTitles } from "@/Data/manage/data";
 
 interface SecTableProps {
-  selectedCategory: number;
+  selectedCategory: string;
+  categoryTitle: string;
   onTambah: () => void;
 }
 
 export default function SecTable({
   selectedCategory,
+  categoryTitle,
   onTambah,
 }: SecTableProps) {
-  const title = categoryTitles[selectedCategory];
-
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
       <div className="flex flex-col justify-between gap-4 border-b border-slate-100 pb-5 sm:flex-row sm:items-center">
@@ -25,7 +23,7 @@ export default function SecTable({
           </span>
 
           <h2 className="text-base font-bold text-slate-900 sm:text-lg">
-            {title}
+            {categoryTitle}
           </h2>
         </div>
 

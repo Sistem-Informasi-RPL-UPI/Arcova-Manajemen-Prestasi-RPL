@@ -1,8 +1,9 @@
+
 import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "RPL | Prestasi RPL",
+  title: "Arcova",
   description: "Manajemen Prestasi RPL",
 };
 

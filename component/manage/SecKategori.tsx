@@ -2,14 +2,22 @@
 "use client";
 
 import KategoriCard from "./KategoriCard";
-import { categories } from "@/Data/manage/data";
+import type { Category } from "@/types/manage";
 
 interface SecKategoriProps {
-  selectedCategory: number;
-  onSelectCategory: (id: number) => void;
+  categories: Category[];
+  selectedCategory: string;
+  onSelectCategory: (id: string) => void;
 }
 
+const categoryIcons: Record<string, string> = {
+  "Harga Satuan Pengalaman Belajar dari Kompetensi": "✥",
+  "Pengakuan Jabatan dalam Organisasi": "♙",
+  "Sertifikat Kompetensi Kerja": "▤",
+};
+
 export default function SecKategori({
+  categories,
   selectedCategory,
   onSelectCategory,
 }: SecKategoriProps) {
@@ -19,14 +27,12 @@ export default function SecKategori({
         Kategori Pengalaman Belajar & Rekognisi
       </h2>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {categories.map((category) => (
           <KategoriCard
             key={category.id}
-            id={category.id}
-            title={category.title}
-            count={category.count}
-            icon={category.icon}
+            category={category}
+            icon={categoryIcons[category.title] ?? "✥"}
             isActive={selectedCategory === category.id}
             onClick={() => onSelectCategory(category.id)}
           />
