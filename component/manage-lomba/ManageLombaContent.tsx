@@ -10,6 +10,7 @@ import LombaGrid from "@/component/manage-lomba/LombaGrid";
 import TambahLombaModal, {
   type LombaFormData,
 } from "@/component/manage-lomba/TambahLombaModal";
+import ConfirmDeleteModal from "@/component/manage-lomba/ConfirmDeleteModal";
 
 import {
   initialLombaData,
@@ -51,6 +52,9 @@ export default function ManageLombaContent() {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editTarget, setEditTarget] = useState<Lomba | null>(null);
+
+  // Lomba yang sedang akan dihapus (null = popup tertutup)
+  const [deleteTarget, setDeleteTarget] = useState<Lomba | null>(null);
 
   const [today] = useState(getToday);
   const [soonDeadline] = useState(getSoonDeadline);
@@ -107,14 +111,18 @@ export default function ManageLombaContent() {
     );
   }
 
+  // Klik ikon hapus -> buka popup konfirmasi
   function handleDelete(lomba: Lomba) {
-    const confirmed = window.confirm(
-      `Apakah kamu yakin ingin menghapus "${lomba.title}"?`
-    );
+    setDeleteTarget(lomba);
+  }
 
-    if (!confirmed) return;
+  // Klik "Ya, Hapus" di popup
+  function handleConfirmDelete() {
+    if (!deleteTarget) return;
 
-    setLombaList((current) => current.filter((item) => item.id !== lomba.id));
+    const id = deleteTarget.id;
+    setLombaList((current) => current.filter((item) => item.id !== id));
+    setDeleteTarget(null);
   }
 
   function handleTambah() {
@@ -182,7 +190,7 @@ export default function ManageLombaContent() {
 
   return (
     <div className="min-h-screen bg-[#F2F5FB] px-5 py-7 sm:px-8 lg:px-12">
-      <main className="mx-auto max-w-[1440px] space-y-7">
+      <main className="mx-auto max-w-360 space-y-7">
         <PageHeader onTambah={handleTambah} />
 
         <FilterTabs
@@ -214,6 +222,14 @@ export default function ManageLombaContent() {
           }
           onClose={handleCloseModal}
           onSubmit={handleSimpan}
+        />
+      )}
+
+      {deleteTarget && (
+        <ConfirmDeleteModal
+          title={deleteTarget.title}
+          onCancel={() => setDeleteTarget(null)}
+          onConfirm={handleConfirmDelete}
         />
       )}
     </div>
