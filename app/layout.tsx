@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Rekayasa Perangkat Lunak",
-  description:
-    "Wadah kolaborasi akademik dan portofolio mahasiswa Rekayasa Perangkat Lunak.",
+  title: "RPL | Prestasi RPL",
+  description: "Manajemen Prestasi RPL",
 };
 
 // Header dan Footer dipindah ke layout per grup rute:
@@ -14,7 +13,9 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="id">
-      <body className="min-h-screen antialiased">{children}</body>
+      <body>
+        {children}
+      </body>
     </html>
   );
 }

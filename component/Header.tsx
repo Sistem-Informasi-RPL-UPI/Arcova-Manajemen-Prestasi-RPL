@@ -1,15 +1,24 @@
-
 import Link from "next/link";
 import Image from "next/image";
 import TopNav from "./TopNav";
+import TopNavAdmin from "./TopNavAdmin";
 
-export default function Header() {
+interface HeaderProps {
+  variant?: "user" | "admin";
+}
+
+export default function Header({ variant = "user" }: HeaderProps) {
+  const isAdmin = variant === "admin";
+
   return (
     <header className="sticky top-0 z-50 w-full border-b border-slate-200 bg-white">
       <div className="relative mx-auto flex h-20 max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-12">
 
         {/* Brand */}
-        <Link href="/" className="flex items-center gap-3">
+        <Link
+          href={isAdmin ? "/admin/manage/prestasi" : "/"}
+          className="flex items-center gap-3"
+        >
           <Image
             src="/LOGO RPL UPI.png"
             alt="Logo RPL UPI"
@@ -25,8 +34,8 @@ export default function Header() {
         </Link>
 
         {/* Navigation */}
-        <div className="ml-auto md:absolute md:left-1/2 md:ml-0 md:-translate-x-1/2">
-          <TopNav />
+        <div className="absolute left-1/2 flex h-full -translate-x-1/2 items-center">
+          {isAdmin ? <TopNavAdmin /> : <TopNav />}
         </div>
 
       </div>
