@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import ConditionalHeader from "@/component/ConditionalHeader";
 
 export const metadata: Metadata = {
-  title: "Arcova",
+  title: "RPL | Prestasi RPL",
   description: "Manajemen Prestasi RPL",
 };
 
@@ -15,7 +14,6 @@ export default function RootLayout({
   return (
     <html lang="id">
       <body>
-        <ConditionalHeader />
         {children}
       </body>
     </html>
