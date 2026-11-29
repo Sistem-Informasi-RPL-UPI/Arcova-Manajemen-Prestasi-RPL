@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -5,6 +6,7 @@ import { Pencil, Trash2 } from "lucide-react";
 
 interface TableProps {
   selectedCategory: string;
+  onDeleted: () => void | Promise<void>;
 }
 
 interface CategoryFormat {
@@ -22,9 +24,6 @@ interface Achievement {
   identifierMonth: string;
   data: Record<string, unknown>;
   createdAt: string;
-  mahasiswa: {
-    nim: string;
-  };
 }
 
 interface TableResponse {
@@ -40,7 +39,10 @@ interface TableResponse {
   };
 }
 
-export default function Table({ selectedCategory }: TableProps) {
+export default function Table({
+  selectedCategory,
+  onDeleted,
+}: TableProps) {
   const [achievements, setAchievements] = useState<Achievement[]>([]);
   const [format, setFormat] = useState<Record<string, CategoryFormat>>({});
   const [loading, setLoading] = useState(false);
@@ -48,6 +50,8 @@ export default function Table({ selectedCategory }: TableProps) {
 
   const [showDelete, setShowDelete] = useState(false);
   const [selectedItem, setSelectedItem] = useState<Achievement | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
 
   useEffect(() => {
     if (!selectedCategory) return;
@@ -89,12 +93,52 @@ export default function Table({ selectedCategory }: TableProps) {
   }, [selectedCategory]);
 
   const columns = Object.entries(format)
-    .filter(([, config]) => config.showInTable !== false)
+    .filter(([, config]) => config.showInTable)
     .map(([key]) => key);
 
   function handleDelete(item: Achievement) {
     setSelectedItem(item);
+    setDeleteError("");
     setShowDelete(true);
+  }
+
+  async function confirmDelete() {
+    if (!selectedItem || deleting) return;
+
+    try {
+      setDeleting(true);
+      setDeleteError("");
+
+      const response = await fetch(
+        `/api/achievements/${selectedItem.id}`,
+        {
+          method: "DELETE",
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Gagal menghapus prestasi.");
+      }
+
+      setAchievements((prev) =>
+        prev.filter((item) => item.id !== selectedItem.id)
+      );
+
+      setShowDelete(false);
+      setSelectedItem(null);
+
+      // Memperbarui jumlah data pada card kategori.
+      await onDeleted();
+
+    } catch (err) {
+      setDeleteError(
+        err instanceof Error ? err.message : "Terjadi kesalahan."
+      );
+    } finally {
+      setDeleting(false);
+    }
   }
 
   function formatValue(value: unknown): string {
@@ -117,8 +161,6 @@ export default function Table({ selectedCategory }: TableProps) {
             <tr>
               <th className="px-6 py-4 text-center">No</th>
 
-              <th className="px-6 py-4">NIM</th>
-
               {columns.map((column) => (
                 <th key={column} className="px-6 py-4">
                   {column}
@@ -137,7 +179,7 @@ export default function Table({ selectedCategory }: TableProps) {
             {loading ? (
               <tr>
                 <td
-                  colSpan={columns.length + 4}
+                  colSpan={columns.length + 3}
                   className="px-6 py-10 text-center text-slate-400"
                 >
                   Memuat data...
@@ -146,7 +188,7 @@ export default function Table({ selectedCategory }: TableProps) {
             ) : error ? (
               <tr>
                 <td
-                  colSpan={columns.length + 4}
+                  colSpan={columns.length + 3}
                   className="px-6 py-10 text-center text-red-500"
                 >
                   {error}
@@ -157,10 +199,6 @@ export default function Table({ selectedCategory }: TableProps) {
                 <tr key={item.id} className="hover:bg-slate-50">
                   <td className="px-6 py-6 text-center">
                     {index + 1}
-                  </td>
-
-                  <td className="px-6 py-6">
-                    {item.mahasiswa.nim}
                   </td>
 
                   {columns.map((column) => (
@@ -201,7 +239,7 @@ export default function Table({ selectedCategory }: TableProps) {
             ) : (
               <tr>
                 <td
-                  colSpan={columns.length + 4}
+                  colSpan={columns.length + 3}
                   className="px-6 py-10 text-center text-slate-400"
                 >
                   Belum ada data pada kategori ini.
@@ -228,31 +266,33 @@ export default function Table({ selectedCategory }: TableProps) {
               Data yang dihapus tidak dapat dikembalikan.
             </p>
 
-            <p className="mt-3 text-center text-sm font-semibold text-slate-700">
-              {selectedItem.mahasiswa.nim}
-            </p>
+            {deleteError && (
+              <p className="mt-3 text-center text-xs text-red-500">
+                {deleteError}
+              </p>
+            )}
 
             <div className="mt-6 flex gap-3">
               <button
                 type="button"
+                disabled={deleting}
                 onClick={() => {
                   setShowDelete(false);
                   setSelectedItem(null);
+                  setDeleteError("");
                 }}
-                className="flex-1 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50"
+                className="flex-1 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-60"
               >
                 Batal
               </button>
 
               <button
                 type="button"
-                onClick={() => {
-                  setShowDelete(false);
-                  setSelectedItem(null);
-                }}
-                className="flex-1 rounded-xl bg-red-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-600"
+                onClick={confirmDelete}
+                disabled={deleting}
+                className="flex-1 rounded-xl bg-red-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-600 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                Ya, Hapus
+                {deleting ? "Menghapus..." : "Ya, Hapus"}
               </button>
             </div>
           </div>

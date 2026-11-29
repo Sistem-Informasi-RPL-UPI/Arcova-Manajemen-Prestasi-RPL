@@ -1,3 +1,4 @@
+
 "use client";
 
 import Table from "./Table";
@@ -7,12 +8,14 @@ interface SecTableProps {
   selectedCategory: string;
   categoryTitle: string;
   onTambah: () => void;
+  onDeleted: () => void | Promise<void>;
 }
 
 export default function SecTable({
   selectedCategory,
   categoryTitle,
   onTambah,
+  onDeleted,
 }: SecTableProps) {
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
@@ -31,7 +34,10 @@ export default function SecTable({
       </div>
 
       <div className="mt-5">
-        <Table selectedCategory={selectedCategory} />
+        <Table
+          selectedCategory={selectedCategory}
+          onDeleted={onDeleted}
+        />
       </div>
     </section>
   );
