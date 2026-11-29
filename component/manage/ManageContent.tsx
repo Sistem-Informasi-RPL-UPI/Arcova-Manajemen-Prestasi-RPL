@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
@@ -33,11 +32,20 @@ export default function ManageContent({
       }
 
       setCategories(result.data);
+
+      setSelectedCategory((current) => {
+        // Pertahankan kategori yang sedang dipilih jika masih tersedia.
+        if (result.data.some((category: Category) => category.id === current)) {
+          return current;
+        }
+
+        // Default ke kategori pertama.
+        return result.data[0]?.id ?? "";
+      });
+
       setError("");
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Terjadi kesalahan."
-      );
+      setError(err instanceof Error ? err.message : "Terjadi kesalahan.");
     }
   }, []);
 
@@ -52,7 +60,7 @@ export default function ManageContent({
   }, [refreshCategories]);
 
   const selectedCategoryData = categories.find(
-    (category) => category.id === selectedCategory
+    (category) => category.id === selectedCategory,
   );
 
   async function handleBack() {
@@ -61,12 +69,7 @@ export default function ManageContent({
   }
 
   if (showForm && selectedCategoryData) {
-    return (
-      <TambahForm
-        category={selectedCategoryData}
-        onBack={handleBack}
-      />
-    );
+    return <TambahForm category={selectedCategoryData} onBack={handleBack} />;
   }
 
   if (loading) {
