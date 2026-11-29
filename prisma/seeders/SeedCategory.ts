@@ -18,8 +18,8 @@ export const CATEGORY_IDS = {
   hargaSatuanPengalamanBelajarKompetensi: "30000000-0000-4000-8000-000000000001",
   sertifikatKompetensiKerja: "30000000-0000-4000-8000-000000000002",
   pengakuanBelajarKepanitiaan: "30000000-0000-4000-8000-000000000003",
-  kegiatanPelatihanWorkshop: "30000000-0000-4000-8000-000000000003",
-  pengakuanJabatanOrganisasi: "30000000-0000-4000-8000-000000000003",
+  kegiatanPelatihanWorkshop: "30000000-0000-4000-8000-000000000004",
+  pengakuanJabatanOrganisasi: "30000000-0000-4000-8000-000000000005",
 } as const;
 
 export const categoryData: Array<{
