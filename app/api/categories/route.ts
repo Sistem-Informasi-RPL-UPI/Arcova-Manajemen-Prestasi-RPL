@@ -1,9 +1,12 @@
 
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getCurrentNim } from "@/lib/auth-stub";
 
 export async function GET() {
   try {
+    const nim = getCurrentNim();
+
     const categories = await prisma.category.findMany({
       select: {
         id: true,
@@ -20,7 +23,13 @@ export async function GET() {
         },
         _count: {
           select: {
-            achievements: true,
+            achievements: {
+              where: {
+                mahasiswa: {
+                  nim,
+                },
+              },
+            },
           },
         },
       },
