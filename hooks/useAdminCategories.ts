@@ -1,7 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { Category, Group, DeleteTarget } from "@/component/admin/category/types";
+import type {
+    Category,
+    Group,
+    DeleteTarget,
+} from "@/component/admin/category/types";
 
 export default function useAdminCategories() {
     const [groups, setGroups] = useState<Group[]>([]);
@@ -17,7 +21,8 @@ export default function useAdminCategories() {
     const [editingGroupName, setEditingGroupName] = useState("");
 
     // ADD CATEGORY
-    const [addingCategoryGroupId, setAddingCategoryGroupId] = useState<string | null>(null);
+    const [addingCategoryGroupId, setAddingCategoryGroupId] =
+        useState<string | null>(null);
     const [newCategoryName, setNewCategoryName] = useState("");
 
     // EDIT CATEGORY
@@ -39,19 +44,27 @@ export default function useAdminCategories() {
             return text ? JSON.parse(text) : null;
         } catch {
             console.error("INVALID API RESPONSE:", text);
-            throw new Error(`Respons API tidak valid (HTTP ${response.status})`);
+            throw new Error(
+                `Respons API tidak valid (HTTP ${response.status})`
+            );
         }
     };
 
     // GENERATE GROUP CODE
     const getNextGroupCode = () => {
-        const usedCodes = groups.map((group) => group.code.charCodeAt(0));
-        return String.fromCharCode(Math.max(65, ...usedCodes) + 1);
+        const usedCodes = groups.map((group) =>
+            group.code.charCodeAt(0)
+        );
+
+        return String.fromCharCode(
+            Math.max(64, ...usedCodes) + 1
+        );
     };
 
     // GENERATE CATEGORY ID
     const getNextCategoryId = (group: Group) => {
         const nextNumber = group.categories.length + 1;
+
         return `${group.code}.${String(nextNumber).padStart(2, "0")}`;
     };
 
@@ -60,16 +73,22 @@ export default function useAdminCategories() {
         try {
             setIsLoadingGroups(true);
 
-            const response = await fetch("/api/admin/groups");
+            const response = await fetch("/api/admin/groups", {
+                cache: "no-store",
+            });
+
             const result = await parseResponse(response);
 
             if (!response.ok || !result?.success) {
-                throw new Error(result?.message || "Gagal mengambil data group");
+                throw new Error(
+                    result?.message || "Gagal mengambil data group"
+                );
             }
 
             const mappedGroups: Group[] = result.data.map(
                 (group: any, index: number) => {
-                    const code = String.fromCharCode(66 + index);
+                    // Group pertama dimulai dari A
+                    const code = String.fromCharCode(65 + index);
 
                     return {
                         id: group.id,
@@ -80,7 +99,9 @@ export default function useAdminCategories() {
                             (category: any, categoryIndex: number) => ({
                                 id: category.id,
                                 name: category.title,
-                                displayId: `${code}.${String(categoryIndex + 1).padStart(2, "0")}`,
+                                displayId: `${code}.${String(
+                                    categoryIndex + 1
+                                ).padStart(2, "0")}`,
                             })
                         ),
                     };
@@ -90,7 +111,12 @@ export default function useAdminCategories() {
             setGroups(mappedGroups);
         } catch (error) {
             console.error("FETCH GROUP ERROR:", error);
-            alert(error instanceof Error ? error.message : "Gagal mengambil data group");
+
+            alert(
+                error instanceof Error
+                    ? error.message
+                    : "Gagal mengambil data group"
+            );
         } finally {
             setIsLoadingGroups(false);
         }
@@ -102,7 +128,14 @@ export default function useAdminCategories() {
 
     // ADD GROUP
     const openAddGroup = () => {
-        if (isAddingGroup || editingGroupId || addingCategoryGroupId || editingCategory) return;
+        if (
+            isAddingGroup ||
+            editingGroupId ||
+            addingCategoryGroupId ||
+            editingCategory
+        ) {
+            return;
+        }
 
         setNewGroupCode(getNextGroupCode());
         setNewGroupName("");
@@ -121,7 +154,9 @@ export default function useAdminCategories() {
         try {
             const response = await fetch("/api/admin/groups", {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
+                headers: {
+                    "Content-Type": "application/json",
+                },
                 body: JSON.stringify({
                     title: newGroupName.trim(),
                     order: groups.length,
@@ -131,29 +166,36 @@ export default function useAdminCategories() {
             const result = await parseResponse(response);
 
             if (!response.ok || !result?.success) {
-                throw new Error(result?.message || "Gagal menambahkan group");
+                throw new Error(
+                    result?.message || "Gagal menambahkan group"
+                );
             }
 
-            const newGroup: Group = {
-                id: result.data.id,
-                code: newGroupCode,
-                name: result.data.title,
-                order: result.data.order,
-                categories: [],
-            };
+            await fetchGroups();
 
-            setGroups((prev) => [...prev, newGroup]);
             cancelAddGroup();
+
             alert("Group berhasil ditambahkan!");
         } catch (error) {
             console.error("POST GROUP ERROR:", error);
-            alert(error instanceof Error ? error.message : "Gagal menambahkan group");
+
+            alert(
+                error instanceof Error
+                    ? error.message
+                    : "Gagal menambahkan group"
+            );
         }
     };
 
     // EDIT GROUP
     const openEditGroup = (group: Group) => {
-        if (isAddingGroup || addingCategoryGroupId || editingCategory) return;
+        if (
+            isAddingGroup ||
+            addingCategoryGroupId ||
+            editingCategory
+        ) {
+            return;
+        }
 
         setEditingGroupId(group.id);
         setEditingGroupName(group.name);
@@ -168,33 +210,49 @@ export default function useAdminCategories() {
         if (!editingGroupName.trim()) return;
 
         try {
-            const response = await fetch(`/api/admin/groups/${groupId}`, {
-                method: "PUT",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    title: editingGroupName.trim(),
-                }),
-            });
+            const response = await fetch(
+                `/api/admin/groups/${groupId}`,
+                {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                        title: editingGroupName.trim(),
+                    }),
+                }
+            );
 
             const result = await parseResponse(response);
 
             if (!response.ok || !result?.success) {
-                throw new Error(result?.message || "Gagal mengubah nama group");
+                throw new Error(
+                    result?.message || "Gagal mengubah nama group"
+                );
             }
 
             setGroups((prev) =>
                 prev.map((group) =>
                     group.id === groupId
-                        ? { ...group, name: result.data.title }
+                        ? {
+                              ...group,
+                              name: result.data.title,
+                          }
                         : group
                 )
             );
 
             cancelEditGroup();
+
             alert("Nama group berhasil diperbarui!");
         } catch (error) {
             console.error("PUT GROUP ERROR:", error);
-            alert(error instanceof Error ? error.message : "Gagal mengubah nama group");
+
+            alert(
+                error instanceof Error
+                    ? error.message
+                    : "Gagal mengubah nama group"
+            );
         }
     };
 
@@ -209,7 +267,14 @@ export default function useAdminCategories() {
 
     // ADD CATEGORY
     const openAddCategory = (groupId: string) => {
-        if (isAddingGroup || editingGroupId || addingCategoryGroupId || editingCategory) return;
+        if (
+            isAddingGroup ||
+            editingGroupId ||
+            addingCategoryGroupId ||
+            editingCategory
+        ) {
+            return;
+        }
 
         setAddingCategoryGroupId(groupId);
         setNewCategoryName("");
@@ -222,54 +287,63 @@ export default function useAdminCategories() {
 
     const saveNewCategory = async (groupId: string) => {
         const title = newCategoryName.trim();
+
         if (!title) return;
 
         try {
-            const response = await fetch(`/api/admin/groups/${groupId}/categories`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    title,
-                    format: {},
-                    calculationMethod: "Matrix",
-                    calculation: null,
-                }),
-            });
+            const response = await fetch(
+                `/api/admin/groups/${groupId}/categories`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                        title,
+                        format: {},
+                        calculationMethod: "Matrix",
+                        calculation: null,
+                    }),
+                }
+            );
 
             const result = await parseResponse(response);
 
             if (!response.ok || !result?.success) {
-                throw new Error(result?.message || "Gagal menyimpan kategori");
+                throw new Error(
+                    result?.message || "Gagal menyimpan kategori"
+                );
             }
 
-            setGroups((prev) =>
-                prev.map((group) => {
-                    if (group.id !== groupId) return group;
-
-                    const newCategory: Category = {
-                        id: result.data.id,
-                        name: result.data.title,
-                        displayId: getNextCategoryId(group),
-                    };
-
-                    return {
-                        ...group,
-                        categories: [...group.categories, newCategory],
-                    };
-                })
-            );
+            await fetchGroups();
 
             cancelAddCategory();
+
             alert("Kategori berhasil ditambahkan!");
         } catch (error) {
             console.error("POST CATEGORY ERROR:", error);
-            alert(error instanceof Error ? error.message : "Gagal menambahkan kategori");
+
+            alert(
+                error instanceof Error
+                    ? error.message
+                    : "Gagal menambahkan kategori"
+            );
         }
     };
 
     // EDIT CATEGORY
-    const openEditCategory = (groupId: string, category: Category) => {
-        if (isAddingGroup || editingGroupId || addingCategoryGroupId || editingCategory) return;
+    const openEditCategory = (
+        groupId: string,
+        category: Category
+    ) => {
+        if (
+            isAddingGroup ||
+            editingGroupId ||
+            addingCategoryGroupId ||
+            editingCategory
+        ) {
+            return;
+        }
 
         setEditingCategory({
             groupId,
@@ -284,8 +358,12 @@ export default function useAdminCategories() {
         setEditingCategoryName("");
     };
 
-    const saveCategory = async (groupId: string, categoryId: string) => {
+    const saveCategory = async (
+        groupId: string,
+        categoryId: string
+    ) => {
         const title = editingCategoryName.trim();
+
         if (!title) return;
 
         try {
@@ -293,42 +371,44 @@ export default function useAdminCategories() {
                 `/api/admin/groups/${groupId}/categories/${categoryId}`,
                 {
                     method: "PUT",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ title }),
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                        title,
+                    }),
                 }
             );
 
             const result = await parseResponse(response);
 
             if (!response.ok || !result?.success) {
-                throw new Error(result?.message || "Gagal mengubah kategori");
+                throw new Error(
+                    result?.message || "Gagal mengubah kategori"
+                );
             }
 
-            setGroups((prev) =>
-                prev.map((group) =>
-                    group.id === groupId
-                        ? {
-                              ...group,
-                              categories: group.categories.map((category) =>
-                                  category.id === categoryId
-                                      ? { ...category, name: result.data.title }
-                                      : category
-                              ),
-                          }
-                        : group
-                )
-            );
+            await fetchGroups();
 
             cancelEditCategory();
+
             alert("Kategori berhasil diperbarui!");
         } catch (error) {
             console.error("PUT CATEGORY ERROR:", error);
-            alert(error instanceof Error ? error.message : "Gagal mengubah kategori");
+
+            alert(
+                error instanceof Error
+                    ? error.message
+                    : "Gagal mengubah kategori"
+            );
         }
     };
 
     // DELETE CATEGORY
-    const deleteCategory = (groupId: string, category: Category) => {
+    const deleteCategory = (
+        groupId: string,
+        category: Category
+    ) => {
         setDeleteTarget({
             type: "category",
             groupId,
@@ -344,48 +424,43 @@ export default function useAdminCategories() {
         setIsDeleting(true);
 
         try {
-            const url =
-                deleteTarget.type === "group"
-                    ? `/api/admin/groups/${deleteTarget.groupId}`
-                    : `/api/admin/groups/${deleteTarget.groupId}/categories/${deleteTarget.categoryId}`;
+            const target = deleteTarget;
 
-            const response = await fetch(url, { method: "DELETE" });
+            const url =
+                target.type === "group"
+                    ? `/api/admin/groups/${target.groupId}`
+                    : `/api/admin/groups/${target.groupId}/categories/${target.categoryId}`;
+
+            const response = await fetch(url, {
+                method: "DELETE",
+            });
+
             const result = await parseResponse(response);
 
             if (!response.ok || !result?.success) {
                 throw new Error(
-                    result?.message ||
-                    (deleteTarget.type === "group"
-                        ? "Gagal menghapus group"
-                        : "Gagal menghapus kategori")
+                    result?.message || "Gagal menghapus data"
                 );
             }
 
-            if (deleteTarget.type === "group") {
-                setGroups((prev) =>
-                    prev.filter((group) => group.id !== deleteTarget.groupId)
-                );
-                alert("Group berhasil dihapus!");
-            } else {
-                setGroups((prev) =>
-                    prev.map((group) =>
-                        group.id === deleteTarget.groupId
-                            ? {
-                                  ...group,
-                                  categories: group.categories.filter(
-                                      (category) => category.id !== deleteTarget.categoryId
-                                  ),
-                              }
-                            : group
-                    )
-                );
-                alert("Kategori berhasil dihapus!");
-            }
+            // Ambil ulang data agar nomor group dan kategori rapi
+            await fetchGroups();
 
             setDeleteTarget(null);
+
+            alert(
+                target.type === "group"
+                    ? "Group berhasil dihapus dan urutannya dirapikan!"
+                    : "Kategori berhasil dihapus dan nomornya dirapikan!"
+            );
         } catch (error) {
             console.error("DELETE ERROR:", error);
-            alert(error instanceof Error ? error.message : "Gagal menghapus data");
+
+            alert(
+                error instanceof Error
+                    ? error.message
+                    : "Gagal menghapus data"
+            );
         } finally {
             setIsDeleting(false);
         }

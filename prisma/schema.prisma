@@ -33,10 +33,12 @@ model CategoryGroup {
   @@map("category_group")
 }
 
+
 model Category {
   id                String            @id @default(uuid())
   groupId           String            @map("group_id")
   title             String            @db.VarChar(150)
+  order             Int               @default(0) @db.UnsignedSmallInt
   format            Json
   calculationMethod CalculationMethod @map("calculation_method")
   calculation       Json?
@@ -45,8 +47,10 @@ model Category {
   achievements Achievement[]
 
   @@unique([groupId, title])
+  @@index([groupId, order])
   @@map("category")
 }
+
 
 model Achievement {
   id              String   @id @default(uuid())

@@ -2,12 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
 type Props = {
-    params: Promise<{
-        id: string;
-    }>;
+    params: Promise<{ id: string }>;
 };
 
-// GET: Mengambil semua kategori berdasarkan ID group
+// GET: Mengambil semua kategori dalam group
 export async function GET(
     request: NextRequest,
     { params }: Props
@@ -30,12 +28,11 @@ export async function GET(
         }
 
         const categories = await prisma.category.findMany({
-            where: {
-                groupId: id,
-            },
-            orderBy: {
-                title: "asc",
-            },
+            where: { groupId: id },
+            orderBy: [
+                { order: "asc" },
+                { title: "asc" },
+            ],
         });
 
         return NextResponse.json({
@@ -65,10 +62,9 @@ export async function POST(
         const { id } = await params;
         const body = await request.json();
 
-        // Validasi nama kategori
         if (
             typeof body.title !== "string" ||
-            body.title.trim().length === 0
+            !body.title.trim()
         ) {
             return NextResponse.json(
                 {
@@ -79,7 +75,6 @@ export async function POST(
             );
         }
 
-        // Cek apakah group tersedia
         const group = await prisma.categoryGroup.findUnique({
             where: { id },
         });
@@ -94,7 +89,6 @@ export async function POST(
             );
         }
 
-        // Cek apakah nama kategori sudah ada di group tersebut
         const existingCategory = await prisma.category.findFirst({
             where: {
                 groupId: id,
@@ -112,14 +106,30 @@ export async function POST(
             );
         }
 
-        // Simpan kategori baru
+        // Tentukan urutan kategori berikutnya
+        const lastCategory = await prisma.category.findFirst({
+            where: { groupId: id },
+            orderBy: [
+                { order: "desc" },
+                { id: "desc" },
+            ],
+        });
+
+        const nextOrder = lastCategory
+            ? lastCategory.order + 1
+            : 0;
+
         const newCategory = await prisma.category.create({
             data: {
                 title: body.title.trim(),
                 groupId: id,
+                order: nextOrder,
                 format: body.format ?? {},
-                calculationMethod:
-                    body.calculationMethod ?? "Matrix",
+                calculationMethod: body.calculationMethod ?? "Matrix",
+                ...(body.calculation !== undefined &&
+                    body.calculation !== null && {
+                        calculation: body.calculation,
+                    }),
             },
         });
 
