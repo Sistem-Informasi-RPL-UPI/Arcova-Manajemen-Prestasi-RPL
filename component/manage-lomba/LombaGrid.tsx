@@ -6,7 +6,7 @@ interface LombaGridProps {
   data: Lomba[];
   onEdit: (lomba: Lomba) => void;
   onDelete: (lomba: Lomba) => void;
-  onToggle: (id: number) => void;
+  onToggle: (id: string) => void;
 }
 
 export default function LombaGrid({

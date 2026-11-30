@@ -4,7 +4,7 @@ interface LombaCardProps {
   lomba: Lomba;
   onEdit: (lomba: Lomba) => void;
   onDelete: (lomba: Lomba) => void;
-  onToggle: (id: number) => void;
+  onToggle: (id: string) => void;
 }
 
 const bannerStyles = {
