@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import type { Metadata } from "next";
 import DashboardView from "@/component/dashboard/DashboardView";
 import { getDashboardData } from "@/lib/services/dashboardService";
@@ -7,6 +8,7 @@ import { getCurrentNim } from "@/lib/auth-stub";
 export const metadata: Metadata = { title: "Dashboard | Portofolio Mahasiswa" };
 
 async function DashboardContent() {
+  await connection(); // dirender saat ada request (membaca database), bukan saat build
   // Dipanggil langsung di server (tanpa fetch ke /api/dashboard sendiri).
   // TODO (Integrasi Dashboard): getCurrentNim() diganti sesi login dari Auth.
   const data = await getDashboardData({ nim: getCurrentNim() });

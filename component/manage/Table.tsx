@@ -89,7 +89,7 @@ export default function Table({ selectedCategory }: TableProps) {
   }, [selectedCategory]);
 
   const columns = Object.entries(format)
-    .filter(([, config]) => config.showInTable !== false)
+    .filter(([, config]) => config.showInTable === true)
     .map(([key]) => key);
 
   function handleDelete(item: Achievement) {

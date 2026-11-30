@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import type { Metadata } from "next";
 
 import Hero from "@/component/landing/Hero";
@@ -16,6 +17,7 @@ export const metadata: Metadata = {
 };
 
 async function TopDanLomba() {
+  await connection(); // filter deadline lomba memakai tanggal sekarang
   const { top10, lomba } = await getLandingData();
   return (
     <>
