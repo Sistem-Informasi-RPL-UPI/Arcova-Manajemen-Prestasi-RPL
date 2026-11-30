@@ -4,11 +4,11 @@ import TopNav from "./TopNav";
 import TopNavAdmin from "./TopNavAdmin";
 
 interface HeaderProps {
-  variant?: "user" | "admin";
+  variant?: "admin" | "user";
 }
 
 export default function Header({ variant = "user" }: HeaderProps) {
-  const isAdmin = variant === "admin";
+  const isAdmin =  variant == "admin"
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-slate-200 bg-white">
