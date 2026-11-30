@@ -9,13 +9,15 @@ interface DynamicFormProps {
   values: FormValues;
   errors: Record<string, string>;
   onChange: (name: string, value: FieldValue) => void;
+  /** Nama field upload yang sudah punya file tersimpan (mode edit). */
+  fileLama?: Set<string>;
 }
 
 /**
  * Menggambar field sesuai `format` kategori dari database. Seluruh nilai disimpan di form induk
  * (terkontrol), field yang bergantung pada `showConditional` muncul atau hilang otomatis.
  */
-export default function DynamicForm({ format, values, errors, onChange }: DynamicFormProps) {
+export default function DynamicForm({ format, values, errors, onChange, fileLama }: DynamicFormProps) {
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
       <div className="mb-5">
@@ -29,7 +31,7 @@ export default function DynamicForm({ format, values, errors, onChange }: Dynami
           const lebar = config.questionType === "upload" || config.questionType === "table_data";
           return (
             <div key={name} className={lebar ? "md:col-span-2" : ""}>
-              <FormField name={name} config={config} value={values[name]} error={errors[name]} onChange={onChange} />
+              <FormField name={name} config={config} value={values[name]} error={errors[name]} onChange={onChange} adaFileLama={fileLama?.has(name)} />
             </div>
           );
         })}

@@ -12,12 +12,13 @@ interface FormFieldProps {
   value: FieldValue;
   error?: string;
   onChange: (name: string, value: FieldValue) => void;
+  adaFileLama?: boolean;
 }
 
 const inputClass =
   "w-full rounded-xl border bg-white px-4 py-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-[#1006C9] focus:ring-1 focus:ring-[#1006C9]";
 
-export default function FormField({ name, config, value, error, onChange }: FormFieldProps) {
+export default function FormField({ name, config, value, error, onChange, adaFileLama }: FormFieldProps) {
   const border = error ? "border-red-400" : "border-slate-200";
   const file = value instanceof File ? value : null;
 
@@ -104,7 +105,11 @@ export default function FormField({ name, config, value, error, onChange }: Form
               ) : (
                 <>
                   <p className="text-xs font-semibold text-slate-700">Unggah {name}</p>
-                  <p className="mt-1 text-[10px] text-slate-400">PDF / JPG / PNG (Maks. 5MB)</p>
+                  <p className="mt-1 text-[10px] text-slate-400">
+                    {adaFileLama
+                      ? "File sebelumnya tersimpan. Pilih file baru untuk menggantinya."
+                      : "PDF / JPG / PNG (Maks. 5MB)"}
+                  </p>
                 </>
               )}
             </div>

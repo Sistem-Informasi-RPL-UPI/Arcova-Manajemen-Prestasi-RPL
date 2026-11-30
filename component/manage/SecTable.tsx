@@ -1,7 +1,7 @@
 
 "use client";
 
-import Table from "./Table";
+import Table, { type Achievement } from "./Table";
 import TambahButton from "./TambahButton";
 
 interface SecTableProps {
@@ -9,6 +9,7 @@ interface SecTableProps {
   categoryTitle: string;
   onTambah: () => void;
   onDeleted: () => void | Promise<void>;
+  onEdit: (item: Achievement) => void;
 }
 
 export default function SecTable({
@@ -16,6 +17,7 @@ export default function SecTable({
   categoryTitle,
   onTambah,
   onDeleted,
+  onEdit,
 }: SecTableProps) {
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
@@ -37,6 +39,7 @@ export default function SecTable({
         <Table
           selectedCategory={selectedCategory}
           onDeleted={onDeleted}
+          onEdit={onEdit}
         />
       </div>
     </section>

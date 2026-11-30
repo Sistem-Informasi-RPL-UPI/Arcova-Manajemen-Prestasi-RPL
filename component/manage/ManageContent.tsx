@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import SecKategori from "@/component/manage/SecKategori";
 import SecTable from "@/component/manage/SecTable";
+import type { Achievement } from "@/component/manage/Table";
 import TambahForm from "@/component/manage/form/TambahForm";
 import DashboardHeader from "@/component/dashboard/DashboardHeader";
 
@@ -18,6 +19,7 @@ export default function ManageContent({
   const [categories, setCategories] = useState<Category[]>([]);
   const [selectedCategory, setSelectedCategory] = useState("");
   const [showForm, setShowForm] = useState(false);
+  const [editing, setEditing] = useState<Achievement | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -65,11 +67,18 @@ export default function ManageContent({
 
   async function handleBack() {
     setShowForm(false);
+    setEditing(null);
     await refreshCategories();
   }
 
   if (showForm && selectedCategoryData) {
-    return <TambahForm category={selectedCategoryData} onBack={handleBack} />;
+    return (
+      <TambahForm
+        category={selectedCategoryData}
+        initial={editing ? { id: editing.id, data: editing.data } : undefined}
+        onBack={handleBack}
+      />
+    );
   }
 
   if (loading) {
@@ -94,7 +103,14 @@ export default function ManageContent({
         <SecTable
           selectedCategory={selectedCategory}
           categoryTitle={selectedCategoryData.title}
-          onTambah={() => setShowForm(true)}
+          onTambah={() => {
+            setEditing(null);
+            setShowForm(true);
+          }}
+          onEdit={(item) => {
+            setEditing(item);
+            setShowForm(true);
+          }}
           onDeleted={refreshCategories}
         />
       )}

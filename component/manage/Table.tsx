@@ -7,6 +7,7 @@ import { Pencil, Trash2 } from "lucide-react";
 interface TableProps {
   selectedCategory: string;
   onDeleted: () => void | Promise<void>;
+  onEdit: (item: Achievement) => void;
 }
 
 interface CategoryFormat {
@@ -18,7 +19,7 @@ interface CategoryFormat {
   }[];
 }
 
-interface Achievement {
+export interface Achievement {
   id: string;
   poin: number;
   identifierMonth: string;
@@ -42,6 +43,7 @@ interface TableResponse {
 export default function Table({
   selectedCategory,
   onDeleted,
+  onEdit,
 }: TableProps) {
   const [achievements, setAchievements] = useState<Achievement[]>([]);
   const [format, setFormat] = useState<Record<string, CategoryFormat>>({});
@@ -216,9 +218,7 @@ export default function Table({
                       <button
                         type="button"
                         title="Edit"
-                        onClick={() =>
-                          alert("Fungsi edit akan dihubungkan berikutnya.")
-                        }
+                        onClick={() => onEdit(item)}
                         className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-600 transition hover:bg-blue-100"
                       >
                         <Pencil size={16} />

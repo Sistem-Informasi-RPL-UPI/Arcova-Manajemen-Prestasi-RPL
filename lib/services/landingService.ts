@@ -3,6 +3,10 @@ import type { Lomba, LandingData } from "@/types/landing";
 import { buildTop10 } from "@/lib/portfolio/aggregate";
 import { angkatanDariNim, tanggalJakarta } from "@/lib/portfolio/mappers";
 
+function awalHariJakarta(): Date {
+  return new Date(`${tanggalJakarta(new Date())}T00:00:00+07:00`);
+}
+
 export async function getLandingData(): Promise<LandingData> {
   const [grouped, contests] = await Promise.all([
     // Satu baris per mahasiswa (hanya agregat), bukan semua achievement.
@@ -12,7 +16,8 @@ export async function getLandingData(): Promise<LandingData> {
       _count: { _all: true },
     }),
     prisma.contest.findMany({
-      where: { isDisplayed: true, deadline: { gte: new Date() } },
+      // Awal hari ini (WIB): lomba tetap tayang sampai akhir hari tenggatnya.
+      where: { isDisplayed: true, deadline: { gte: awalHariJakarta() } },
       orderBy: { deadline: "asc" },
       take: 10,
     }),

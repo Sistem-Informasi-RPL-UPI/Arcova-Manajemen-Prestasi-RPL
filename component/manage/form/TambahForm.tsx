@@ -14,16 +14,39 @@ import {
   type FieldValue,
   type FormFormat,
   type FormValues,
+  type TableRow,
 } from "@/lib/form/points";
 
 interface TambahFormProps {
   category: Category;
   onBack: () => void;
+  /** Ada = mode edit (form yang sama dengan tambah, terisi data lama). */
+  initial?: { id: string; data: Record<string, unknown> };
 }
 
-export default function TambahForm({ category, onBack }: TambahFormProps) {
+/** Ubah data tersimpan jadi nilai form. File tidak diisi ulang; yang lama ditandai terpisah. */
+function isiAwal(format: FormFormat, data: Record<string, unknown>): FormValues {
+  const out: FormValues = {};
+  for (const [nama, def] of Object.entries(format)) {
+    const v = data[nama];
+    if (def.questionType === "table_data" && Array.isArray(v)) out[nama] = v as TableRow[];
+    else if (def.questionType !== "upload" && def.questionType !== "table_data" && typeof v === "string") out[nama] = v;
+  }
+  return out;
+}
+
+export default function TambahForm({ category, onBack, initial }: TambahFormProps) {
   const format = category.format as unknown as FormFormat;
-  const [values, setValues] = useState<FormValues>({});
+  const isEdit = !!initial;
+  const [values, setValues] = useState<FormValues>(() => (initial ? isiAwal(format, initial.data) : {}));
+  // Field upload yang sudah punya file tersimpan (tidak wajib upload ulang saat edit).
+  const fileLama = new Set(
+    initial
+      ? Object.entries(format)
+          .filter(([n, d]) => d.questionType === "upload" && typeof initial.data[n] === "string")
+          .map(([n]) => n)
+      : [],
+  );
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [konfirmasi, setKonfirmasi] = useState(false);
   const [menyimpan, setMenyimpan] = useState(false);
@@ -47,7 +70,7 @@ export default function TambahForm({ category, onBack }: TambahFormProps) {
   /** Langkah 1: validasi di browser, lalu tampilkan konfirmasi. */
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const err = validasiForm(format, bersih, namaFile);
+    const err = validasiForm(format, bersih, new Set([...namaFile, ...fileLama]));
     setErrors(err);
     if (Object.keys(err).length > 0) {
       document.getElementById(`f-${Object.keys(err)[0]}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -72,7 +95,10 @@ export default function TambahForm({ category, onBack }: TambahFormProps) {
       }
       body.append("data", JSON.stringify(teks));
 
-      const res = await fetch("/api/achievements", { method: "POST", body });
+      const res = await fetch(initial ? `/api/achievements/${initial.id}` : "/api/achievements", {
+        method: initial ? "PUT" : "POST",
+        body,
+      });
       const json = await res.json();
       if (!res.ok || !json.success) {
         if (json.errors) {
@@ -94,7 +120,7 @@ export default function TambahForm({ category, onBack }: TambahFormProps) {
       <div className="min-h-[60vh] bg-[#F7F9FC] px-5 py-16">
         <div className="mx-auto max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
           <p className="text-4xl">✓</p>
-          <h1 className="mt-3 text-lg font-bold text-slate-900">Prestasi tersimpan</h1>
+          <h1 className="mt-3 text-lg font-bold text-slate-900">{isEdit ? "Perubahan tersimpan" : "Prestasi tersimpan"}</h1>
           <p className="mt-1 text-sm text-slate-500">
             Anda memperoleh <strong className="text-[#1006C9]">{berhasil} poin</strong> dari {category.title}.
           </p>
@@ -126,7 +152,7 @@ export default function TambahForm({ category, onBack }: TambahFormProps) {
             <div className="flex items-center gap-4">
               <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#1006C9] text-2xl text-white">✥</div>
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-wider text-[#1006C9]">Formulir Tambah Data</p>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[#1006C9]">{isEdit ? "Formulir Edit Data" : "Formulir Tambah Data"}</p>
                 <h1 className="mt-1 text-lg font-bold text-slate-900 sm:text-xl">{category.title}</h1>
               </div>
             </div>
@@ -139,7 +165,7 @@ export default function TambahForm({ category, onBack }: TambahFormProps) {
             </div>
           </section>
 
-          <DynamicForm format={category.format} values={values} errors={errors} onChange={ubah} />
+          <DynamicForm format={category.format} values={values} errors={errors} onChange={ubah} fileLama={fileLama} />
 
           <section className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center">
             <div className="text-xs text-slate-500">
