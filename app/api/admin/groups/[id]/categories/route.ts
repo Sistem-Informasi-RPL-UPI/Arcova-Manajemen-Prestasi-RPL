@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { CalculationMethod, Prisma } from "@prisma/client";
 
 type Props = {
     params: Promise<{
@@ -79,6 +80,25 @@ export async function POST(
             );
         }
 
+                // Validasi metode kalkulasi
+        if (
+            body.calculationMethod !== undefined &&
+            !Object.values(CalculationMethod).includes(body.calculationMethod)
+        ) {
+            return NextResponse.json(
+                { success: false, message: "Calculation method tidak valid" },
+                { status: 400 }
+            );
+        }
+
+        // Validasi bentuk format: harus { fields: [...] }
+        if (body.format !== undefined && !Array.isArray(body.format?.fields)) {
+            return NextResponse.json(
+                { success: false, message: "Format harus berbentuk { fields: [...] }" },
+                { status: 400 }
+            );
+        }
+
         // Cek apakah group tersedia
         const group = await prisma.categoryGroup.findUnique({
             where: { id },
@@ -117,9 +137,11 @@ export async function POST(
             data: {
                 title: body.title.trim(),
                 groupId: id,
-                format: body.format ?? {},
-                calculationMethod:
-                    body.calculationMethod ?? "Matrix",
+                format: body.format ?? { fields: [] },
+                calculationMethod: body.calculationMethod ?? "Matrix",
+                ...(body.calculation != null && {
+                    calculation: body.calculation as Prisma.InputJsonValue,
+                }),
             },
         });
 
