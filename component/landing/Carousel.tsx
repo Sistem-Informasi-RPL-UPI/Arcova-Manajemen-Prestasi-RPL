@@ -7,7 +7,7 @@ import { useRef } from "react";
  * `CAROUSEL_ITEM_CLASS` agar lebarnya seragam.
  */
 export const CAROUSEL_ITEM_CLASS =
-  "w-[85%] shrink-0 snap-start sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)]";
+  "h-[25rem] w-[85%] shrink-0 snap-start sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)]";
 
 export default function Carousel({
   children,

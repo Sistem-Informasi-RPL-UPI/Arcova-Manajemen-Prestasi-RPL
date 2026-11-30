@@ -25,12 +25,12 @@ export default function LombaSection({ items }: { items: Lomba[] }) {
               >
                 {l.posterUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={l.posterUrl} alt={`Poster ${l.title}`} className="h-44 w-full object-cover" />
+                  <img src={l.posterUrl} alt={`Poster ${l.title}`} className="h-44 w-full shrink-0 object-cover" />
                 ) : (
-                  <div aria-hidden="true" className="h-44 w-full bg-gradient-to-br from-indigo-300 via-sky-200 to-amber-100" />
+                  <div aria-hidden="true" className="h-44 w-full shrink-0 bg-gradient-to-br from-indigo-300 via-sky-200 to-amber-100" />
                 )}
                 <div className="flex flex-1 flex-col p-5">
-                  <h3 className="text-sm font-bold leading-snug text-slate-900">{l.title}</h3>
+                  <h3 className="line-clamp-2 min-h-[2.5rem] text-sm font-bold leading-snug text-slate-900">{l.title}</h3>
                   <p className="mt-2 flex-1 text-xs text-slate-500">
                     Tenggat: <strong className="text-slate-700">{formatTanggal(l.tanggal)}</strong>
                   </p>

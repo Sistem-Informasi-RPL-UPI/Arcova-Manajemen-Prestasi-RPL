@@ -8,7 +8,7 @@ function PodiumCard({ s }: { s: TopStudent }) {
 
   return (
     <Link
-      href={`/mahasiswa/${s.nim}`}
+      href={`/mahasiswa/${s.profileId}`}
       className={`${order} flex flex-col rounded-xl border bg-white p-5 shadow-sm transition-shadow hover:shadow-md ${
         first ? "border-amber-400 bg-amber-50/40" : "border-sky-200"
       }`}
@@ -68,7 +68,7 @@ export default function Top10({ students }: { students: TopStudent[] }) {
         <>
           <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
             {podium.map((s) => (
-              <PodiumCard key={s.nim} s={s} />
+              <PodiumCard key={s.profileId} s={s} />
             ))}
           </div>
 
@@ -80,9 +80,9 @@ export default function Top10({ students }: { students: TopStudent[] }) {
               </div>
               <ul>
                 {rest.map((s) => (
-                  <li key={s.nim} className="border-b border-slate-100 last:border-0">
+                  <li key={s.profileId} className="border-b border-slate-100 last:border-0">
                     <Link
-                      href={`/mahasiswa/${s.nim}`}
+                      href={`/mahasiswa/${s.profileId}`}
                       className="flex items-center gap-4 px-5 py-3 transition-colors hover:bg-slate-50"
                     >
                       <span className="w-8 text-sm font-bold text-slate-400">

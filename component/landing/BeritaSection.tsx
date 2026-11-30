@@ -24,12 +24,12 @@ export default function BeritaSection({ items }: { items: Berita[] }) {
               >
                 {b.image ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={b.image} alt="" className="h-44 w-full object-cover" />
+                  <img src={b.image} alt="" className="h-44 w-full shrink-0 object-cover" />
                 ) : (
-                  <div aria-hidden="true" className="h-44 w-full bg-gradient-to-br from-sky-200 via-indigo-200 to-amber-100" />
+                  <div aria-hidden="true" className="h-44 w-full shrink-0 bg-gradient-to-br from-sky-200 via-indigo-200 to-amber-100" />
                 )}
                 <div className="flex flex-1 flex-col p-5">
-                  <h3 className="text-sm font-bold leading-snug text-slate-900">{b.title}</h3>
+                  <h3 className="line-clamp-2 min-h-[2.5rem] text-sm font-bold leading-snug text-slate-900">{b.title}</h3>
                   <p className="mt-2 line-clamp-3 flex-1 text-xs leading-relaxed text-slate-500">{b.excerpt}</p>
                   <a
                     href={b.url}

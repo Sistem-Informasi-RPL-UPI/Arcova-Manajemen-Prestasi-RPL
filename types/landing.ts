@@ -5,6 +5,8 @@
  */
 export interface TopStudent {
   rank: number;
+  /** ID profil publik (UUID) untuk URL /mahasiswa/[id]. */
+  profileId: string;
   nim: string;
   name: string;
   angkatan: number;
@@ -31,4 +33,10 @@ export interface Lomba {
   posterUrl?: string;
   /** Tautan ke situs resmi penyelenggara. */
   link: string;
+}
+
+/** Bentuk respons API Landing. */
+export interface LandingData {
+  top10: TopStudent[];
+  lomba: Lomba[];
 }
