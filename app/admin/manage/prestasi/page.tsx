@@ -13,6 +13,8 @@ import {
     Check,
 } from "lucide-react";
 
+import { useRouter } from "next/navigation";
+
 // ==============================
 // TYPES
 // ==============================
@@ -43,6 +45,7 @@ interface DeleteTarget {
 // ==============================
 
 export default function Page() {
+    const router = useRouter();
     const [groups, setGroups] = useState<Group[]>([]);
     const [isLoadingGroups, setIsLoadingGroups] = useState(true);
 
@@ -732,7 +735,14 @@ export default function Page() {
                                                         </form>
                                                     ) : (
                                                         <h3 className="text-sm font-bold leading-relaxed text-[#172036] md:text-base">
-                                                            {category.name}
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => openEditCategory(group.id, category)}
+                                                                title="Klik untuk mengubah nama"
+                                                                className="text-left hover:underline hover:decoration-dotted"
+                                                            >
+                                                                {category.name}
+                                                            </button>
                                                         </h3>
                                                     )}
                                                 </div>
@@ -744,9 +754,11 @@ export default function Page() {
 
                                                         <button
                                                             type="button"
-                                                            onClick={() =>
-                                                                openEditCategory(group.id, category)
-                                                            }
+                                                                onClick={() =>
+                                                                    router.push(
+                                                                        `/admin/form-builder?groupId=${group.id}&categoryId=${category.id}`
+                                                                    )
+                                                                }
                                                             disabled={
                                                                 isAddingGroup ||
                                                                 !!editingGroupId ||

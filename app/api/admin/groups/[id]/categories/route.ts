@@ -92,12 +92,12 @@ export async function POST(
         }
 
         // Validasi bentuk format: harus { fields: [...] }
-        if (body.format !== undefined && !Array.isArray(body.format?.fields)) {
-            return NextResponse.json(
-                { success: false, message: "Format harus berbentuk { fields: [...] }" },
-                { status: 400 }
-            );
-        }
+        // if (body.format !== undefined && !Array.isArray(body.format?.fields)) {
+        //     return NextResponse.json(
+        //         { success: false, message: "Format harus berbentuk { fields: [...] }" },
+        //         { status: 400 }
+        //     );
+        // }
 
         // Cek apakah group tersedia
         const group = await prisma.categoryGroup.findUnique({
@@ -137,7 +137,9 @@ export async function POST(
             data: {
                 title: body.title.trim(),
                 groupId: id,
-                format: body.format ?? { fields: [] },
+                    format: Array.isArray(body.format?.fields)
+                    ? body.format
+                    : { fields: [] },
                 calculationMethod: body.calculationMethod ?? "Matrix",
                 ...(body.calculation != null && {
                     calculation: body.calculation as Prisma.InputJsonValue,
