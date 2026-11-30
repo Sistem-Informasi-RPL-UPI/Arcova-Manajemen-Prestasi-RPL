@@ -18,7 +18,7 @@ export default function KategoriCard({
     <button
       type="button"
       onClick={onClick}
-      className={`flex min-h-[157px] w-full flex-col items-start rounded-xl border p-4 text-left shadow-sm transition-shadow duration-200 hover:shadow-md ${
+      className={`flex min-h-[157px] h-full w-full flex-col items-start rounded-xl border p-4 text-left shadow-sm transition-shadow duration-200 hover:shadow-md ${
         isActive
           ? "border-[#1006C9] bg-[#1006C9] text-white"
           : "border-slate-200 bg-white text-slate-800"
