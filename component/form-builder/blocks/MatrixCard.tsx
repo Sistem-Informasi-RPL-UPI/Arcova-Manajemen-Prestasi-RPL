@@ -2,6 +2,7 @@
 
 import { Columns3, Rows3 } from "lucide-react";
 
+import { MATRIX_VARIABLES, buildMatrix } from "../matrix-variables";
 import { SelectBox, numberInputReset } from "../shared";
 import type { MatrixConfig, MatrixValues } from "../types";
 
@@ -11,20 +12,27 @@ interface MatrixCardProps {
 }
 
 /**
- * Kartu "Tabel Matriks Perhitungan Poin". Tampil hanya saat metode kalkulasi
- * = Tabel Matriks (di Figma ia bukan field, melainkan bagian dari metode).
- * Baris/kolom berasal dari data (seeder); editor baris/kolom belum ada desainnya.
+ * Kartu "Tabel Matriks Perhitungan Poin". Baris dan kolom terisi otomatis
+ * dari variabel yang dipilih; admin hanya mengisi angka poin.
  */
 export default function MatrixCard({ matrix, onChange }: MatrixCardProps) {
   const { rows, columns, values } = matrix;
 
-  const variableOptions = Array.from(
+  const allVariables = Array.from(
     new Set([
       matrix.rowVariable,
       matrix.columnVariable,
-      ...matrix.variableOptions,
+      ...MATRIX_VARIABLES.map((v) => v.name),
     ])
   ).filter(Boolean);
+
+  // Variabel yang sama tidak boleh dipakai di baris dan kolom sekaligus
+  const rowOptions = allVariables.filter(
+    (n) => n === matrix.rowVariable || n !== matrix.columnVariable
+  );
+  const columnOptions = allVariables.filter(
+    (n) => n === matrix.columnVariable || n !== matrix.rowVariable
+  );
 
   const updatePoint = (rowId: string, columnId: string, point: number) => {
     const next: MatrixValues = {
@@ -52,9 +60,9 @@ export default function MatrixCard({ matrix, onChange }: MatrixCardProps) {
           <SelectBox
             id="matrix-row-variable"
             value={matrix.rowVariable}
-            onChange={(rowVariable) => onChange({ ...matrix, rowVariable })}
+            onChange={(v) => onChange(buildMatrix(v, matrix.columnVariable, matrix))}
           >
-            {variableOptions.map((option) => (
+            {rowOptions.map((option) => (
               <option key={option} value={option}>
                 {option}
               </option>
@@ -73,9 +81,9 @@ export default function MatrixCard({ matrix, onChange }: MatrixCardProps) {
           <SelectBox
             id="matrix-column-variable"
             value={matrix.columnVariable}
-            onChange={(columnVariable) => onChange({ ...matrix, columnVariable })}
+            onChange={(v) => onChange(buildMatrix(matrix.rowVariable, v, matrix))}
           >
-            {variableOptions.map((option) => (
+            {columnOptions.map((option) => (
               <option key={option} value={option}>
                 {option}
               </option>
@@ -126,13 +134,13 @@ export default function MatrixCard({ matrix, onChange }: MatrixCardProps) {
               </tr>
             ))}
 
-            {rows.length === 0 && (
+            {(rows.length === 0 || columns.length === 0) && (
               <tr>
                 <td
                   colSpan={columns.length + 1}
                   className="px-3 py-8 text-center text-sm text-[#8B8EA3]"
                 >
-                  Belum ada data matriks.
+                  Variabel ini belum punya daftar pilihan.
                 </td>
               </tr>
             )}

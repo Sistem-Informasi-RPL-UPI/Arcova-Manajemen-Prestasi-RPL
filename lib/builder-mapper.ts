@@ -1,6 +1,7 @@
 import type { FormBuilderData, GroupOption } from "@/component/form-builder";
-
+import { defaultMatrix } from "@/component/form-builder/matrix-variables";
 /** Bentuk data dari API Zoya */
+
 export interface ApiGroup {
   id: string;
   title: string;
@@ -16,14 +17,7 @@ export interface ApiCategory {
   calculation: unknown | null;
 }
 
-const emptyMatrix: FormBuilderData["matrix"] = {
-  rowVariable: "Lingkup Kepanitiaan",
-  columnVariable: "Relevansi Bidang Ilmu",
-  variableOptions: ["Lingkup Kepanitiaan", "Relevansi Bidang Ilmu"],
-  columns: [],
-  rows: [],
-  values: {},
-};
+
 
 /** Group dari API -> pilihan dropdown builder ("Group A: ...", "Group B: ...") */
 export function toGroupOptions(groups: ApiGroup[]): GroupOption[] {
@@ -31,7 +25,7 @@ export function toGroupOptions(groups: ApiGroup[]): GroupOption[] {
     .sort((a, b) => a.order - b.order)
     .map((g, i) => ({
       id: g.id,
-      label: `Group ${String.fromCharCode(65 + i)}: ${g.title}`,
+      label: `Group ${String.fromCharCode(66 + i)}: ${g.title}`,
     }));
 }
 
@@ -43,7 +37,11 @@ function isBuilderField(f: unknown): boolean {
 
 function isMatrix(v: unknown): boolean {
   const x = v as Record<string, unknown> | null;
-  return !!x && Array.isArray(x.rows) && Array.isArray(x.columns);
+  return (
+    !!x &&
+    Array.isArray(x.rows) && x.rows.length > 0 &&
+    Array.isArray(x.columns) && x.columns.length > 0
+  );
 }
 
 /** Mode buat baru: builder kosong */
@@ -53,7 +51,7 @@ export function emptyBuilder(groupId: string): FormBuilderData {
     groupId,
     method: "average",
     fields: [],
-    matrix: emptyMatrix,
+    matrix: defaultMatrix(),
   } as FormBuilderData;
 }
 
@@ -66,7 +64,7 @@ export function toBuilder(c: ApiCategory): FormBuilderData {
     groupId: c.groupId,
     method: c.calculationMethod === "Matrix" ? "matrix" : "average",
     fields: rawFields.filter(isBuilderField),
-    matrix: isMatrix(c.calculation) ? c.calculation : emptyMatrix,
+    matrix: isMatrix(c.calculation) ? c.calculation : defaultMatrix(),
   } as FormBuilderData;
 }
 
