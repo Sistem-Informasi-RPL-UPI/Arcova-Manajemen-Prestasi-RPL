@@ -1,0 +1,39 @@
+"use client";
+
+import FormField from "./FormField";
+import type { CategoryField } from "@/types/manage";
+import { isVisible, type FieldValue, type FormValues } from "@/lib/form/points";
+
+interface DynamicFormProps {
+  format: Record<string, CategoryField>;
+  values: FormValues;
+  errors: Record<string, string>;
+  onChange: (name: string, value: FieldValue) => void;
+}
+
+/**
+ * Menggambar field sesuai `format` kategori dari database. Seluruh nilai disimpan di form induk
+ * (terkontrol), field yang bergantung pada `showConditional` muncul atau hilang otomatis.
+ */
+export default function DynamicForm({ format, values, errors, onChange }: DynamicFormProps) {
+  return (
+    <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+      <div className="mb-5">
+        <h3 className="text-sm font-bold text-slate-900">Informasi Pengalaman Belajar</h3>
+        <p className="mt-1 text-xs text-slate-400">Lengkapi informasi sesuai kategori yang dipilih.</p>
+      </div>
+
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+        {Object.entries(format).map(([name, config]) => {
+          if (!isVisible(config, values)) return null;
+          const lebar = config.questionType === "upload" || config.questionType === "table_data";
+          return (
+            <div key={name} className={lebar ? "md:col-span-2" : ""}>
+              <FormField name={name} config={config} value={values[name]} error={errors[name]} onChange={onChange} />
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}

@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import Header from "./Header";
 
 export default function ConditionalHeader() {
-  const pathname = usePathname();
+  const pathname = usePathname().toLowerCase();
 
   const isAdmin = pathname.startsWith("/admin");
 
