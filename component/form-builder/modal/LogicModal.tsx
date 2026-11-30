@@ -1,245 +1,170 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
-import { GitBranch, Info, X } from "lucide-react";
+import { CircleCheck, Info } from "lucide-react";
 
-import { ChevronIcon } from "../shared";
+import { SelectBox } from "../shared";
+import type { FieldLogic } from "../types";
 
-const DEFAULT_SOURCES = [
-  "Kategori Peserta",
-  "Tim Pemain",
-  "Jenis Kegiatan",
-];
-
-const DEFAULT_TARGETS = [
-  "Beregu / Tim",
-  "Individual",
-];
+export interface LogicSource {
+  id: string;
+  label: string;
+  options: { id: string; label: string }[];
+}
 
 interface LogicModalProps {
   open: boolean;
   onClose: () => void;
-
-  onSave: (logic: {
-    sourceInput: string;
-    targetValue: string;
-  }) => void;
-
-  sourceOptions?: string[];
-  targetOptions?: string[];
+  onSave: (logic: FieldLogic) => void;
+  /** field dropdown yang boleh jadi sumber (sebelum field target) */
+  sources: LogicSource[];
+  /** logika yang sudah ada (mode ubah) */
+  initial?: FieldLogic | null;
 }
 
-export default function LogicModal({
-  open,
-  onClose,
-  onSave,
-  sourceOptions = DEFAULT_SOURCES,
-  targetOptions = DEFAULT_TARGETS,
-}: LogicModalProps) {
-  const [sourceInput, setSourceInput] = useState(
-    sourceOptions[0] ?? ""
+export default function LogicModal(props: LogicModalProps) {
+  // Dialog dipasang ulang tiap dibuka, jadi state awalnya selalu segar.
+  if (!props.open) return null;
+  return <LogicDialog {...props} />;
+}
+
+function LogicDialog({ onClose, onSave, sources, initial }: LogicModalProps) {
+  const initialSource =
+    sources.find((s) => s.id === initial?.sourceFieldId) ?? sources[0];
+
+  const [sourceId, setSourceId] = useState(initialSource?.id ?? "");
+  const [optionId, setOptionId] = useState(
+    initialSource?.options.find((o) => o.id === initial?.optionId)?.id ??
+      initialSource?.options[0]?.id ??
+      ""
   );
 
-  const [targetValue, setTargetValue] = useState(
-    targetOptions[0] ?? ""
-  );
+  const source = sources.find((s) => s.id === sourceId);
+
+  const changeSource = (id: string) => {
+    setSourceId(id);
+    setOptionId(sources.find((s) => s.id === id)?.options[0]?.id ?? "");
+  };
 
   useEffect(() => {
-    if (!open) return;
-
-    setSourceInput(sourceOptions[0] ?? "");
-    setTargetValue(targetOptions[0] ?? "");
-  }, [open, sourceOptions, targetOptions]);
-
-  useEffect(() => {
-    if (!open) return;
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        onClose();
-      }
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
     };
-
-    window.addEventListener("keydown", handleKeyDown);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKeyDown);
 
     return () => {
-      window.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
     };
-  }, [open, onClose]);
+  }, [onClose]);
 
-  if (!open) return null;
+  const canSave = !!source && !!optionId;
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/45 px-4 py-6"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) {
-          onClose();
-        }
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 px-4 py-6"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
       }}
     >
       <section
         role="dialog"
         aria-modal="true"
         aria-labelledby="logic-modal-title"
-        className="w-full max-w-2xl overflow-hidden rounded-2xl bg-white text-[#17213A] shadow-2xl"
+        className="w-full max-w-2xl overflow-hidden rounded-3xl bg-white shadow-2xl"
       >
-        <header className="flex items-center justify-between bg-[#F0F3FC] px-6 py-5">
-          <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E3EAFE] text-[#0101B7]">
-              <GitBranch size={20} />
-            </span>
+        <header className="flex items-center justify-between bg-[#EFF4FC] px-8 py-6">
+          <h2 id="logic-modal-title" className="text-[22px] font-bold text-[#131B2E]">
+            Tambah Logika
+          </h2>
 
-            <div>
-              <h2
-                id="logic-modal-title"
-                className="text-xl font-bold text-[#17213A]"
-              >
-                Tambah Logika
-              </h2>
-
-              <p className="mt-1 text-xs text-[#68748A]">
-                Atur kondisi untuk menampilkan pertanyaan.
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Tutup modal"
-            className="rounded-lg p-2 text-[#68748A] hover:bg-white hover:text-[#0101B7]"
+          <span
+            className="text-[#53566A]"
+            title="Field ini hanya tampil jika nilai Sumber Input sama dengan Nilai Target."
           >
-            <X size={20} />
-          </button>
+            <Info className="size-6" aria-hidden="true" />
+            <span className="sr-only">
+              Field ini hanya tampil jika nilai Sumber Input sama dengan Nilai Target.
+            </span>
+          </span>
         </header>
 
-        <div className="space-y-5 px-6 py-6">
-          <div className="rounded-lg border border-[#B9DFF5] bg-[#EFF8FF] p-3 text-sm text-[#174A70]">
-            <div className="flex gap-2">
-              <Info size={18} className="shrink-0" />
-              <p>
-                Pertanyaan bersyarat akan ditampilkan hanya
-                ketika mahasiswa memilih nilai target yang
-                ditentukan.
-              </p>
-            </div>
-          </div>
-
-          <div>
-            <label className="mb-2 block text-sm font-semibold text-[#30364B]">
-              Sumber Input
-            </label>
-
-            <div className="relative">
-              <select
-                value={sourceInput}
-                onChange={(e) =>
-                  setSourceInput(e.target.value)
-                }
-                className="w-full appearance-none rounded-lg border border-[#E1E6F0] bg-[#F2F7FF] px-4 py-3 pr-10 text-sm text-[#17213A] outline-none focus:border-[#8DCCF1] focus:ring-2 focus:ring-[#0101B7]/10"
-              >
-                {sourceOptions.map((option) => (
-                  <option
-                    key={option}
-                    value={option}
-                    className="bg-white text-[#17213A]"
-                  >
-                    {option}
-                  </option>
-                ))}
-              </select>
-
-              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#68748A]">
-                <ChevronIcon />
-              </span>
-            </div>
-          </div>
-
-          <div>
-            <label className="mb-2 block text-sm font-semibold text-[#30364B]">
-              Tampilkan jika jawaban
-            </label>
-
-            <div className="relative">
-              <select
-                value={targetValue}
-                onChange={(e) =>
-                  setTargetValue(e.target.value)
-                }
-                className="w-full appearance-none rounded-lg border border-[#E1E6F0] bg-[#F2F7FF] px-4 py-3 pr-10 text-sm text-[#17213A] outline-none focus:border-[#8DCCF1] focus:ring-2 focus:ring-[#0101B7]/10"
-              >
-                {targetOptions.map((option) => (
-                  <option
-                    key={option}
-                    value={option}
-                    className="bg-white text-[#17213A]"
-                  >
-                    {option}
-                  </option>
-                ))}
-              </select>
-
-              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#68748A]">
-                <ChevronIcon />
-              </span>
-            </div>
-          </div>
-
-          <div className="rounded-xl bg-[#F7F9FF] p-4">
-            <p className="text-xs font-semibold text-[#68748A]">
-              PRATINJAU KONDISI
+        <div className="space-y-5 px-8 py-7">
+          {sources.length === 0 ? (
+            <p className="rounded-xl bg-[#F8F8FF] px-4 py-5 text-sm text-[#454555]">
+              Belum ada field Dropdown di atas field ini yang bisa dijadikan sumber
+              logika. Tambahkan field Dropdown (beserta opsinya) terlebih dahulu.
             </p>
-
-            <p className="mt-2 text-sm text-[#17213A]">
-              Jika{" "}
-              <strong>{sourceInput || "Sumber Input"}</strong>
-              {" = "}
-              <strong>{targetValue || "Nilai Target"}</strong>,
-              maka pertanyaan bersyarat akan ditampilkan.
-            </p>
-
-            {targetValue.toLowerCase().includes("regu") ||
-            targetValue.toLowerCase().includes("tim") ? (
-              <div className="mt-3 rounded-lg border border-[#B9DFF5] bg-white p-3 text-sm text-[#174A70]">
-                <strong>Card yang dibuat:</strong>
-                <p className="mt-1">Data Anggota Tim</p>
-                <p className="text-xs">
-                  Kolom Nama Lengkap dan NIM
-                </p>
+          ) : (
+            <>
+              <div>
+                <label
+                  htmlFor="logic-source"
+                  className="mb-2 block text-sm font-medium text-[#252A38]"
+                >
+                  Sumber Input
+                </label>
+                <SelectBox
+                  id="logic-source"
+                  caret="chevron"
+                  value={sourceId}
+                  onChange={changeSource}
+                  className="[&_select]:h-12 [&_select]:bg-[#EFF4FC]"
+                >
+                  {sources.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.label}
+                    </option>
+                  ))}
+                </SelectBox>
               </div>
-            ) : (
-              <div className="mt-3 rounded-lg border border-[#DDE5F2] bg-white p-3 text-sm text-[#526078]">
-                <strong>Card bersyarat:</strong>
-                <p className="mt-1">
-                  Data {targetValue || "Peserta"}
-                </p>
+
+              <div>
+                <label
+                  htmlFor="logic-target"
+                  className="mb-2 block text-sm font-medium text-[#252A38]"
+                >
+                  Nilai Target
+                </label>
+                <SelectBox
+                  id="logic-target"
+                  caret="chevron"
+                  value={optionId}
+                  onChange={setOptionId}
+                  className="[&_select]:h-12 [&_select]:bg-[#EFF4FC]"
+                >
+                  {source?.options.length === 0 && (
+                    <option value="">(Field sumber belum punya opsi)</option>
+                  )}
+                  {source?.options.map((o) => (
+                    <option key={o.id} value={o.id}>
+                      {o.label || "Opsi tanpa label"}
+                    </option>
+                  ))}
+                </SelectBox>
               </div>
-            )}
-          </div>
+            </>
+          )}
         </div>
 
-        <footer className="flex items-center justify-between gap-3 bg-[#F0F3FC] px-6 py-5">
+        <footer className="flex items-center justify-between gap-3 bg-[#EFF4FC] px-8 py-6">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg bg-[#E7EBF5] px-5 py-3 text-sm font-medium text-[#30364B] hover:bg-[#DDE3F1]"
+            className="rounded-xl bg-[#E9EEF6] px-6 py-3 text-sm font-semibold text-[#252A38] transition hover:bg-[#DDE3F1]"
           >
             Batal
           </button>
 
           <button
             type="button"
-            disabled={!sourceInput || !targetValue}
-            onClick={() =>
-              onSave({
-                sourceInput,
-                targetValue,
-              })
-            }
-            className="rounded-lg bg-[#0101B7] px-5 py-3 text-sm font-semibold text-white hover:bg-[#090995] disabled:cursor-not-allowed disabled:opacity-50"
+            disabled={!canSave}
+            onClick={() => onSave({ sourceFieldId: sourceId, optionId })}
+            className="inline-flex items-center gap-2 rounded-xl bg-[#0101B7] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#0B0B8C] disabled:cursor-not-allowed disabled:opacity-40"
           >
+            <CircleCheck className="size-5" aria-hidden="true" />
             Simpan Logika
           </button>
         </footer>

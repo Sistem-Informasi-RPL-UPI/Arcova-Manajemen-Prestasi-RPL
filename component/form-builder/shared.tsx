@@ -1,94 +1,284 @@
-
 "use client";
 
+import type { KeyboardEvent, ReactNode } from "react";
 import {
-  createContext,
-  useContext,
-  type ReactNode,
-} from "react";
-
-import {
-  PlusCircle,
   ChevronDown,
-  Heading1,
-  AlignLeft,
-  List,
-  Table2,
-  Upload,
-  GitBranch,
-  Grid3X3,
-  Info,
-  Trash2,
+  CirclePlus,
   GripVertical,
+  Info,
+  Split,
+  Trash2,
+  X,
 } from "lucide-react";
 
-export type FieldTypeSelection =
-  | "title"
-  | "short"
-  | "long"
-  | "dropdown"
-  | "table"
-  | "upload"
-  | "logic"
-  | "matrix";
+import FieldTypeSelect from "./fields/FieldTypeSelect";
+import TitleField from "./fields/TitleField";
+import type { FieldCommonProps } from "./types";
+import { cn } from "./utils";
 
-export const FieldTypeChangeContext = createContext<
-  ((type: FieldTypeSelection) => void) | null
->(null);
+export const PRIMARY = "#0101B7";
 
-const QUESTION_TYPE_OPTIONS = [
-  { value: "title", label: "Judul", Icon: Heading1 },
-  { value: "short", label: "Teks Singkat", Icon: AlignLeft },
-  { value: "long", label: "Teks Panjang", Icon: AlignLeft },
-  { value: "dropdown", label: "Dropdown", Icon: List },
-  { value: "table", label: "Tabel Data", Icon: Table2 },
-  { value: "upload", label: "Upload Berkas / File", Icon: Upload },
-  { value: "logic", label: "Pop-up Logika", Icon: GitBranch },
-  { value: "matrix", label: "Tabel Matrix", Icon: Grid3X3 },
-] as const;
+export const numberInputReset =
+  "[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none";
 
-export const fieldInputClass =
-  "w-full rounded-lg border border-transparent bg-[#F2F7FF] px-4 py-3 text-sm !text-[#17213A] placeholder:!text-[#7D8799] outline-none transition focus:border-[#8DCCF1] focus:ring-2 focus:ring-[#0101B7]/10";
-
-export const fieldSelectClass =
-  "w-full appearance-none rounded-lg border border-transparent bg-[#F0F2FF] px-4 py-3 pr-10 text-sm !text-[#17213A] outline-none transition focus:border-[#8DCCF1] focus:ring-2 focus:ring-[#0101B7]/10";
-
-export function PlusIcon() {
-  return <PlusCircle className="h-4 w-4" />;
+export function CaretIcon({
+  className,
+}: {
+  className?: string;
+}) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      className={cn("size-5", className)}
+      fill="currentColor"
+    >
+      <path d="M7 10l5 5 5-5H7z" />
+    </svg>
+  );
 }
 
-export function ChevronIcon() {
-  return <ChevronDown className="h-4 w-4" />;
+export function GripButton({
+  label,
+  onMoveUp,
+  onMoveDown,
+  className,
+}: {
+  label: string;
+  onMoveUp?: () => void;
+  onMoveDown?: () => void;
+  className?: string;
+}) {
+  const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (event.key === "ArrowUp" && onMoveUp) {
+      event.preventDefault();
+      onMoveUp();
+    }
+
+    if (event.key === "ArrowDown" && onMoveDown) {
+      event.preventDefault();
+      onMoveDown();
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title="Fokuskan lalu tekan ↑ / ↓ untuk mengubah urutan"
+      onKeyDown={onKeyDown}
+      className={cn(
+        "inline-flex size-7 items-center justify-center rounded-lg text-[#A6AEC4] transition",
+        "hover:bg-[#F0F2FF] hover:text-[#0101B7]",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0101B7]",
+        className
+      )}
+    >
+      <GripVertical className="size-4" aria-hidden="true" />
+    </button>
+  );
+}
+
+export function LogicBanner({
+  label,
+  onRemove,
+}: {
+  label: string;
+  onRemove?: () => void;
+}) {
+  return (
+    <div className="mb-5 flex items-center gap-3 rounded-xl border border-[#D9EAFE] bg-[#EFF8FF] px-4 py-3">
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-white text-[#176B92]">
+        <Split className="size-4" aria-hidden="true" />
+      </span>
+
+      <div className="min-w-0 flex-1">
+        <p className="mb-0.5 text-[10px] font-bold uppercase tracking-wider text-[#6B91A7]">
+          Conditional Logic
+        </p>
+        <code className="block truncate text-xs font-bold text-[#0B4770]">
+          {label}
+        </code>
+      </div>
+
+      {onRemove && (
+        <button
+          type="button"
+          onClick={onRemove}
+          aria-label="Hapus logika"
+          title="Hapus logika"
+          className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-[#6B91A7] transition hover:bg-white hover:text-red-600"
+        >
+          <X className="size-4" aria-hidden="true" />
+        </button>
+      )}
+    </div>
+  );
 }
 
 export function FormFieldCard({
+  id,
   children,
-  accent = false,
   footer,
+  active = false,
+  collapsed = false,
+  onActivate,
+  logicLabel,
+  onRemoveLogic,
+  onMoveUp,
+  onMoveDown,
 }: {
+  id?: string;
   children: ReactNode;
-  accent?: boolean;
   footer?: ReactNode;
+  active?: boolean;
+  collapsed?: boolean;
+  onActivate?: () => void;
+  logicLabel?: string | null;
+  onRemoveLogic?: () => void;
+  onMoveUp?: () => void;
+  onMoveDown?: () => void;
 }) {
   return (
     <section
-      className={`overflow-hidden rounded-xl border border-[#E8EAF2] bg-white !text-[#17213A] shadow-sm ${
-        accent ? "border-l-[5px] border-l-[#0101B7]" : ""
-      }`}
+      id={id ? `field-${id}` : undefined}
+      onClick={onActivate}
+      onFocusCapture={onActivate}
+      className={cn(
+        "group/card relative rounded-2xl border bg-white transition-all duration-200",
+        active
+          ? "border-[#AEBBFF] shadow-[0_8px_28px_rgba(1,1,183,0.10)]"
+          : "border-[#E8ECF5] shadow-[0_3px_14px_rgba(30,50,100,0.045)] hover:border-[#D7DDF0] hover:shadow-[0_6px_20px_rgba(30,50,100,0.07)]",
+        collapsed && "cursor-pointer"
+      )}
     >
-      <div className="px-5 pb-5 pt-4">
-        <div className="mb-3 flex justify-center">
-          <GripVertical
-            size={17}
-            className="cursor-grab text-[#AAB4C5]"
+      {active && (
+        <span
+          aria-hidden="true"
+          className="absolute inset-y-5 left-0 w-1 rounded-r-full bg-[#0101B7]"
+        />
+      )}
+
+      <div
+        className={cn(
+          "relative px-5 pb-5 pt-3 sm:px-6 sm:pb-6",
+          active && "sm:pl-7"
+        )}
+      >
+        <div className="mb-2 flex justify-center">
+          <GripButton
+            label="Geser pertanyaan"
+            onMoveUp={onMoveUp}
+            onMoveDown={onMoveDown}
+            className={cn(
+              "opacity-0 group-hover/card:opacity-100 focus-visible:opacity-100",
+              active && "opacity-70"
+            )}
           />
         </div>
+
+        {logicLabel && (
+          <LogicBanner
+            label={logicLabel}
+            onRemove={onRemoveLogic}
+          />
+        )}
 
         {children}
       </div>
 
-      {footer}
+      {!collapsed && footer}
     </section>
+  );
+}
+
+export function FieldHeader({
+  id,
+  title,
+  onTitleChange,
+  type,
+  onTypeChange,
+  below,
+}: Pick<
+  FieldCommonProps,
+  "id" | "title" | "onTitleChange" | "type" | "onTypeChange"
+> & {
+  below?: ReactNode;
+}) {
+  return (
+    <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-5">
+      <div className="min-w-0 flex-1">
+        <div className="-ml-3">
+          <TitleField
+            id={`field-title-${id}`}
+            value={title}
+            onChange={onTitleChange}
+          />
+        </div>
+
+        {below && <div className="mt-2">{below}</div>}
+      </div>
+
+      <div className="w-full sm:w-[230px] sm:pt-0.5">
+        <FieldTypeSelect
+          value={type}
+          onChange={onTypeChange}
+        />
+      </div>
+    </div>
+  );
+}
+
+export function CollapsedTitle({
+  title,
+}: {
+  title: string;
+}) {
+  return (
+    <h3
+      className={cn(
+        "break-words text-lg font-semibold leading-snug sm:text-xl",
+        title ? "text-[#17213A]" : "text-[#A6AEC4]"
+      )}
+    >
+      {title || "Judul Input"}
+    </h3>
+  );
+}
+
+export function ToggleSwitch({
+  checked,
+  onChange,
+  children,
+}: {
+  checked: boolean;
+  onChange: (value: boolean) => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      onClick={() => onChange(!checked)}
+      className="inline-flex items-center gap-2.5 text-left text-xs font-medium text-[#48536B] transition hover:text-[#17213A]"
+    >
+      {children}
+
+      <span
+        className={cn(
+          "relative h-5 w-9 shrink-0 rounded-full transition-colors",
+          checked ? "bg-[#0101B7]" : "bg-[#C9CEDB]"
+        )}
+      >
+        <span
+          className={cn(
+            "absolute left-0.5 top-0.5 size-4 rounded-full bg-white shadow-sm transition-transform",
+            checked && "translate-x-4"
+          )}
+        />
+      </span>
+    </button>
   );
 }
 
@@ -97,33 +287,39 @@ export function FieldFooter({
   onShowInManageTableChange,
   onAddLogic,
   onDelete,
+  hasLogic = false,
 }: {
   showInManageTable?: boolean;
   onShowInManageTableChange?: (value: boolean) => void;
   onAddLogic?: () => void;
   onDelete?: () => void;
+  hasLogic?: boolean;
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#EEF0F6] bg-[#FCFCFF] px-5 py-3 !text-[#30364B]">
-      <button
-        type="button"
-        className="text-[#68748A] hover:text-[#0101B7]"
-        aria-label="Informasi field"
-        title="Informasi field"
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-b-2xl border-t border-[#EEF0F6] bg-[#FBFCFF] px-5 py-4 sm:px-6">
+      <span
+        className="inline-flex items-center gap-2 text-xs text-[#929AAF]"
+        title="Atur judul, tipe, dan tampilan field ini."
       >
-        <Info size={19} />
-      </button>
+        <Info className="size-4" aria-hidden="true" />
+        <span className="hidden sm:inline">Pengaturan pertanyaan</span>
+      </span>
 
-      <div className="ml-auto flex flex-wrap items-center gap-3">
+      <div className="ml-auto flex flex-wrap items-center gap-3 sm:gap-4">
         {onAddLogic && (
           <button
             type="button"
             onClick={onAddLogic}
-            className="text-[#68748A] hover:text-[#0101B7]"
-            title="Tambah logika"
             aria-label="Tambah logika"
+            title={hasLogic ? "Ubah logika" : "Tambah logika"}
+            className={cn(
+              "inline-flex size-9 items-center justify-center rounded-xl transition",
+              hasLogic
+                ? "bg-[#E8F4FF] text-[#0875A5]"
+                : "text-[#727C94] hover:bg-[#EEF0FF] hover:text-[#0101B7]"
+            )}
           >
-            <GitBranch size={18} />
+            <Split className="size-[18px]" aria-hidden="true" />
           </button>
         )}
 
@@ -131,114 +327,87 @@ export function FieldFooter({
           <button
             type="button"
             onClick={onDelete}
-            className="text-[#68748A] hover:text-red-600"
-            title="Hapus field"
             aria-label="Hapus field"
+            title="Hapus field"
+            className="inline-flex size-9 items-center justify-center rounded-xl text-[#727C94] transition hover:bg-red-50 hover:text-red-600"
           >
-            <Trash2 size={18} />
+            <Trash2 className="size-[18px]" aria-hidden="true" />
           </button>
         )}
 
         {onShowInManageTableChange && (
-          <label className="flex cursor-pointer items-center gap-2 text-xs text-[#30364B]">
-            Tampilkan di Tabel Manage User
-
-            <input
-              type="checkbox"
-              checked={showInManageTable}
-              onChange={(e) =>
-                onShowInManageTableChange(e.target.checked)
-              }
-              className="sr-only"
+          <>
+            <span
+              className="hidden h-6 w-px bg-[#E5E9F1] sm:block"
+              aria-hidden="true"
             />
 
-            <span
-              className={`relative h-5 w-10 rounded-full transition ${
-                showInManageTable
-                  ? "bg-[#0101B7]"
-                  : "bg-[#C7C8D0]"
-              }`}
+            <ToggleSwitch
+              checked={showInManageTable}
+              onChange={onShowInManageTableChange}
             >
-              <span
-                className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition ${
-                  showInManageTable
-                    ? "left-[22px]"
-                    : "left-0.5"
-                }`}
-              />
-            </span>
-          </label>
+              Tampilkan di Tabel Manage User
+            </ToggleSwitch>
+          </>
         )}
       </div>
     </div>
   );
 }
 
-export function FieldSelect({
+export function StandardFooter(props: FieldCommonProps) {
+  return (
+    <FieldFooter
+      showInManageTable={props.showInManageTable}
+      onShowInManageTableChange={props.onShowInManageTableChange}
+      onAddLogic={props.onAddLogic}
+      hasLogic={!!props.logicLabel}
+      onDelete={props.onDelete}
+    />
+  );
+}
+
+export function SelectBox({
   value,
-  children,
   onChange,
+  children,
+  caret = "solid",
+  className,
+  id,
+  ariaLabel,
 }: {
   value: string;
+  onChange: (value: string) => void;
   children: ReactNode;
-  onChange?: (value: string) => void;
+  caret?: "solid" | "chevron";
+  className?: string;
+  id?: string;
+  ariaLabel?: string;
 }) {
-  const contextOnChange = useContext(FieldTypeChangeContext);
-
-  const selectedType = QUESTION_TYPE_OPTIONS.find(
-    (option) => option.value === value
-  );
-
-  if (contextOnChange && selectedType) {
-    const Icon = selectedType.Icon;
-
-    return (
-      <div className="relative w-full sm:w-52">
-        <span className="pointer-events-none absolute left-3 top-1/2 z-10 -translate-y-1/2 text-[#0101B7]">
-          <Icon size={17} />
-        </span>
-
-        <select
-          value={value}
-          onChange={(e) =>
-            contextOnChange(
-              e.target.value as FieldTypeSelection
-            )
-          }
-          aria-label="Pilih tipe pertanyaan"
-          className={`${fieldSelectClass} cursor-pointer pl-10`}
-        >
-          {QUESTION_TYPE_OPTIONS.map((option) => (
-            <option
-              key={option.value}
-              value={option.value}
-              className="bg-white text-[#17213A]"
-            >
-              {option.label}
-            </option>
-          ))}
-        </select>
-
-        <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#68748A]">
-          <ChevronIcon />
-        </span>
-      </div>
-    );
-  }
-
   return (
-    <div className="relative w-full sm:w-52">
+    <div className={cn("relative w-full", className)}>
       <select
+        id={id}
+        aria-label={ariaLabel}
         value={value}
-        disabled={!onChange}
-        onChange={(e) => onChange?.(e.target.value)}
-        className={`${fieldSelectClass} disabled:cursor-default disabled:opacity-100`}
+        onChange={(event) => onChange(event.target.value)}
+        className={cn(
+          "h-11 w-full appearance-none rounded-xl border border-[#E3E8F4]",
+          "bg-[#F5F7FF] px-4 pr-10 text-sm font-medium text-[#25314A]",
+          "outline-none transition",
+          "hover:border-[#C8D0F2]",
+          "focus:border-[#AEBBFF] focus:bg-white focus:ring-4 focus:ring-[#0101B7]/[0.07]"
+        )}
       >
         {children}
       </select>
 
-      <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#68748A]">
-        <ChevronIcon />
+      <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#66718B]">
+        {caret === "solid" ? (
+          <CaretIcon />
+        ) : (
+          <ChevronDown className="size-4" aria-hidden="true" />
+        )}
       </span>
     </div>
   );
@@ -247,17 +416,25 @@ export function FieldSelect({
 export function AddButton({
   children,
   onClick,
+  variant = "soft",
 }: {
   children: ReactNode;
   onClick: () => void;
+  variant?: "soft" | "ghost";
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex items-center gap-1.5 rounded-md bg-[#EEF0FF] px-3 py-2 text-xs font-semibold text-[#0101B7] hover:bg-[#E5EDFF]"
+      className={cn(
+        "inline-flex items-center gap-2 rounded-xl text-sm font-bold transition",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0101B7]",
+        variant === "soft"
+          ? "bg-[#EEF0FF] px-4 py-2.5 text-[#0101B7] hover:bg-[#E2E6FF]"
+          : "px-1 py-1.5 text-[#0101B7] hover:text-[#09098E]"
+      )}
     >
-      <PlusIcon />
+      <CirclePlus className="size-[18px]" aria-hidden="true" />
       {children}
     </button>
   );

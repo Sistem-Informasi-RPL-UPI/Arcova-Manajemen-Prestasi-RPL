@@ -1,219 +1,289 @@
-
 "use client";
 
 import { useState } from "react";
+import { Link2, Lock, Pencil, Plus, TextCursorInput, Trash2 } from "lucide-react";
 
 import {
   AddButton,
-  FieldFooter,
-  FieldSelect,
+  CollapsedTitle,
+  FieldHeader,
   FormFieldCard,
+  StandardFooter,
 } from "../shared";
-
-import TitleField from "./TitleField";
-
 import type {
+  FieldCommonProps,
+  MatchTo,
   TableColumn,
   TableColumnType,
 } from "../types";
+import { cn, uid } from "../utils";
 
-interface TableFieldProps {
-  title: string;
-  onTitleChange: (value: string) => void;
+interface TableFieldProps extends FieldCommonProps {
   columns: TableColumn[];
   onColumnsChange: (columns: TableColumn[]) => void;
-  matchTo?: string;
-  showInManageTable?: boolean;
-  onShowInManageTableChange?: (value: boolean) => void;
-  onDelete?: () => void;
+  matchTo: MatchTo;
+  onMatchToChange: (matchTo: MatchTo) => void;
 }
 
-const columnTypes: TableColumnType[] = [
-  "String",
-  "Number",
-  "Date",
-  "Boolean",
-  "Auto-Fill Readonly",
-];
+/** "Auto-Fill Readonly" dikelola lewat Match to, bukan dipilih manual. */
+const EDITABLE_TYPES: TableColumnType[] = ["String", "Number", "Date", "Boolean"];
+
+const MATCH_LABEL: Record<MatchTo, string> = {
+  none: "None",
+  mahasiswa: "mahasiswa",
+  dosen: "dosen",
+};
+
+const pillClass =
+  "inline-flex items-center gap-1.5 rounded-full bg-[#E4E4FF] px-3 py-1 text-xs font-bold text-[#2A2B92]";
+
+function MatchToPill({
+  value,
+  onChange,
+}: {
+  value: MatchTo;
+  onChange?: (value: MatchTo) => void;
+}) {
+  const content = (
+    <>
+      <Link2 className="size-3.5" aria-hidden="true" />
+      Match to: {MATCH_LABEL[value]}
+    </>
+  );
+
+  if (!onChange) {
+    return <span className={cn(pillClass, "mt-1.5")}>{content}</span>;
+  }
+
+  // Pill tampil seperti Figma; <select> transparan di atasnya yang menangani klik.
+  return (
+    <span
+      className={cn(
+        pillClass,
+        "relative mt-1.5 focus-within:ring-2 focus-within:ring-[#0101B7]/30"
+      )}
+    >
+      {content}
+      <select
+        aria-label="Match to"
+        value={value}
+        onChange={(e) => onChange(e.target.value as MatchTo)}
+        className="absolute inset-0 cursor-pointer opacity-0"
+      >
+        {(Object.keys(MATCH_LABEL) as MatchTo[]).map((key) => (
+          <option key={key} value={key}>
+            {MATCH_LABEL[key]}
+          </option>
+        ))}
+      </select>
+    </span>
+  );
+}
+
+function TypeChip({
+  column,
+  onChange,
+}: {
+  column: TableColumn;
+  onChange?: (type: TableColumnType) => void;
+}) {
+  if (column.type === "Auto-Fill Readonly") {
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#ECECF6] px-2.5 py-1 text-xs font-semibold text-[#4F5060]">
+        <Lock className="size-3.5" aria-hidden="true" />
+        Auto-Fill Readonly
+      </span>
+    );
+  }
+
+  const chip = (
+    <>
+      <TextCursorInput className="size-3.5" aria-hidden="true" />
+      {column.type}
+    </>
+  );
+  const chipClass =
+    "inline-flex items-center gap-1.5 rounded-lg bg-[#E4E4FF] px-2.5 py-1 text-xs font-semibold text-[#2A2B92]";
+
+  if (!onChange) return <span className={chipClass}>{chip}</span>;
+
+  return (
+    <span
+      className={cn(
+        chipClass,
+        "relative focus-within:ring-2 focus-within:ring-[#0101B7]/30"
+      )}
+    >
+      {chip}
+      <select
+        aria-label={`Tipe kolom ${column.name}`}
+        value={column.type}
+        onChange={(e) => onChange(e.target.value as TableColumnType)}
+        className="absolute inset-0 cursor-pointer opacity-0"
+      >
+        {EDITABLE_TYPES.map((type) => (
+          <option key={type} value={type}>
+            {type}
+          </option>
+        ))}
+      </select>
+    </span>
+  );
+}
+
+const thClass =
+  "px-3 py-3 text-[11px] font-medium uppercase tracking-wide text-[#454555]";
 
 export default function TableField({
-  title,
-  onTitleChange,
   columns,
   onColumnsChange,
-  matchTo = "None",
-  showInManageTable = false,
-  onShowInManageTableChange,
-  onDelete,
+  matchTo,
+  onMatchToChange,
+  ...field
 }: TableFieldProps) {
-  const [editingId, setEditingId] =
-    useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
 
   const addColumn = () => {
-    onColumnsChange([
-      ...columns,
-      {
-        id: crypto.randomUUID(),
-        name: "Kolom Baru",
-        type: "String",
-      },
-    ]);
+    const id = uid();
+    onColumnsChange([...columns, { id, name: "Kolom Baru", type: "String" }]);
+    setEditingId(id);
   };
 
-  const updateColumn = (
-    id: string,
-    value: Partial<TableColumn>
-  ) => {
-    onColumnsChange(
-      columns.map((column) =>
-        column.id === id
-          ? { ...column, ...value }
-          : column
-      )
-    );
-  };
+  const updateColumn = (id: string, value: Partial<TableColumn>) =>
+    onColumnsChange(columns.map((c) => (c.id === id ? { ...c, ...value } : c)));
 
-  const removeColumn = (id: string) => {
-    onColumnsChange(
-      columns.filter((column) => column.id !== id)
-    );
-  };
+  const removeColumn = (id: string) =>
+    onColumnsChange(columns.filter((c) => c.id !== id));
+
+  const collapsed = !!field.collapsed;
 
   return (
     <FormFieldCard
-      footer={
-        <FieldFooter
-          showInManageTable={showInManageTable}
-          onShowInManageTableChange={onShowInManageTableChange}
-          onDelete={onDelete}
-        />
-      }
+      id={field.id}
+      active={field.active}
+      collapsed={collapsed}
+      onActivate={field.onActivate}
+      logicLabel={field.logicLabel}
+      onRemoveLogic={field.onRemoveLogic}
+      onMoveUp={field.onMoveUp}
+      onMoveDown={field.onMoveDown}
+      footer={<StandardFooter {...field} />}
     >
-      <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0 flex-1">
-          <TitleField
-            value={title}
-            onChange={onTitleChange}
-          />
+      {collapsed ? (
+        <div className="mb-4">
+          <CollapsedTitle title={field.title} />
+          <MatchToPill value={matchTo} />
         </div>
-
-        <FieldSelect value="table">
-          <option value="table">Tabel Data</option>
-        </FieldSelect>
-      </div>
-
-      {matchTo !== "None" && (
-        <div className="mb-3 inline-flex rounded-full bg-[#E8F3FF] px-2.5 py-1 text-[11px] font-semibold text-[#174A70]">
-          ↪ Match to: {matchTo}
-        </div>
+      ) : (
+        <FieldHeader
+          {...field}
+          below={<MatchToPill value={matchTo} onChange={onMatchToChange} />}
+        />
       )}
 
-      <div className="overflow-x-auto rounded-xl bg-[#F7F9FF] p-3">
-        <table className="w-full min-w-[550px] text-left text-xs text-[#17213A]">
+      <div className="rounded-2xl bg-[#F8F8FF] p-4">
+        <table className="w-full text-left">
           <thead>
-            <tr className="border-b border-[#E1E7F1] text-[10px] font-semibold uppercase text-[#626579]">
-              <th className="px-2 py-3">
-                Nama Kolom (Field Name)
-              </th>
-              <th className="px-2 py-3">
-                Tipe Input / Sumber Data
-              </th>
-              <th className="px-2 py-3 text-right">
-                Aksi
-              </th>
+            <tr className="border-b border-[#ECECF8]">
+              <th className={thClass}>Nama Kolom (Field Name)</th>
+              <th className={cn(thClass, "w-[34%]")}>Tipe Input / Sumber Data</th>
+              {!collapsed && <th className={cn(thClass, "w-24 text-right")}>Aksi</th>}
             </tr>
           </thead>
 
           <tbody>
-            {columns.length === 0 && (
-              <tr>
-                <td
-                  colSpan={3}
-                  className="px-2 py-6 text-center text-[#7D8799]"
+            {columns.map((column) => {
+              const locked = column.type === "Auto-Fill Readonly";
+
+              return (
+                <tr
+                  key={column.id}
+                  className="border-b border-[#ECECF8] last:border-0"
                 >
-                  Belum ada kolom tabel.
-                </td>
-              </tr>
-            )}
-
-            {columns.map((column) => (
-              <tr
-                key={column.id}
-                className="border-b border-[#E8EAF2] last:border-0"
-              >
-                <td className="px-2 py-3">
-                  {editingId === column.id ? (
-                    <input
-                      autoFocus
-                      value={column.name}
-                      onChange={(e) =>
-                        updateColumn(column.id, {
-                          name: e.target.value,
-                        })
-                      }
-                      onBlur={() => setEditingId(null)}
-                      className="w-full rounded bg-white px-2 py-1 text-[#17213A] outline-none"
-                    />
-                  ) : (
-                    <span className="text-[#293047]">
-                      {column.name}
-                    </span>
-                  )}
-                </td>
-
-                <td className="px-2 py-3">
-                  <select
-                    value={column.type}
-                    onChange={(e) =>
-                      updateColumn(column.id, {
-                        type: e.target.value as TableColumnType,
-                      })
-                    }
-                    className="rounded-md bg-[#E8F0FF] px-2 py-1 text-[11px] text-[#17213A] outline-none"
-                  >
-                    {columnTypes.map((type) => (
-                      <option
-                        key={type}
-                        value={type}
-                        className="bg-white text-[#17213A]"
+                  <td className="px-3 py-3.5 text-[15px] text-[#1C2438]">
+                    {!collapsed && editingId === column.id ? (
+                      <input
+                        autoFocus
+                        value={column.name}
+                        onFocus={(e) => e.currentTarget.select()}
+                        onChange={(e) => updateColumn(column.id, { name: e.target.value })}
+                        onBlur={() => setEditingId(null)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === "Escape") setEditingId(null);
+                        }}
+                        aria-label="Nama kolom"
+                        className="w-full rounded-md bg-white px-2 py-1 text-[15px] outline-none ring-2 ring-[#0101B7]/20"
+                      />
+                    ) : (
+                      <span
+                        onDoubleClick={() => !collapsed && !locked && setEditingId(column.id)}
+                        className={column.name ? "" : "text-[#ACADB1]"}
                       >
-                        {type}
-                      </option>
-                    ))}
-                  </select>
-                </td>
+                        {column.name || "Kolom tanpa nama"}
+                      </span>
+                    )}
+                  </td>
 
-                <td className="px-2 py-3 text-right">
-                  <div className="inline-flex items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() => setEditingId(column.id)}
-                      className="text-[#68748A] hover:text-[#0101B7]"
-                      title="Edit kolom"
-                    >
-                      ✎
-                    </button>
+                  <td className="px-3 py-3.5">
+                    <div className="flex items-center gap-3">
+                      <TypeChip
+                        column={column}
+                        onChange={
+                          collapsed ? undefined : (type) => updateColumn(column.id, { type })
+                        }
+                      />
 
-                    <button
-                      type="button"
-                      onClick={() => removeColumn(column.id)}
-                      className="text-[#68748A] hover:text-red-600"
-                      title="Hapus kolom"
-                    >
-                      ×
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            ))}
+                      {!collapsed && !locked && (
+                        // Tombol "+" ada di Figma, tapi fungsinya belum didefinisikan.
+                        // TODO: sambungkan saat spesifikasi pengaturan kolom ada.
+                        <button
+                          type="button"
+                          aria-label={`Pengaturan tambahan kolom ${column.name}`}
+                          className="text-[#0101B7] transition hover:text-[#0B0B8C]"
+                        >
+                          <Plus className="size-4" aria-hidden="true" />
+                        </button>
+                      )}
+                    </div>
+                  </td>
+
+                  {!collapsed && (
+                    <td className="px-3 py-3.5 text-right">
+                      {!locked && (
+                        <div className="inline-flex items-center gap-3 text-[#6B6F85]">
+                          <button
+                            type="button"
+                            onClick={() => setEditingId(column.id)}
+                            aria-label={`Ubah nama kolom ${column.name}`}
+                            className="transition hover:text-[#0101B7]"
+                          >
+                            <Pencil className="size-4" aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => removeColumn(column.id)}
+                            aria-label={`Hapus kolom ${column.name}`}
+                            className="transition hover:text-red-600"
+                          >
+                            <Trash2 className="size-4" aria-hidden="true" />
+                          </button>
+                        </div>
+                      )}
+                    </td>
+                  )}
+                </tr>
+              );
+            })}
           </tbody>
         </table>
 
-        <div className="mt-3">
-          <AddButton onClick={addColumn}>
-            Tambah Kolom Skema Tabel
-          </AddButton>
-        </div>
+        {!collapsed && (
+          <div className="mt-2 pb-2 pl-1.5">
+            <AddButton variant="ghost" onClick={addColumn}>
+              Tambah Kolom Skema Tabel
+            </AddButton>
+          </div>
+        )}
       </div>
     </FormFieldCard>
   );

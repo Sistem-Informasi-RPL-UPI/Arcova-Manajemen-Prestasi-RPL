@@ -1,88 +1,78 @@
-
 "use client";
 
 import {
-  FieldFooter,
-  FieldSelect,
+  CollapsedTitle,
+  FieldHeader,
   FormFieldCard,
+  StandardFooter,
 } from "../shared";
+import type { FieldCommonProps } from "../types";
 
-import TitleField from "./TitleField";
-
-interface TextFieldProps {
-  title: string;
-  onTitleChange: (value: string) => void;
-  placeholder?: string;
-  value?: string;
-  onValueChange?: (value: string) => void;
-  multiline?: boolean;
-  onMultilineChange?: (value: boolean) => void;
-  showInManageTable?: boolean;
-  onShowInManageTableChange?: (value: boolean) => void;
-  onDelete?: () => void;
+interface TextFieldProps extends FieldCommonProps {
+  /** teks petunjuk yang akan dilihat mahasiswa (cth. "Nama kegiatan ...") */
+  placeholder: string;
+  onPlaceholderChange: (value: string) => void;
 }
 
+const HINT = "Teks petunjuk untuk mahasiswa (cth. Hackaton)";
+
+const previewClass =
+  "w-full rounded-t-xl border-b border-dashed border-[#B9BAD8] bg-[#F2F3FF] px-4 py-3 text-sm italic text-[#454555] outline-none transition placeholder:italic placeholder:text-[#8B8EA3] focus:border-[#0101B7] focus:bg-[#EEF0FF]";
+
 export default function TextField({
-  title,
-  onTitleChange,
-  placeholder = "Masukkan jawaban",
-  value = "",
-  onValueChange,
-  multiline = false,
-  onMultilineChange,
-  showInManageTable = false,
-  onShowInManageTableChange,
-  onDelete,
+  placeholder,
+  onPlaceholderChange,
+  ...field
 }: TextFieldProps) {
+  const multiline = field.type === "paragraph";
+
   return (
     <FormFieldCard
-      footer={
-        <FieldFooter
-          showInManageTable={showInManageTable}
-          onShowInManageTableChange={onShowInManageTableChange}
-          onDelete={onDelete}
-        />
-      }
+      id={field.id}
+      active={field.active}
+      collapsed={field.collapsed}
+      onActivate={field.onActivate}
+      logicLabel={field.logicLabel}
+      onRemoveLogic={field.onRemoveLogic}
+      onMoveUp={field.onMoveUp}
+      onMoveDown={field.onMoveDown}
+      footer={<StandardFooter {...field} />}
     >
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0 flex-1">
-          <TitleField
-            value={title}
-            onChange={onTitleChange}
-          />
-        </div>
-
-        <FieldSelect
-          value={multiline ? "long" : "short"}
-          onChange={(type) =>
-            onMultilineChange?.(type === "long")
-          }
-        >
-          <option value="short">Teks Singkat</option>
-          <option value="long">Teks Panjang</option>
-        </FieldSelect>
-      </div>
-
-      {multiline ? (
-        <textarea
-          value={value}
-          onChange={(e) =>
-            onValueChange?.(e.target.value)
-          }
-          placeholder={placeholder}
-          rows={3}
-          className="w-full resize-y rounded-lg border border-transparent bg-[#F2F7FF] px-4 py-3 text-sm text-[#17213A] placeholder:text-[#7D8799] outline-none focus:border-[#8DCCF1]"
-        />
+      {field.collapsed ? (
+        <>
+          <CollapsedTitle title={field.title} />
+          <div
+            className={`mt-4 rounded-xl bg-[#F2F3FF] px-4 py-3 text-sm italic text-[#8B8EA3] ${
+              multiline ? "min-h-20" : ""
+            }`}
+          >
+            {placeholder || HINT}
+          </div>
+        </>
       ) : (
-        <input
-          type="text"
-          value={value}
-          onChange={(e) =>
-            onValueChange?.(e.target.value)
-          }
-          placeholder={placeholder}
-          className="w-full rounded-lg border border-transparent bg-[#F2F7FF] px-4 py-3 text-sm text-[#17213A] placeholder:text-[#7D8799] outline-none focus:border-[#8DCCF1]"
-        />
+        <>
+          <FieldHeader {...field} />
+
+          {multiline ? (
+            <textarea
+              value={placeholder}
+              onChange={(e) => onPlaceholderChange(e.target.value)}
+              placeholder={HINT}
+              aria-label="Teks petunjuk"
+              rows={3}
+              className={`${previewClass} resize-y`}
+            />
+          ) : (
+            <input
+              type="text"
+              value={placeholder}
+              onChange={(e) => onPlaceholderChange(e.target.value)}
+              placeholder={HINT}
+              aria-label="Teks petunjuk"
+              className={previewClass}
+            />
+          )}
+        </>
       )}
     </FormFieldCard>
   );
