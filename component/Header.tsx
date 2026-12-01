@@ -1,14 +1,48 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import TopNav from "./TopNav";
 import TopNavAdmin from "./TopNavAdmin";
+import { getCurrentSessionUser } from "@/lib/auth-session";
 
 interface HeaderProps {
   variant?: "admin" | "user";
 }
 
+async function HeaderUserAction() {
+  const user = await getCurrentSessionUser();
+
+  if (!user) {
+    return (
+      <Link
+        href="/login"
+        className="rounded-lg bg-[#1006C9] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#0d05a3]"
+      >
+        Masuk
+      </Link>
+    );
+  }
+
+  return (
+    <div className="flex items-center gap-3">
+      <div className="hidden text-right sm:block">
+        <p className="text-sm font-semibold leading-tight text-slate-800">
+          {user.name}
+        </p>
+        <p className="text-xs text-slate-500">{user.subtitle}</p>
+      </div>
+      <a
+        href={user.logoutHref}
+        className="rounded-lg border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 sm:text-sm"
+      >
+        Keluar
+      </a>
+    </div>
+  );
+}
+
 export default function Header({ variant = "user" }: HeaderProps) {
-  const isAdmin =  variant == "admin"
+  const isAdmin = variant == "admin";
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-slate-200 bg-white">
@@ -36,6 +70,13 @@ export default function Header({ variant = "user" }: HeaderProps) {
         {/* Navigation */}
         <div className="absolute left-1/2 flex h-full -translate-x-1/2 items-center">
           {isAdmin ? <TopNavAdmin /> : <TopNav />}
+        </div>
+
+        {/* User / Auth Actions */}
+        <div className="flex items-center">
+          <Suspense fallback={null}>
+            <HeaderUserAction />
+          </Suspense>
         </div>
 
       </div>

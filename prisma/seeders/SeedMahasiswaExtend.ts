@@ -1,39 +1,28 @@
 import type { PrismaClient } from "@prisma/client";
+import { MAHASISWA_IDS, mahasiswaData } from "./SeedMahasiswa";
+
+// Re-export agar seeder lain (seperti SeedAchievement) tetap kompatibel.
+export { MAHASISWA_IDS };
 
 /**
  * ============================================================================
  * DATA SEEDER: MahasiswaExtend (tabel: mahasiswa_extend)
  * ============================================================================
- * Ubah, tambah, atau hapus data pada array `mahasiswaExtendData` di bawah ini.
- * `id` menggunakan UUID tetap agar seeder bersifat idempoten (aman dijalankan ulang)
- * dan mudah direferensikan oleh tabel `achievement`.
+ * Terhubung langsung dengan data pada `SeedMahasiswa` melalui `id` dan `nim`
+ * (NIM diawali "24...").
+ * Ubah `totalPrestasi` dan `poins` pada objek di bawah sesuai kebutuhan.
  */
-export const MAHASISWA_IDS = {
-  budi: "10000000-0000-4000-8000-000000000001",
-  siti: "10000000-0000-4000-8000-000000000002",
-  andi: "10000000-0000-4000-8000-000000000003",
-} as const;
+const prestasiOverrides: Record<string, { totalPrestasi: number; poins: number }> = {
+  [MAHASISWA_IDS.budi]: { totalPrestasi: 2, poins: 150 },
+  [MAHASISWA_IDS.siti]: { totalPrestasi: 1, poins: 100 },
+};
 
-export const mahasiswaExtendData = [
-  {
-    id: MAHASISWA_IDS.budi,
-    nim: "2201010001", // Maksimal 10 karakter (unique)
-    totalPrestasi: 2,
-    poins: 150,
-  },
-  {
-    id: MAHASISWA_IDS.siti,
-    nim: "2201010002",
-    totalPrestasi: 1,
-    poins: 100,
-  }, 
-  {
-    id: MAHASISWA_IDS.andi,
-    nim: "2201010003",
-    totalPrestasi: 0,
-    poins: 0,
-  },
-];
+export const mahasiswaExtendData = mahasiswaData.map((mhs) => ({
+  id: mhs.id,
+  nim: mhs.nim,
+  totalPrestasi: prestasiOverrides[mhs.id]?.totalPrestasi ?? 0,
+  poins: prestasiOverrides[mhs.id]?.poins ?? 0,
+}));
 
 export async function seedMahasiswaExtend(prisma: PrismaClient): Promise<void> {
   for (const item of mahasiswaExtendData) {

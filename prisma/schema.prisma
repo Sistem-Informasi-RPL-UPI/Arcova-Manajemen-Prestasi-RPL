@@ -18,6 +18,7 @@ model MahasiswaExtend {
   poins         Int    @default(0) @db.UnsignedInt
 
   achievements Achievement[]
+  mahasiswa    Mahasiswa     @relation(fields: [id], references: [id], onDelete: Cascade)
 
   @@map("mahasiswa_extend")
 }
@@ -78,9 +79,29 @@ model Contest {
   title       String   @db.VarChar(200)
   deadline    DateTime @db.DateTime(0)
   link        String   @db.VarChar(500)
-  thumbnail  String   @db.VarChar(500)
+  thumbnail   String   @db.VarChar(500)
   isDisplayed Boolean  @default(false) @map("is_displayed")
 
   @@index([isDisplayed, deadline])
   @@map("contest")
+}
+
+model Mahasiswa {
+  id        String @id @default(uuid())
+  nim       String @unique @db.VarChar(10)
+  full_name String @db.VarChar(100)
+  password  String @db.VarChar(255)
+  angkatan  String @db.VarChar(4)
+
+  mahasiswaExtends MahasiswaExtend[]
+
+  @@map("mahasiswa")
+}
+
+model Dosen {
+  id        String @id @default(uuid())
+  nip       String @unique @db.VarChar(10)
+  full_name String @db.VarChar(100)
+
+  @@map("dosen")
 }

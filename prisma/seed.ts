@@ -1,5 +1,7 @@
 import "dotenv/config";
 import { prisma } from "../lib/prisma";
+import { seedMahasiswa } from "./seeders/SeedMahasiswa";
+import { seedDosen } from "./seeders/SeedDosen";
 import { seedMahasiswaExtend } from "./seeders/SeedMahasiswaExtend";
 import { seedCategoryGroup } from "./seeders/SeedCategoryGroup";
 import { seedCategory } from "./seeders/SeedCategory";
@@ -15,10 +17,12 @@ async function main(): Promise<void> {
   console.log("Memulai proses seeding database...\n");
 
   // 1. Tabel tanpa ketergantungan Foreign Key
-  await seedMahasiswaExtend(prisma);
+  await seedMahasiswa(prisma);
+  await seedDosen(prisma);
   await seedCategoryGroup(prisma);
 
-  // 2. Tabel yang bergantung pada CategoryGroup
+  // 2. Tabel yang bergantung pada Mahasiswa & CategoryGroup
+  await seedMahasiswaExtend(prisma);
   await seedCategory(prisma);
 
   // 3. Tabel yang bergantung pada Category & MahasiswaExtend
