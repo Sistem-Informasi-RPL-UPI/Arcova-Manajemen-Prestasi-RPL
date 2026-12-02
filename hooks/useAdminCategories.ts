@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import type {
     Category,
@@ -8,6 +9,8 @@ import type {
 } from "@/component/admin/category/types";
 
 export default function useAdminCategories() {
+    const router = useRouter();
+
     const [groups, setGroups] = useState<Group[]>([]);
     const [isLoadingGroups, setIsLoadingGroups] = useState(true);
 
@@ -25,7 +28,7 @@ export default function useAdminCategories() {
         useState<string | null>(null);
     const [newCategoryName, setNewCategoryName] = useState("");
 
-    // EDIT CATEGORY
+    // EDIT CATEGORY NAME
     const [editingCategory, setEditingCategory] = useState<{
         groupId: string;
         categoryId: string;
@@ -87,7 +90,6 @@ export default function useAdminCategories() {
 
             const mappedGroups: Group[] = result.data.map(
                 (group: any, index: number) => {
-                    // Group pertama dimulai dari A
                     const code = String.fromCharCode(65 + index);
 
                     return {
@@ -172,7 +174,6 @@ export default function useAdminCategories() {
             }
 
             await fetchGroups();
-
             cancelAddGroup();
 
             alert("Group berhasil ditambahkan!");
@@ -316,7 +317,6 @@ export default function useAdminCategories() {
             }
 
             await fetchGroups();
-
             cancelAddCategory();
 
             alert("Kategori berhasil ditambahkan!");
@@ -331,33 +331,23 @@ export default function useAdminCategories() {
         }
     };
 
-    // EDIT CATEGORY
+    // EDIT FORM CATEGORY
     const openEditCategory = (
         groupId: string,
         category: Category
     ) => {
-        if (
-            isAddingGroup ||
-            editingGroupId ||
-            addingCategoryGroupId ||
-            editingCategory
-        ) {
-            return;
-        }
-
-        setEditingCategory({
-            groupId,
-            categoryId: category.id,
-        });
-
-        setEditingCategoryName(category.name);
+        router.push(
+            `/admin/form-builder?groupId=${encodeURIComponent(groupId)}&categoryId=${encodeURIComponent(category.id)}`
+        );
     };
 
+    // CANCEL EDIT CATEGORY NAME
     const cancelEditCategory = () => {
         setEditingCategory(null);
         setEditingCategoryName("");
     };
 
+    // SAVE CATEGORY NAME
     const saveCategory = async (
         groupId: string,
         categoryId: string
@@ -389,7 +379,6 @@ export default function useAdminCategories() {
             }
 
             await fetchGroups();
-
             cancelEditCategory();
 
             alert("Kategori berhasil diperbarui!");
@@ -443,9 +432,7 @@ export default function useAdminCategories() {
                 );
             }
 
-            // Ambil ulang data agar nomor group dan kategori rapi
             await fetchGroups();
-
             setDeleteTarget(null);
 
             alert(

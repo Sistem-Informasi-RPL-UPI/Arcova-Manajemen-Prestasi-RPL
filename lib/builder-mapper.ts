@@ -1,7 +1,7 @@
 import type { FormBuilderData, GroupOption } from "@/component/form-builder";
 import { defaultMatrix } from "@/component/form-builder/matrix-variables";
-/** Bentuk data dari API Zoya */
 
+/** Bentuk data dari API */
 export interface ApiGroup {
   id: string;
   title: string;
@@ -17,30 +17,38 @@ export interface ApiCategory {
   calculation: unknown | null;
 }
 
-
-
-/** Group dari API -> pilihan dropdown builder ("Group A: ...", "Group B: ...") */
+/** Group dari API -> pilihan dropdown builder */
 export function toGroupOptions(groups: ApiGroup[]): GroupOption[] {
   return [...groups]
     .sort((a, b) => a.order - b.order)
     .map((g, i) => ({
       id: g.id,
-      label: `Group ${String.fromCharCode(66 + i)}: ${g.title}`,
+      label: `Group ${String.fromCharCode(65 + i)}: ${g.title}`,
     }));
 }
 
-/** Field bentuk builder punya id, type, dan title. Bentuk seeder lama tidak punya. */
+/** Memeriksa apakah field merupakan field builder */
 function isBuilderField(f: unknown): boolean {
   const x = f as Record<string, unknown>;
-  return !!x && typeof x.id === "string" && typeof x.type === "string" && typeof x.title === "string";
-}
 
-function isMatrix(v: unknown): boolean {
-  const x = v as Record<string, unknown> | null;
   return (
     !!x &&
-    Array.isArray(x.rows) && x.rows.length > 0 &&
-    Array.isArray(x.columns) && x.columns.length > 0
+    typeof x.id === "string" &&
+    typeof x.type === "string" &&
+    typeof x.title === "string"
+  );
+}
+
+/** Memeriksa apakah konfigurasi matriks valid */
+function isMatrix(v: unknown): boolean {
+  const x = v as Record<string, unknown> | null;
+
+  return (
+    !!x &&
+    Array.isArray(x.rows) &&
+    x.rows.length > 0 &&
+    Array.isArray(x.columns) &&
+    x.columns.length > 0
   );
 }
 
@@ -57,23 +65,30 @@ export function emptyBuilder(groupId: string): FormBuilderData {
 
 /** API -> builder (dipakai saat halaman dibuka) */
 export function toBuilder(c: ApiCategory): FormBuilderData {
-  const rawFields = Array.isArray(c.format?.fields) ? c.format!.fields! : [];
+  const rawFields = Array.isArray(c.format?.fields)
+    ? c.format.fields
+    : [];
 
   return {
     title: c.title,
     groupId: c.groupId,
     method: c.calculationMethod === "Matrix" ? "matrix" : "average",
     fields: rawFields.filter(isBuilderField),
-    matrix: isMatrix(c.calculation) ? c.calculation : defaultMatrix(),
+    matrix: isMatrix(c.calculation)
+      ? c.calculation
+      : defaultMatrix(),
   } as FormBuilderData;
 }
 
-/** Builder -> body POST/PUT (dipakai nanti di tugas "kirim data ke API") */
+/** Builder -> body POST/PUT */
 export function toPayload(data: FormBuilderData) {
   const isMatrixMethod = data.method === "matrix";
+
   return {
     title: data.title,
-    format: { fields: data.fields },
+    format: {
+      fields: data.fields,
+    },
     calculationMethod: isMatrixMethod ? "Matrix" : "Average",
     calculation: isMatrixMethod ? data.matrix : null,
   };
