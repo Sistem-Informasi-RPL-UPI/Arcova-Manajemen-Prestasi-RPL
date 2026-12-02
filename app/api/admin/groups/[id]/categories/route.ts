@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { CalculationMethod, Prisma } from "@prisma/client";
 
 type Props = {
     params: Promise<{ id: string }>;
