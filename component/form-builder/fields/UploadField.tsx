@@ -30,6 +30,8 @@ export default function UploadField({
       onRemoveLogic={field.onRemoveLogic}
       onMoveUp={field.onMoveUp}
       onMoveDown={field.onMoveDown}
+      dragProps={field.dragProps}
+      dragRef={field.dragRef}
       footer={<StandardFooter {...field} />}
     >
       {field.collapsed ? (

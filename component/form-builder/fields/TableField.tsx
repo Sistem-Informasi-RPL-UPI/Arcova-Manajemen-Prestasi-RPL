@@ -167,6 +167,8 @@ export default function TableField({
       onRemoveLogic={field.onRemoveLogic}
       onMoveUp={field.onMoveUp}
       onMoveDown={field.onMoveDown}
+      dragProps={field.dragProps}
+      dragRef={field.dragRef}
       footer={<StandardFooter {...field} />}
     >
       {collapsed ? (

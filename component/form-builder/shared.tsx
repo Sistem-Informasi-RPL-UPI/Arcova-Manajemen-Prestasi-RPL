@@ -1,6 +1,11 @@
 "use client";
 
-import type { KeyboardEvent, ReactNode } from "react";
+import type {
+  ButtonHTMLAttributes,
+  KeyboardEvent,
+  ReactNode,
+} from "react";
+
 import {
   ChevronDown,
   CirclePlus,
@@ -43,11 +48,15 @@ export function GripButton({
   onMoveUp,
   onMoveDown,
   className,
+  dragProps,
+  dragRef,
 }: {
   label: string;
   onMoveUp?: () => void;
   onMoveDown?: () => void;
   className?: string;
+  dragProps?: Partial<ButtonHTMLAttributes<HTMLButtonElement>>;
+  dragRef?: (element: HTMLButtonElement | null) => void;
 }) {
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     if (event.key === "ArrowUp" && onMoveUp) {
@@ -63,16 +72,19 @@ export function GripButton({
 
   return (
     <button
+      ref={dragRef}
       type="button"
       aria-label={label}
-      title="Fokuskan lalu tekan ↑ / ↓ untuk mengubah urutan"
+      title="Tarik untuk mengubah urutan"
       onKeyDown={onKeyDown}
       className={cn(
-        "inline-flex size-7 items-center justify-center rounded-lg text-[#A6AEC4] transition",
+        "inline-flex size-7 touch-none select-none items-center justify-center rounded-lg text-[#A6AEC4] transition",
+        "cursor-grab active:cursor-grabbing",
         "hover:bg-[#F0F2FF] hover:text-[#0101B7]",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0101B7]",
         className
       )}
+      {...dragProps}
     >
       <GripVertical className="size-4" aria-hidden="true" />
     </button>
@@ -127,6 +139,8 @@ export function FormFieldCard({
   onRemoveLogic,
   onMoveUp,
   onMoveDown,
+  dragProps,
+  dragRef,
 }: {
   id?: string;
   children: ReactNode;
@@ -138,6 +152,8 @@ export function FormFieldCard({
   onRemoveLogic?: () => void;
   onMoveUp?: () => void;
   onMoveDown?: () => void;
+  dragProps?: Partial<ButtonHTMLAttributes<HTMLButtonElement>>;
+  dragRef?: (element: HTMLButtonElement | null) => void;
 }) {
   return (
     <section
@@ -170,6 +186,8 @@ export function FormFieldCard({
             label="Geser pertanyaan"
             onMoveUp={onMoveUp}
             onMoveDown={onMoveDown}
+            dragProps={dragProps}
+            dragRef={dragRef}
             className={cn(
               "opacity-0 group-hover/card:opacity-100 focus-visible:opacity-100",
               active && "opacity-70"
