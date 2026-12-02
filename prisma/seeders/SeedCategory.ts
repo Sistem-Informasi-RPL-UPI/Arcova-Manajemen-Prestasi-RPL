@@ -7,7 +7,9 @@ import {
 import { CATEGORY_GROUP_IDS } from "./SeedCategoryGroup";
 
 /**
- * DATA SEEDER: Category (tabel: category)
+ * ============================================================================
+ * DATA SEEDER: CATEGORY (tabel: category)
+ * ============================================================================
  */
 
 export const CATEGORY_IDS = {
@@ -40,6 +42,12 @@ export const CATEGORY_IDS = {
     hki: "30000000-0000-4000-8000-000000000014",
 } as const;
 
+/**
+ * ============================================================================
+ * CATEGORY DATA
+ * ============================================================================
+ */
+
 export const categoryData: Array<{
     id: string;
     groupId: string;
@@ -48,7 +56,10 @@ export const categoryData: Array<{
     calculationMethod: CalculationMethod;
     calculation: Prisma.InputJsonValue;
 }> = [
-    // A. Pengalaman Belajar dari Program Pembinaan Mahasiswa
+    // =========================================================
+    // A. PENGALAMAN BELAJAR DARI PROGRAM PEMBINAAN MAHASISWA
+    // =========================================================
+
     {
         id: CATEGORY_IDS.pkm,
         groupId: CATEGORY_GROUP_IDS.groupA,
@@ -90,17 +101,54 @@ export const categoryData: Array<{
         calculation: { items: [] },
     },
 
-    // B. Pengalaman Belajar dan Prestasi dari Kompetisi
-    {
-        id: CATEGORY_IDS.kompetisi,
-        groupId: CATEGORY_GROUP_IDS.groupB,
-        title: "Pengalaman Belajar dan Prestasi dari Kompetisi",
-        format: {},
-        calculationMethod: CalculationMethod.Average,
-        calculation: { items: [] },
-    },
+    // =========================================================
+    // B. PENGALAMAN BELAJAR DAN PRESTASI DARI KOMPETISI
+    // =========================================================
 
-    // C. Pengalaman Belajar dan Prestasi dari Festival
+    {
+      id: CATEGORY_IDS.kompetisi,
+      groupId: CATEGORY_GROUP_IDS.groupB,
+      title: "Pengalaman Belajar dan Prestasi dari Kompetisi",
+      format: {
+          fields: [
+              {
+                  name: "nama_lomba",
+                  label: "Nama Lomba",
+                  type: "text",
+                  required: true,
+              },
+              {
+                  name: "tingkat",
+                  label: "Tingkat",
+                  type: "select",
+                  options: ["Regional", "Nasional", "Internasional"],
+                  required: true,
+              },
+              {
+                  name: "peringkat",
+                  label: "Peringkat",
+                  type: "select",
+                  options: ["Juara 1", "Juara 2", "Juara 3", "Finalis"],
+                  required: true,
+              },
+              {
+                  name: "sertifikat",
+                  label: "File Sertifikat",
+                  type: "file",
+                  required: true,
+              },
+          ],
+      },
+      calculationMethod: CalculationMethod.Average,
+      calculation: {
+          items: [],
+      },
+  },
+
+    // =========================================================
+    // C. PENGALAMAN BELAJAR DAN PRESTASI DARI FESTIVAL
+    // =========================================================
+
     {
         id: CATEGORY_IDS.festival,
         groupId: CATEGORY_GROUP_IDS.groupC,
@@ -110,7 +158,10 @@ export const categoryData: Array<{
         calculation: { items: [] },
     },
 
-    // D. Pengalaman Belajar dari Kegiatan Pelatihan atau Workshop
+    // =========================================================
+    // D. PENGALAMAN BELAJAR DARI KEGIATAN PELATIHAN / WORKSHOP
+    // =========================================================
+
     {
         id: CATEGORY_IDS.pelatihanWorkshop,
         groupId: CATEGORY_GROUP_IDS.groupD,
@@ -120,7 +171,10 @@ export const categoryData: Array<{
         calculation: { items: [] },
     },
 
-    // E. Pengalaman Belajar dari Kreativitas Kecendekiaan
+    // =========================================================
+    // E. PENGALAMAN BELAJAR DARI KREATIVITAS KECENDEKIAAN
+    // =========================================================
+
     {
         id: CATEGORY_IDS.asistensiDosen,
         groupId: CATEGORY_GROUP_IDS.groupE,
@@ -133,19 +187,90 @@ export const categoryData: Array<{
         id: CATEGORY_IDS.kepeloporanAkademik,
         groupId: CATEGORY_GROUP_IDS.groupE,
         title: "Kepeloporan dalam bidang Akademik",
-        format: {},
+        format: {
+            fields: [
+                {
+                    name: "judul_artikel",
+                    label: "Judul Artikel",
+                    type: "text",
+                    required: true,
+                },
+                {
+                    name: "nama_jurnal",
+                    label: "Nama Jurnal",
+                    type: "text",
+                    required: true,
+                },
+                {
+                    name: "indeksasi",
+                    label: "Indeksasi",
+                    type: "select",
+                    options: ["Scopus", "Sinta 1-2", "Sinta 3-6"],
+                    required: true,
+                },
+                {
+                    name: "nilai_reviewer",
+                    label: "Nilai Reviewer",
+                    type: "number",
+                    required: false,
+                },
+            ],
+        },
         calculationMethod: CalculationMethod.Average,
-        calculation: { items: [] },
+        calculation: {
+            weights: {
+                Scopus: 100,
+                "Sinta 1-2": 75,
+                "Sinta 3-6": 50,
+            },
+        },
     },
 
-    // F. Pengalaman Belajar dari Penguatan Kapasitas Organisasi Kemahasiswaan
+    // =========================================================
+    // F. PENGALAMAN BELAJAR DARI PENGUATAN KAPASITAS ORGANISASI
+    // =========================================================
+
     {
         id: CATEGORY_IDS.jabatanOrganisasi,
         groupId: CATEGORY_GROUP_IDS.groupF,
         title: "Jabatan dalam Organisasi",
-        format: {},
-        calculationMethod: CalculationMethod.Average,
-        calculation: { items: [] },
+        format: {
+            fields: [
+                {
+                    name: "nama_organisasi",
+                    label: "Nama Organisasi",
+                    type: "text",
+                    required: true,
+                },
+                {
+                    name: "jabatan",
+                    label: "Jabatan",
+                    type: "select",
+                    options: [
+                        "Ketua",
+                        "Wakil Ketua",
+                        "Sekretaris/Bendahara",
+                        "Anggota",
+                    ],
+                    required: true,
+                },
+                {
+                    name: "periode",
+                    label: "Periode Jabatan",
+                    type: "text",
+                    required: true,
+                },
+            ],
+        },
+        calculationMethod: CalculationMethod.Matrix,
+        calculation: {
+            matrix: {
+                Ketua: 50,
+                "Wakil Ketua": 40,
+                "Sekretaris/Bendahara": 35,
+                Anggota: 20,
+            },
+        },
     },
     {
         id: CATEGORY_IDS.kepanitiaan,
@@ -157,32 +282,41 @@ export const categoryData: Array<{
     },
 
     // =========================================================
-  // G. PENGALAMAN BELAJAR DARI PEROLEHAN SERTIFIKAT KOMPETENSI DAN HKI
-  // =========================================================
-  {
-      id: CATEGORY_IDS.sertifikatKompetensi,
-      groupId: CATEGORY_GROUP_IDS.groupG,
-      title: "Pengalaman Belajar dari Perolehan Sertifikat Kompetensi",
-      format: {},
-      calculationMethod: CalculationMethod.Average,
-      calculation: { items: [] },
-  },
-  {
-      id: CATEGORY_IDS.hki,
-      groupId: CATEGORY_GROUP_IDS.groupG,
-      title: "Pengalaman Belajar dari Perolehan HKI",
-      format: {},
-      calculationMethod: CalculationMethod.Average,
-      calculation: { items: [] },
-  },
+    // G. PENGALAMAN BELAJAR DARI PEROLEHAN SERTIFIKAT DAN HKI
+    // =========================================================
+
+    {
+        id: CATEGORY_IDS.sertifikatKompetensi,
+        groupId: CATEGORY_GROUP_IDS.groupG,
+        title: "Pengalaman Belajar dari Perolehan Sertifikat Kompetensi",
+        format: {},
+        calculationMethod: CalculationMethod.Average,
+        calculation: { items: [] },
+    },
+    {
+        id: CATEGORY_IDS.hki,
+        groupId: CATEGORY_GROUP_IDS.groupG,
+        title: "Pengalaman Belajar dari Perolehan HKI",
+        format: {},
+        calculationMethod: CalculationMethod.Average,
+        calculation: { items: [] },
+    },
 ];
+
+/**
+ * ============================================================================
+ * SEED CATEGORY
+ * ============================================================================
+ */
 
 export async function seedCategory(
     prisma: PrismaClient
 ): Promise<void> {
     for (const item of categoryData) {
         await prisma.category.upsert({
-            where: { id: item.id },
+            where: {
+                id: item.id,
+            },
             update: {
                 groupId: item.groupId,
                 title: item.title,
