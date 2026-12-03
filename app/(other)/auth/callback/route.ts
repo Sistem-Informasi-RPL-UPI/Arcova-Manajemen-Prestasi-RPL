@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { BERANDA_ADMIN } from "@/lib/admin-guard";
+import { MAHASISWA_SESSION_COOKIE } from "@/lib/mahasiswa-auth";
 import {
   encryptRefreshToken,
   getRefreshCookieOptions,
@@ -42,8 +43,9 @@ export async function GET(request: NextRequest) {
   // 2. Error handling jika role tidak sesuai atau login dibatalkan di SSO
   const ssoCallbackError = params.get("error");
   if (ssoCallbackError) {
-    const errorDescription = params.get("error_description") ?? "Akses ditolak.";
-    return NextResponse.json({ message: errorDescription }, { status: 403 });
+    const res = NextResponse.redirect(new URL("/login?error=sso-ditolak", request.url));
+    res.cookies.delete(SSO_TX_COOKIE);
+    return res;
   }
 
   const { ssoUrl, clientId, clientSecret, redirectUri } = getSsoConfig();
@@ -124,6 +126,13 @@ export async function GET(request: NextRequest) {
     // 4. Memverifikasi tanda tangan RS256, penerbit (iss), tujuan (aud), dan masa berlaku JWT
     const payload = await verifySsoAccessToken(tokens.access_token, ssoUrl, clientId);
 
+    // Hanya admin yang boleh login lewat SSO (dosen dan akun lain tidak punya akses).
+    if (payload.role !== "Admin") {
+      const res = NextResponse.redirect(new URL("/login?error=bukan-admin", request.url));
+      res.cookies.delete(SSO_TX_COOKIE);
+      return res;
+    }
+
     // 7. Buat JWT sesi lokal (berlaku 15 menit sesuai masa aktif access_token)
     const expTime = payload.exp ?? Math.floor(Date.now() / 1000) + 900;
     const session = await signLocalSession(
@@ -136,9 +145,8 @@ export async function GET(request: NextRequest) {
       expTime,
     );
 
-    // 8. Redirect ke halaman utama / dashboard sesuai role
-    const redirectPath = payload.role === "Admin" ? "/dashboard" : "/";
-    const response = NextResponse.redirect(new URL(redirectPath, request.url));
+    // 8. Admin diarahkan ke area admin
+    const response = NextResponse.redirect(new URL(BERANDA_ADMIN, request.url));
 
     response.cookies.set(SSO_SESSION_COOKIE, session, getSessionCookieOptions());
 
@@ -148,6 +156,8 @@ export async function GET(request: NextRequest) {
     }
 
     response.cookies.delete(SSO_TX_COOKIE);
+    // Satu browser, satu jenis sesi: hapus sesi mahasiswa bila ada.
+    response.cookies.delete(MAHASISWA_SESSION_COOKIE);
 
     return response;
   } catch (error) {

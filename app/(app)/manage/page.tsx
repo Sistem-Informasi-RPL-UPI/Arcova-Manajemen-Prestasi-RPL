@@ -5,7 +5,7 @@ import { connection } from "next/server";
 
 import ManageContent from "@/component/manage/ManageContent";
 import { getDashboardData } from "@/lib/services/dashboardService";
-import { getCurrentNim } from "@/lib/auth-stub";
+import { requireMahasiswaNim } from "@/lib/auth-mahasiswa";
 
 export const metadata: Metadata = {
   title: "Manage | Arcova",
@@ -16,7 +16,7 @@ async function ManagePageContent() {
   await connection();
 
   const data = await getDashboardData({
-    nim: getCurrentNim(),
+    nim: await requireMahasiswaNim(),
   });
 
   if (!data) {

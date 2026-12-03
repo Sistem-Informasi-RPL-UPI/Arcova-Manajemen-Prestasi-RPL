@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getSessionCookieOptions } from "@/lib/sso";
+import { getSessionCookieOptions, SSO_REFRESH_COOKIE, SSO_SESSION_COOKIE } from "@/lib/sso";
 import {
   MAHASISWA_SESSION_COOKIE,
   MAHASISWA_SESSION_MAX_AGE,
@@ -78,6 +78,10 @@ export async function POST(request: NextRequest) {
       token,
       getSessionCookieOptions(MAHASISWA_SESSION_MAX_AGE)
     );
+
+    // Satu browser, satu jenis sesi: hapus sesi admin (SSO) bila ada.
+    response.cookies.delete(SSO_SESSION_COOKIE);
+    response.cookies.delete(SSO_REFRESH_COOKIE);
 
     return response;
   } catch (error) {

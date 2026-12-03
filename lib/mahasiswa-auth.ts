@@ -1,4 +1,4 @@
-import { scryptSync, timingSafeEqual } from "node:crypto";
+import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { jwtVerify, SignJWT } from "jose";
 
 export const MAHASISWA_SESSION_COOKIE = "mahasiswa_session";
@@ -58,6 +58,16 @@ export function verifyMahasiswaPassword(
   const storedBuf = Buffer.from(storedPassword, "utf8");
   if (inputBuf.length !== storedBuf.length) return false;
   return timingSafeEqual(inputBuf, storedBuf);
+}
+
+/**
+ * Membuat hash kata sandi format `scrypt$<salt>$<hex>`, yang dibaca oleh
+ * `verifyMahasiswaPassword`. Dipakai saat admin membuat/mereset akun mahasiswa.
+ */
+export function hashMahasiswaPassword(password: string): string {
+  const salt = randomBytes(16).toString("hex");
+  const derived = scryptSync(password, salt, 64).toString("hex");
+  return `scrypt$${salt}$${derived}`;
 }
 
 export async function signMahasiswaSession(

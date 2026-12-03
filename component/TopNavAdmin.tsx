@@ -13,6 +13,14 @@ const navItems = [
     label: "Manage Lomba",
     href: "/admin/manage/lomba",
   },
+  {
+    label: "Manage Mahasiswa",
+    href: "/admin/manage/mahasiswa",
+  },
+  {
+    label: "Manage Dosen",
+    href: "/admin/manage/dosen",
+  },
 ];
 
 export default function TopNavAdmin() {

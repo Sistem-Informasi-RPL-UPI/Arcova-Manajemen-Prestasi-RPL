@@ -1,9 +1,13 @@
 
+import { adminApiGuard } from "@/lib/admin-guard";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
 // GET: Mengambil semua category group beserta category
 export async function GET() {
+    const tolak = await adminApiGuard();
+    if (tolak) return tolak;
+
     try {
         const groups = await prisma.categoryGroup.findMany({
             include: {
@@ -38,6 +42,9 @@ export async function GET() {
 
 // POST: Menambahkan category group
 export async function POST(request: NextRequest) {
+    const tolak = await adminApiGuard();
+    if (tolak) return tolak;
+
     try {
         const body = await request.json();
 

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { CategoryField } from "@/types/manage";
+import { useCekDosen } from "@/component/manage/form/useCekDosen";
 import { barisTerisi, isVisible, type FormValues, type HasilPoin, type TableRow } from "@/lib/form/points";
 
 interface Props {
@@ -23,6 +24,11 @@ export default function KonfirmasiModal({ format, values, poin, menyimpan, error
     .flatMap(([n]) => barisTerisi(values[n]).map((r) => r.NIM))
     .filter(Boolean);
   const kunciNim = nims.join(",");
+
+  const nipDosen = Object.entries(format)
+    .filter(([, d]) => d.questionType === "table_data" && d.matchTo === "dosen" && isVisible(d, values))
+    .flatMap(([n]) => barisTerisi(values[n]).map((r) => r.NIP ?? ""));
+  const dosen = useCekDosen(nipDosen);
 
   useEffect(() => {
     if (!kunciNim) return;
@@ -65,6 +71,15 @@ export default function KonfirmasiModal({ format, values, poin, menyimpan, error
                               }`}
                             >
                               {cek.terdaftar.includes(r.NIM) ? "Terdaftar" : "Belum terdaftar di sistem"}
+                            </span>
+                          )}
+                          {def.matchTo === "dosen" && r.NIP && dosen[r.NIP] !== undefined && (
+                            <span
+                              className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                                dosen[r.NIP] ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"
+                              }`}
+                            >
+                              {dosen[r.NIP] ?? "NIP belum terdaftar di data dosen"}
                             </span>
                           )}
                         </li>

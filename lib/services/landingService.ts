@@ -25,21 +25,21 @@ export async function getLandingData(): Promise<LandingData> {
 
   const mhs = await prisma.mahasiswaExtend.findMany({
     where: { id: { in: grouped.map((g) => g.mahasiswaId) } },
-    select: { id: true, nim: true },
+    select: { id: true, nim: true, mahasiswa: { select: { full_name: true, angkatan: true } } },
   });
-  const nimById = new Map(mhs.map((m) => [m.id, m.nim]));
+  const mhsById = new Map(mhs.map((m) => [m.id, m]));
 
-  // TODO (Auth/SSO): nama asli belum ada di schema; sementara "Mahasiswa <NIM>".
   const top10 = buildTop10(
     grouped.flatMap((g) => {
-      const nim = nimById.get(g.mahasiswaId);
-      if (!nim) return [];
+      const m = mhsById.get(g.mahasiswaId);
+      if (!m) return [];
+      const nim = m.nim;
       return [
         {
           profileId: g.mahasiswaId,
           nim,
-          nama: `Mahasiswa ${nim}`,
-          angkatan: angkatanDariNim(nim),
+          nama: m.mahasiswa.full_name,
+          angkatan: Number(m.mahasiswa.angkatan) || angkatanDariNim(nim),
           totalPoin: g._sum.poin ?? 0,
           jumlahPortofolio: g._count._all,
         },

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { adminApiGuard } from "@/lib/admin-guard";
 import { prisma } from "@/lib/prisma";
 import { CalculationMethod, Prisma } from "@prisma/client";
 
@@ -14,6 +15,9 @@ export async function PUT(
     request: NextRequest,
     { params }: Props
 ) {
+    const tolak = await adminApiGuard();
+    if (tolak) return tolak;
+
     try {
         const { id, categoryId } = await params;
         const body = await request.json();
@@ -107,6 +111,9 @@ export async function DELETE(
     request: NextRequest,
     { params }: Props
 ) {
+    const tolak = await adminApiGuard();
+    if (tolak) return tolak;
+
     try {
         const { id, categoryId } = await params;
 

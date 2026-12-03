@@ -3,7 +3,7 @@ import { mkdir, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { prisma } from "@/lib/prisma";
-import { getCurrentNim } from "@/lib/auth-stub";
+import { nimAtauTolak } from "@/lib/auth-mahasiswa";
 import {
   EKSTENSI_FILE,
   MAKS_UKURAN_FILE,
@@ -30,6 +30,8 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
+    const nim = await nimAtauTolak();
+    if (typeof nim !== "string") return nim;
     const { id } = await params;
 
     if (!id) {
@@ -42,7 +44,7 @@ export async function DELETE(
         where: {
           id,
           mahasiswa: {
-            nim: getCurrentNim(),
+            nim,
           },
         },
         select: {
@@ -135,11 +137,13 @@ export async function PUT(
   const baru: string[] = []; // file baru, dihapus jika database gagal
 
   try {
+    const nim = await nimAtauTolak();
+    if (typeof nim !== "string") return nim;
     const { id } = await params;
     if (!id) return gagal("ID prestasi wajib diisi.", 400);
 
     const lama = await prisma.achievement.findFirst({
-      where: { id, mahasiswa: { nim: getCurrentNim() } },
+      where: { id, mahasiswa: { nim } },
       select: {
         id: true,
         poin: true,

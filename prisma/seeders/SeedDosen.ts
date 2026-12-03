@@ -5,7 +5,8 @@ import type { PrismaClient } from "@prisma/client";
  * DATA SEEDER: Dosen (tabel: dosen)
  * ============================================================================
  * Ubah, tambah, atau hapus data pada array `dosenData` di bawah ini.
- * - `nip`: Maksimal 10 karakter (unique).
+ * - `nip`: 18 digit angka (unique), sama seperti yang diketik mahasiswa di form prestasi.
+ * - Dosen hanya data rujukan untuk form (tidak punya login).
  * - `full_name`: Maksimal 100 karakter.
  */
 export const DOSEN_IDS = {
@@ -15,7 +16,7 @@ export const DOSEN_IDS = {
 export const dosenData = [
   {
     id: DOSEN_IDS.ahmadFauzi,
-    nip: "1985010101",
+    nip: "198501012010011001",
     full_name: "Dr. Ahmad Fauzi, M.Kom.",
   },
 ];

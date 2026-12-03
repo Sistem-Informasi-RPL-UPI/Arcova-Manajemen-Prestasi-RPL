@@ -1,4 +1,5 @@
 
+import { adminApiGuard } from "@/lib/admin-guard";
 import { NextRequest, NextResponse } from "next/server";
 import { mkdir, writeFile, unlink } from "node:fs/promises";
 import path from "node:path";
@@ -8,6 +9,9 @@ import { prisma } from "@/lib/prisma";
 
 // GET: Mengambil semua data contest
 export async function GET() {
+  const tolak = await adminApiGuard();
+  if (tolak) return tolak;
+
   try {
     const contests = await prisma.contest.findMany({
       orderBy: {
@@ -38,6 +42,9 @@ export async function GET() {
 
 // POST: Menambahkan contest baru
 export async function POST(request: NextRequest) {
+  const tolak = await adminApiGuard();
+  if (tolak) return tolak;
+
   let filePath: string | null = null;
 
   try {

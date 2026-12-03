@@ -1,11 +1,12 @@
 
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getCurrentNim } from "@/lib/auth-stub";
+import { nimAtauTolak } from "@/lib/auth-mahasiswa";
 
 export async function GET() {
   try {
-    const nim = getCurrentNim();
+    const nim = await nimAtauTolak();
+    if (typeof nim !== "string") return nim;
 
     const categories = await prisma.category.findMany({
       select: {

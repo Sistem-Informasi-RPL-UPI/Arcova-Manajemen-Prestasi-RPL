@@ -3,6 +3,7 @@
 import { Plus, Trash2 } from "lucide-react";
 import type { CategoryField } from "@/types/manage";
 import type { TableRow } from "@/lib/form/points";
+import { useCekDosen } from "@/component/manage/form/useCekDosen";
 
 interface Props {
   name: string;
@@ -19,6 +20,7 @@ const cell =
 export default function TableDataField({ name, config, rows, onChange, error }: Props) {
   const columns = Object.entries(config.column ?? {});
   const tampil = rows.length > 0 ? rows : [{}];
+  const dosen = useCekDosen(config.matchTo === "dosen" ? tampil.map((r) => r.NIP ?? "") : []);
   const label = config.matchTo === "dosen" ? "dosen (NIP 18 digit)" : "mahasiswa (NIM 7 sampai 10 digit)";
 
   const ubah = (i: number, kolom: string, v: string) =>
@@ -82,6 +84,9 @@ export default function TableDataField({ name, config, rows, onChange, error }: 
                         className={cell}
                       />
                     )}
+                    {config.matchTo === "dosen" && c === "NIP" && (
+                      <NamaDosen nip={row[c] ?? ""} nama={dosen[row[c] ?? ""]} />
+                    )}
                   </td>
                 ))}
                 <td className="px-4 py-3 text-center">
@@ -101,5 +106,20 @@ export default function TableDataField({ name, config, rows, onChange, error }: 
         </table>
       </div>
     </div>
+  );
+}
+
+/** Nama dosen di bawah kolom NIP: muncul otomatis setelah NIP lengkap 18 digit. */
+function NamaDosen({ nip, nama }: { nip: string; nama: string | null | undefined }) {
+  if (nip.length === 0 || nip.length > 18) return null;
+  if (nip.length < 18) return <p className="mt-1 text-[10px] text-slate-400">{nip.length}/18 digit</p>;
+  if (nama === undefined) return <p className="mt-1 text-[10px] text-slate-400">Mencari data dosen...</p>;
+  if (nama === null) {
+    return <p className="mt-1 text-[10px] font-semibold text-amber-700">NIP belum terdaftar di data dosen.</p>;
+  }
+  return (
+    <p className="mt-1 text-[10px] font-semibold text-emerald-700" aria-live="polite">
+      {nama}
+    </p>
   );
 }

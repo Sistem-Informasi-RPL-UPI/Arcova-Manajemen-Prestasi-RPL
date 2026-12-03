@@ -1,4 +1,5 @@
 
+import { adminApiGuard } from "@/lib/admin-guard";
 import { NextRequest, NextResponse } from "next/server";
 import { unlink } from "node:fs/promises";
 import path from "node:path";
@@ -14,6 +15,9 @@ export async function PUT(
   request: NextRequest,
   { params }: RouteContext
 ) {
+  const tolak = await adminApiGuard();
+  if (tolak) return tolak;
+
   const { id } = await params;
   let newFilePath: string | null = null;
 
@@ -280,6 +284,9 @@ export async function DELETE(
   request: NextRequest,
   { params }: RouteContext
 ) {
+  const tolak = await adminApiGuard();
+  if (tolak) return tolak;
+
   const { id } = await params;
 
   try {

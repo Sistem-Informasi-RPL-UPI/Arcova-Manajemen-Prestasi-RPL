@@ -3,7 +3,7 @@ import { mkdir, writeFile, unlink } from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { prisma } from "@/lib/prisma";
-import { getCurrentNim } from "@/lib/auth-stub";
+import { nimAtauTolak } from "@/lib/auth-mahasiswa";
 import {
   EKSTENSI_FILE,
   MAKS_UKURAN_FILE,
@@ -29,6 +29,8 @@ function gagal(message: string, status: number, errors?: Record<string, string>)
 
 export async function GET(request: NextRequest) {
   try {
+    const nim = await nimAtauTolak();
+    if (typeof nim !== "string") return nim;
     const categoryId = request.nextUrl.searchParams.get("categoryId");
     if (!categoryId) return gagal("categoryId wajib diisi.", 400);
 
@@ -40,7 +42,7 @@ export async function GET(request: NextRequest) {
 
     // Mahasiswa hanya melihat prestasinya sendiri.
     const achievements = await prisma.achievement.findMany({
-      where: { categoryId, mahasiswa: { nim: getCurrentNim() } },
+      where: { categoryId, mahasiswa: { nim } },
       select: {
         id: true,
         poin: true,
@@ -66,6 +68,8 @@ export async function POST(request: NextRequest) {
   const tersimpan: string[] = []; // file yang sudah ditulis, dihapus jika database gagal
 
   try {
+    const nim = await nimAtauTolak();
+    if (typeof nim !== "string") return nim;
     const form = await request.formData();
     const categoryId = String(form.get("categoryId") ?? "");
     let values: FormValues;
@@ -77,7 +81,7 @@ export async function POST(request: NextRequest) {
     if (!categoryId) return gagal("categoryId wajib diisi.", 400);
 
     const mahasiswa = await prisma.mahasiswaExtend.findUnique({
-      where: { nim: getCurrentNim() },
+      where: { nim },
       select: { id: true },
     });
     if (!mahasiswa) return gagal("Data mahasiswa tidak ditemukan.", 404);

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getDashboardData } from "@/lib/services/dashboardService";
-import { getCurrentNim } from "@/lib/auth-stub";
+import { nimAtauTolak } from "@/lib/auth-mahasiswa";
 import type { ApiResponse } from "@/types/user";
 import type { DashboardData } from "@/types/dashboard";
 
@@ -8,7 +8,9 @@ import type { DashboardData } from "@/types/dashboard";
 // Data milik mahasiswa yang sedang login. NIM diambil dari sesi, BUKAN dari URL.
 export async function GET(): Promise<NextResponse<ApiResponse<DashboardData>>> {
   try {
-    const data = await getDashboardData({ nim: getCurrentNim() });
+    const nim = await nimAtauTolak();
+    if (typeof nim !== "string") return nim;
+    const data = await getDashboardData({ nim });
     if (!data) {
       return NextResponse.json(
         { success: false, error: "Data mahasiswa tidak ditemukan." },

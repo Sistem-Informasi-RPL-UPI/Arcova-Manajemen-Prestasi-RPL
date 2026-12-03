@@ -20,12 +20,15 @@ interface LoginFormProps {
   onLoginSubmit?: (credentials: LoginCredentials) => Promise<void> | void;
   onSsoClick?: () => void;
   className?: string;
+  /** Pesan galat dari server (mis. hasil redirect SSO ditolak). */
+  pesanAwal?: string | null;
 }
 
 export default function LoginForm({
   onLoginSubmit,
   onSsoClick,
   className = "",
+  pesanAwal = null,
 }: LoginFormProps) {
   const router = useRouter();
   const [formData, setFormData] = useState<LoginCredentials>({
@@ -33,7 +36,7 @@ export default function LoginForm({
     password: "",
   });
   const [errors, setErrors] = useState<FormErrors>({});
-  const [serverError, setServerError] = useState<string | null>(null);
+  const [serverError, setServerError] = useState<string | null>(pesanAwal);
   const [isLoading, setIsLoading] = useState(false);
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -165,7 +168,7 @@ export default function LoginForm({
       <div className="relative my-6 flex items-center justify-center">
         <div className="w-full border-t border-slate-200/80" />
         <span className="bg-white px-3.5 text-[11px] font-semibold tracking-wider text-[#64748B] uppercase whitespace-nowrap">
-          ATAU LANJUTKAN DENGAN
+          KHUSUS ADMIN
         </span>
         <div className="w-full border-t border-slate-200/80" />
       </div>
@@ -177,7 +180,7 @@ export default function LoginForm({
         icon={GraduationCap}
         onClick={handleSso}
       >
-        Masuk menggunakan SSO
+        Masuk sebagai Admin (SSO)
       </ButtonLogin>
     </div>
   );

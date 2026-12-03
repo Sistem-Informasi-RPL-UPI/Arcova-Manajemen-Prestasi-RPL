@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getCurrentSessionUser } from "@/lib/auth-session";
 
 // GET /api/mahasiswa/cek?nim=2210001,2210002
 // Untuk langkah konfirmasi form: hanya mengembalikan NIM mana yang sudah terdaftar (tanpa data lain).
 export async function GET(request: NextRequest) {
+  if (!(await getCurrentSessionUser())) {
+    return NextResponse.json({ success: false, error: "Silakan login terlebih dahulu.", message: "Silakan login terlebih dahulu." }, { status: 401 });
+  }
   const daftar = (request.nextUrl.searchParams.get("nim") ?? "")
     .split(",")
     .map((s) => s.trim())

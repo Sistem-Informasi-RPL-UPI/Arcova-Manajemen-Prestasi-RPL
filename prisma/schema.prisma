@@ -100,7 +100,7 @@ model Mahasiswa {
 
 model Dosen {
   id        String @id @default(uuid())
-  nip       String @unique @db.VarChar(10)
+  nip       String @unique @db.VarChar(18)
   full_name String @db.VarChar(100)
 
   @@map("dosen")
