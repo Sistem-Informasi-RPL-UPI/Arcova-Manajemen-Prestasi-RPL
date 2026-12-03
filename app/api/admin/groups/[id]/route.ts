@@ -106,13 +106,32 @@ export async function DELETE(
             );
         }
 
-        await prisma.categoryGroup.delete({
-            where: { id },
+        await prisma.$transaction(async (tx) => {
+            // Hapus group yang dipilih
+            await tx.categoryGroup.delete({
+                where: { id },
+            });
+
+            // Ambil semua group yang tersisa sesuai urutan
+            const remainingGroups = await tx.categoryGroup.findMany({
+                orderBy: [
+                    { order: "asc" },
+                    { id: "asc" },
+                ],
+            });
+
+            // Rapikan order menjadi 0, 1, 2, 3, ...
+            for (const [index, group] of remainingGroups.entries()) {
+                await tx.categoryGroup.update({
+                    where: { id: group.id },
+                    data: { order: index },
+                });
+            }
         });
 
         return NextResponse.json({
             success: true,
-            message: "Category group berhasil dihapus",
+            message: "Category group berhasil dihapus dan urutan berhasil dirapikan",
         });
     } catch (error) {
         console.error("DELETE GROUP ERROR:", error);

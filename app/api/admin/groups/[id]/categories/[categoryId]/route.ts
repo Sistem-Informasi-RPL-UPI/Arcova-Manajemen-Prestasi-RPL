@@ -103,6 +103,8 @@ export async function PUT(
 }
 
 // DELETE: Menghapus category
+
+// DELETE: Menghapus category dan merapikan urutannya
 export async function DELETE(
     request: NextRequest,
     { params }: Props
@@ -127,15 +129,42 @@ export async function DELETE(
             );
         }
 
-        await prisma.category.delete({
-            where: {
-                id: categoryId,
-            },
+        await prisma.$transaction(async (tx) => {
+            // Hapus kategori yang dipilih
+            await tx.category.delete({
+                where: {
+                    id: categoryId,
+                },
+            });
+
+            // Ambil kategori tersisa dalam group yang sama
+            const remainingCategories = await tx.category.findMany({
+                where: {
+                    groupId: id,
+                },
+                orderBy: [
+                    { order: "asc" },
+                    { title: "asc" },
+                    { id: "asc" },
+                ],
+            });
+
+            // Rapikan urutan menjadi 0, 1, 2, 3, ...
+            for (const [index, category] of remainingCategories.entries()) {
+                await tx.category.update({
+                    where: {
+                        id: category.id,
+                    },
+                    data: {
+                        order: index,
+                    },
+                });
+            }
         });
 
         return NextResponse.json({
             success: true,
-            message: "Category berhasil dihapus",
+            message: "Category berhasil dihapus dan urutan berhasil dirapikan",
         });
     } catch (error) {
         console.error("DELETE CATEGORY ERROR:", error);
