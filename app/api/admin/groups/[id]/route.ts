@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { requireAdminSession } from "@/lib/auth-session";
 
 type Props = {
     params: Promise<{ id: string }>;
@@ -11,6 +12,9 @@ export async function PUT(
     { params }: Props
 ) {
     try {
+        const auth = await requireAdminSession();
+        if (auth.errorResponse) return auth.errorResponse;
+
         const { id } = await params;
         const body = await request.json();
         const { title, order } = body;
@@ -90,6 +94,9 @@ export async function DELETE(
     { params }: Props
 ) {
     try {
+        const auth = await requireAdminSession();
+        if (auth.errorResponse) return auth.errorResponse;
+
         const { id } = await params;
 
         const existingGroup = await prisma.categoryGroup.findUnique({

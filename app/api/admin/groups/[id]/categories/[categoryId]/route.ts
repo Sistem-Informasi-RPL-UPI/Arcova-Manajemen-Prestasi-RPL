@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { CalculationMethod, Prisma } from "@prisma/client";
+import { requireAdminSession } from "@/lib/auth-session";
 
 type Props = {
     params: Promise<{
@@ -15,6 +16,9 @@ export async function PUT(
     { params }: Props
 ) {
     try {
+        const auth = await requireAdminSession();
+        if (auth.errorResponse) return auth.errorResponse;
+
         const { id, categoryId } = await params;
         const body = await request.json();
 
@@ -110,6 +114,9 @@ export async function DELETE(
     { params }: Props
 ) {
     try {
+        const auth = await requireAdminSession();
+        if (auth.errorResponse) return auth.errorResponse;
+
         const { id, categoryId } = await params;
 
         const existingCategory = await prisma.category.findFirst({

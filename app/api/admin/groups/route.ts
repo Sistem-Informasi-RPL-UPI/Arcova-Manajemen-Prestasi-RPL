@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { requireAdminSession } from "@/lib/auth-session";
 
 // GET: Mengambil semua category group beserta kategorinya
 export async function GET() {
     try {
+        const auth = await requireAdminSession();
+        if (auth.errorResponse) return auth.errorResponse;
+        
         const groups = await prisma.categoryGroup.findMany({
             orderBy: [
                 { order: "asc" },
@@ -40,6 +44,9 @@ export async function GET() {
 // POST: Menambahkan category group
 export async function POST(request: NextRequest) {
     try {
+        const auth = await requireAdminSession();
+        if (auth.errorResponse) return auth.errorResponse;
+
         const body = await request.json();
 
         const { title, order } = body;

@@ -4,6 +4,7 @@ import { unlink } from "node:fs/promises";
 import path from "node:path";
 
 import { prisma } from "@/lib/prisma";
+import { requireAdminSession } from "@/lib/auth-session";
 
 type RouteContext = {
   params: Promise<{ id: string }>;
@@ -18,6 +19,9 @@ export async function PUT(
   let newFilePath: string | null = null;
 
   try {
+    const auth = await requireAdminSession();
+    if (auth.errorResponse) return auth.errorResponse;
+
     const existingContest = await prisma.contest.findUnique({
       where: { id },
     });
@@ -283,6 +287,9 @@ export async function DELETE(
   const { id } = await params;
 
   try {
+    const auth = await requireAdminSession();
+    if (auth.errorResponse) return auth.errorResponse;
+
     const existingContest = await prisma.contest.findUnique({
       where: { id },
     });

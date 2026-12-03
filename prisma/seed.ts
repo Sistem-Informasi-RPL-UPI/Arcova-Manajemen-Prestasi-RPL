@@ -10,11 +10,32 @@ import { seedFiles } from "./seeders/SeedFiles";
 import { seedContest } from "./seeders/SeedContest";
 
 /**
+ * Menghapus seluruh data di semua tabel secara berurutan (anak -> induk)
+ * agar tidak melanggar constraint Foreign Key sebelum proses seeding.
+ */
+async function clearDatabase(): Promise<void> {
+  console.log("Menghapus seluruh data lama...");
+
+  await prisma.achievement.deleteMany();
+  await prisma.category.deleteMany();
+  await prisma.categoryGroup.deleteMany();
+  await prisma.mahasiswaExtend.deleteMany();
+  await prisma.mahasiswa.deleteMany();
+  await prisma.dosen.deleteMany();
+  await prisma.files.deleteMany();
+  await prisma.contest.deleteMany();
+
+  console.log("✓ Seluruh data lama berhasil dihapus.\n");
+}
+
+/**
  * Entry point utama untuk menjalankan seluruh seeder secara berurutan
  * sesuai dependensi relasi tabel (Foreign Key).
  */
 async function main(): Promise<void> {
   console.log("Memulai proses seeding database...\n");
+
+  await clearDatabase();
 
   // 1. Tabel tanpa ketergantungan Foreign Key
   await seedMahasiswa(prisma);

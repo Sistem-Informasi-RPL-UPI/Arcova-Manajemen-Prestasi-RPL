@@ -137,7 +137,7 @@ export async function GET(request: NextRequest) {
     );
 
     // 8. Redirect ke halaman utama / dashboard sesuai role
-    const redirectPath = payload.role === "Admin" ? "/dashboard" : "/";
+    const redirectPath = payload.role === "Admin" ? "/admin/manage/prestasi" : "/";
     const response = NextResponse.redirect(new URL(redirectPath, request.url));
 
     response.cookies.set(SSO_SESSION_COOKIE, session, getSessionCookieOptions());

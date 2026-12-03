@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { requireAdminSession } from "@/lib/auth-session";
 import { CalculationMethod, Prisma } from "@prisma/client";
 
 type Props = {
@@ -12,6 +13,9 @@ export async function GET(
     { params }: Props
 ) {
     try {
+        const auth = await requireAdminSession();
+        if (auth.errorResponse) return auth.errorResponse;
+
         const { id } = await params;
 
         const group = await prisma.categoryGroup.findUnique({

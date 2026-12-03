@@ -2,10 +2,11 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { connection } from "next/server";
+import { redirect } from "next/navigation";
 
 import ManageContent from "@/component/manage/ManageContent";
 import { getDashboardData } from "@/lib/services/dashboardService";
-import { getCurrentNim } from "@/lib/auth-stub";
+import { getCurrentSessionUser } from "@/lib/auth-session";
 
 export const metadata: Metadata = {
   title: "Manage | Arcova",
@@ -15,8 +16,13 @@ async function ManagePageContent() {
   // Menunggu request agar tidak terkena prerender.
   await connection();
 
+  const user = await getCurrentSessionUser();
+  if (!user) {
+    redirect("/login");
+  }
+
   const data = await getDashboardData({
-    nim: getCurrentNim(),
+    nim: user.subtitle,
   });
 
   if (!data) {

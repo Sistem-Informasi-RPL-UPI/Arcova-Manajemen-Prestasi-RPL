@@ -1,16 +1,20 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
+import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import DashboardView from "@/component/dashboard/DashboardView";
 import { getDashboardData } from "@/lib/services/dashboardService";
-import { getCurrentNim } from "@/lib/auth-stub";
+import { getCurrentSessionUser } from "@/lib/auth-session";
 
 export const metadata: Metadata = { title: "Dashboard | Portofolio Mahasiswa" };
 
 async function DashboardContent() {
   await connection(); // dirender saat ada request (membaca database), bukan saat build
-  // TODO (Auth): getCurrentNim() diganti sesi login dari Auth.
-  const data = await getDashboardData({ nim: getCurrentNim() });
+  const user = await getCurrentSessionUser();
+  if (!user) {
+    redirect("/login");
+  }
+  const data = await getDashboardData({ nim: user.subtitle });
   if (!data) {
     return (
       <p className="rounded-xl bg-white p-8 text-center text-slate-600 shadow-sm">
