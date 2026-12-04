@@ -1,14 +1,10 @@
 import { prisma } from "@/lib/prisma";
 import type { DashboardData } from "@/types/dashboard";
 import { buildDashboard } from "@/lib/portfolio/aggregate";
-import { angkatanDariNim } from "@/lib/portfolio/mappers";
 
 /**
  * Ringkasan portofolio satu mahasiswa (dipakai /dashboard dan profil publik).
- * Mengembalikan null jika NIM tidak ada.
- *
- * TODO (Auth/SSO): nama asli belum ada di schema. Sementara dipakai
- * "Mahasiswa <NIM>" dan angkatan diturunkan dari 2 digit awal NIM.
+ * Mengembalikan null jika NIM atau profileId tidak ditemukan.
  */
 export async function getDashboardData(
   /** Cari lewat NIM (dari sesi login) atau lewat id profil publik (UUID). */
@@ -17,7 +13,16 @@ export async function getDashboardData(
 ): Promise<DashboardData | null> {
   const mhs = await prisma.mahasiswaExtend.findUnique({
     where: "nim" in who ? { nim: who.nim } : { id: who.profileId },
-    select: { id: true, nim: true },
+    select: {
+      id: true,
+      nim: true,
+      mahasiswa: {
+        select: {
+          full_name: true,
+          angkatan: true,
+        },
+      },
+    },
   });
   if (!mhs) return null;
 
@@ -33,7 +38,11 @@ export async function getDashboardData(
   ]);
 
   return buildDashboard({
-    mahasiswa: { nim: mhs.nim, nama: `Mahasiswa ${mhs.nim}`, angkatan: angkatanDariNim(mhs.nim) },
+    mahasiswa: {
+      nim: mhs.nim,
+      nama: mhs.mahasiswa.full_name,
+      angkatan: Number(mhs.mahasiswa.angkatan),
+    },
     categories: categories.map((c) => ({
       id: c.id,
       nama: c.title,

@@ -8,23 +8,43 @@ import type { Berita } from "@/types/landing";
 export const beritaRpl: Berita[] = [
   {
     id: "berita-1",
-    title: "Tim Mahasiswa S1 RPL UPI Raih Medali Emas Kategori Software Development",
+    title:
+      "Mahasiswa UPI Cibiru Laksanakan PKP 2 PKM Menuju Penguatan Kapasitas Inovasi (SDGs 4 & 9)",
     excerpt:
-      "Karya inovatif SIKAD+ Microservices berhasil mengungguli perguruan tinggi se-Indonesia dalam babak final nasional Gemastik dengan skor arsitektur tertinggi.",
+      "Perjalanan menuju prestasi tidak lepas dari semangat, disiplin, dan proses pembelajaran yang berkelanjutan. Mahasiswa Universitas Pendidikan Indonesia Kampus Cibiru saat ini tengah melaksanakan Program Kreativitas Mahasiswa (PKM) tahap PKP 2, sebagai bagian dari upaya pengembangan kompetensi, inovasi, dan kolaborasi di bidang penelitian serta pengabdian.",
+    image: "/dummy/berita/berita1.png",
     url: "#",
   },
   {
     id: "berita-2",
-    title: "5 Tim Proyek Perangkat Lunak Lolos Pendanaan PKM-KC",
+    title: "Tim LIMITLESS Raih Juara 3 Business Plan Competition INCREMENTAL UNPAR 2025 (SDGs 9)",
     excerpt:
-      "Ditjen Diktiristek mendanai riset kecerdasan buatan dan IoT kesehatan karya mahasiswa Prodi S1 RPL UPI untuk melaju ke tahap penilaian PIMNAS tahun ini.",
+      "Prestasi membanggakan juga diraih oleh Tim LIMITLESS dari Program Studi Rekayasa Perangkat Lunak UPI Kampus Cibiru. Tim ini berhasil meraih Juara 3 dalam kompetisi Business Plan Competition INCREMENTAL UNPAR 2025, sebuah ajang yang berfokus pada inovasi strategi bisnis berbasis riset dan pengembangan solusi digital.",
+    image: "/dummy/berita/berita2.png",
     url: "#",
   },
   {
     id: "berita-3",
-    title: "RPL Students Club Gelar Coaching Clinic Persiapan Delegasi Lomba",
+    title: "Tim NOVARION Prodi RPL Raih Juara 3 pada The 13 Ambassador of BE 2025 (SDGs 8 & 9)",
     excerpt:
-      "Sesi mentoring intensif bersama alumni software architect dan dosen pembimbing prodi untuk mematangkan proposal serta demo peranti lunak.",
+      "Program Studi Rekayasa Perangkat Lunak (RPL) UPI Kampus Cibiru kembali menorehkan prestasi nasional. Tim NOVARION berhasil meraih Juara 3 kategori Best Creative and Innovative Business Model in SDGs pada ajang The 13 Ambassador of Business and Economics (BE) 2025.",
+    image: "/dummy/berita/berita3.png",
+    url: "#",
+  },
+  {
+    id: "berita-4",
+    title: "Mahasiswa RPL UPI Cibiru Raih Penghargaan Internasional di ASEAN Youth Conference Malaysia (SDGs 4 & 17)",
+    excerpt:
+      "Program Studi Rekayasa Perangkat Lunak (RPL) UPI Kampus Cibiru kembali mencatatkan prestasi membanggakan di tingkat internasional. Fatra Al Khawarizmi, mahasiswa RPL, berhasil terpilih sebagai: Fully Funded Delegate ASEAN Youth Conference Malaysia, dan The Most Outstanding Scholar ASEAN Youth Organization Academy.",
+    image: "/dummy/berita/berita4.png",
+    url: "#",
+  },
+  {
+    id: "berita-5",
+    title: "Tim RPL VenomX UPI Cibiru Raih Juara Favorit UI/UX Design pada Portal7 International Competition (SDGs 4 & 9)",
+    excerpt:
+      "Program Studi Rekayasa Perangkat Lunak (RPL) UPI Kampus Cibiru kembali mencatatkan prestasi membanggakan di tingkat internasional. Tim RPL VenomX sukses meraih Juara Favorit kategori UI/UX Design dalam Portal7 International Competition, sebuah ajang yang menghadirkan karya dan inovasi digital dari berbagai negara.",
+    image: "/dummy/berita/berita5.png",
     url: "#",
   },
 ];
