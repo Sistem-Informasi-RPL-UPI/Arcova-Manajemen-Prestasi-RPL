@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { buildDashboard, buildTop10, persenTepat100 } from "../lib/portfolio/aggregate.ts";
-import { angkatanDariNim } from "../lib/portfolio/mappers.ts";
+import { buildDashboard, buildTop10, persenTepat100 } from "@/lib/portfolio/aggregate";
+import { angkatanDariNim } from "@/lib/portfolio/mappers";
 
 assert.deepEqual(persenTepat100([1, 1, 1]), [34, 33, 33]);
 assert.equal(persenTepat100([57, 31, 19]).reduce((a, b) => a + b), 100);

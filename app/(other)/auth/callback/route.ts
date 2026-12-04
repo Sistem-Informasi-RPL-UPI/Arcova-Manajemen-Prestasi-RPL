@@ -14,6 +14,20 @@ import {
   verifySsoAccessToken,
 } from "@/lib/sso";
 
+function redirectToLoginWithError(
+  request: NextRequest,
+  errorCode: string,
+  description: string,
+) {
+  const loginUrl = new URL("/login", request.url);
+  loginUrl.searchParams.set("sso_error", errorCode);
+  loginUrl.searchParams.set("sso_error_description", description);
+
+  const response = NextResponse.redirect(loginUrl);
+  response.cookies.delete(SSO_TX_COOKIE);
+  return response;
+}
+
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
 
@@ -21,29 +35,38 @@ export async function GET(request: NextRequest) {
   try {
     tx = JSON.parse(request.cookies.get(SSO_TX_COOKIE)?.value ?? "{}");
   } catch {
-    return NextResponse.json({ message: "Data sesi login (sso_tx) rusak." }, { status: 400 });
+    return redirectToLoginWithError(
+      request,
+      "invalid_state",
+      "Data sesi login (sso_tx) rusak. Silakan coba masuk kembali.",
+    );
   }
 
   // 1. Cegah CSRF
   if (!tx.state) {
-
-    return NextResponse.json(
-      {
-        message: "Cookie sesi login (sso_tx) tidak ditemukan. Pastikan host saat membuka /sso/login sama dengan SSO_REDIRECT_URI.",
-      },
-      { status: 400 },
+    return redirectToLoginWithError(
+      request,
+      "invalid_state",
+      "Cookie sesi login (sso_tx) tidak ditemukan. Pastikan host saat membuka /sso/login sama dengan SSO_REDIRECT_URI.",
     );
   }
   if (tx.state !== params.get("state")) {
-
-    return NextResponse.json({ message: "State tidak cocok." }, { status: 400 });
+    return redirectToLoginWithError(
+      request,
+      "invalid_state",
+      "State login SSO tidak cocok. Silakan ulangi proses login.",
+    );
   }
 
   // 2. Error handling jika role tidak sesuai atau login dibatalkan di SSO
   const ssoCallbackError = params.get("error");
   if (ssoCallbackError) {
-    const errorDescription = params.get("error_description") ?? "Akses ditolak.";
-    return NextResponse.json({ message: errorDescription }, { status: 403 });
+    const errorDescription =
+      params.get("error_description") ??
+      (ssoCallbackError === "access_denied"
+        ? "Role akun SSO Anda tidak diizinkan untuk mengakses portal ini."
+        : "Permintaan otorisasi SSO ditolak atau tidak valid.");
+    return redirectToLoginWithError(request, ssoCallbackError, errorDescription);
   }
 
   const { ssoUrl, clientId, clientSecret, redirectUri } = getSsoConfig();
@@ -105,14 +128,10 @@ export async function GET(request: NextRequest) {
         ssoDescription,
       });
 
-      return NextResponse.json(
-        {
-          message: "Login SSO gagal saat menukar token.",
-          ssoStatus: res.status,
-          ssoError: ssoError ?? null,
-          ssoDescription: ssoDescription ?? null,
-        },
-        { status: 401 },
+      return redirectToLoginWithError(
+        request,
+        ssoError ?? "sso_failed",
+        ssoDescription ?? "Login SSO gagal saat menukar token.",
       );
     }
 

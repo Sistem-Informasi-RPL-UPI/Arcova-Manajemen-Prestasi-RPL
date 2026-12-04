@@ -1,10 +1,8 @@
-import type { FieldSchema } from "@/types/form";
-
 /**
  * Skema CONTOH (kategori Kepanitiaan, dari Excalidraw) untuk slicing/preview.
  * Hapus saat skema sudah diambil dari backend.
  */
-export const sampleKepanitiaan: FieldSchema[] = [
+export const sampleKepanitiaan: Array<any> = [
   {
     key: "kategori_peserta",
     label: "Kategori Peserta",
