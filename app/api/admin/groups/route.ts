@@ -1,20 +1,25 @@
-
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { requireAdminSession } from "@/lib/auth-session";
 
-// GET: Mengambil semua category group beserta category
+// GET: Mengambil semua category group beserta kategorinya
 export async function GET() {
     try {
+        const auth = await requireAdminSession();
+        if (auth.errorResponse) return auth.errorResponse;
+        
         const groups = await prisma.categoryGroup.findMany({
+            orderBy: [
+                { order: "asc" },
+                { id: "asc" },
+            ],
             include: {
                 categories: {
-                    orderBy: {
-                        title: "asc",
-                    },
+                    orderBy: [
+                        { order: "asc" },
+                        { title: "asc" },
+                    ],
                 },
-            },
-            orderBy: {
-                order: "asc",
             },
         });
 
@@ -39,15 +44,16 @@ export async function GET() {
 // POST: Menambahkan category group
 export async function POST(request: NextRequest) {
     try {
+        const auth = await requireAdminSession();
+        if (auth.errorResponse) return auth.errorResponse;
+
         const body = await request.json();
 
-        const title = body.title;
-        const order = body.order;
+        const { title, order } = body;
 
-        // Validasi title
         if (
             typeof title !== "string" ||
-            title.trim().length === 0
+            !title.trim()
         ) {
             return NextResponse.json(
                 {
@@ -58,7 +64,6 @@ export async function POST(request: NextRequest) {
             );
         }
 
-        // Validasi order
         if (
             order !== undefined &&
             (!Number.isInteger(Number(order)) || Number(order) < 0)
@@ -72,21 +77,21 @@ export async function POST(request: NextRequest) {
             );
         }
 
-        // Cek order terakhir
-        const lastGroup = await prisma.categoryGroup.aggregate({
-            _max: {
-                order: true,
-            },
-        });
+        const nextOrder =
+            order !== undefined
+                ? Number(order)
+                : (
+                    (await prisma.categoryGroup.aggregate({
+                        _max: {
+                            order: true,
+                        },
+                    }))._max.order ?? -1
+                ) + 1;
 
-        // Membuat group baru
         const newGroup = await prisma.categoryGroup.create({
             data: {
                 title: title.trim(),
-                order:
-                    order !== undefined
-                        ? Number(order)
-                        : (lastGroup._max.order ?? -1) + 1,
+                order: nextOrder,
             },
             include: {
                 categories: true,

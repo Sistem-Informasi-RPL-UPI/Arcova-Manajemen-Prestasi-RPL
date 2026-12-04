@@ -1,5 +1,4 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { cariDosenIdSesi } from "@/lib/dosen-sesi";
 import {
   decryptRefreshToken,
   encryptRefreshToken,
@@ -63,16 +62,12 @@ export async function POST(request: NextRequest) {
   try {
     const { payload, refreshToken: nextRefreshToken } = result;
 
-    const dosenId = await cariDosenIdSesi(String(payload.sub), payload.role);
-
     const expTime = payload.exp ?? Math.floor(Date.now() / 1000) + 900;
     const newSession = await signLocalSession(
       {
         sub: payload.sub,
-        dosen_id: dosenId,
         name: payload.name,
         email: payload.email,
-        nip: payload.nip ?? null,
         role: payload.role,
       },
       expTime

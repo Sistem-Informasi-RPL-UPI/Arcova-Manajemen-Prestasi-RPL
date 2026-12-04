@@ -1,0 +1,95 @@
+import type { FormBuilderData, GroupOption } from "@/component/form-builder";
+import { defaultMatrix } from "@/component/form-builder/matrix-variables";
+
+/** Bentuk data dari API */
+export interface ApiGroup {
+  id: string;
+  title: string;
+  order: number;
+}
+
+export interface ApiCategory {
+  id: string;
+  groupId: string;
+  title: string;
+  format: { fields?: unknown[] } | null;
+  calculationMethod: "Matrix" | "Average";
+  calculation: unknown | null;
+}
+
+/** Group dari API -> pilihan dropdown builder */
+export function toGroupOptions(groups: ApiGroup[]): GroupOption[] {
+  return [...groups]
+    .sort((a, b) => a.order - b.order)
+    .map((g, i) => ({
+      id: g.id,
+      label: `Group ${String.fromCharCode(65 + i)}: ${g.title}`,
+    }));
+}
+
+/** Memeriksa apakah field merupakan field builder */
+function isBuilderField(f: unknown): boolean {
+  const x = f as Record<string, unknown>;
+
+  return (
+    !!x &&
+    typeof x.id === "string" &&
+    typeof x.type === "string" &&
+    typeof x.title === "string"
+  );
+}
+
+/** Memeriksa apakah konfigurasi matriks valid */
+function isMatrix(v: unknown): boolean {
+  const x = v as Record<string, unknown> | null;
+
+  return (
+    !!x &&
+    Array.isArray(x.rows) &&
+    x.rows.length > 0 &&
+    Array.isArray(x.columns) &&
+    x.columns.length > 0
+  );
+}
+
+/** Mode buat baru: builder kosong */
+export function emptyBuilder(groupId: string): FormBuilderData {
+  return {
+    title: "",
+    groupId,
+    method: "average",
+    fields: [],
+    matrix: defaultMatrix(),
+  } as FormBuilderData;
+}
+
+/** API -> builder (dipakai saat halaman dibuka) */
+export function toBuilder(c: ApiCategory): FormBuilderData {
+  const rawFields = Array.isArray(c.format?.fields)
+    ? c.format.fields
+    : [];
+
+  return {
+    title: c.title,
+    groupId: c.groupId,
+    method: c.calculationMethod === "Matrix" ? "matrix" : "average",
+    fields: rawFields.filter(isBuilderField),
+    matrix: isMatrix(c.calculation)
+      ? c.calculation
+      : defaultMatrix(),
+  } as FormBuilderData;
+}
+
+/** Builder -> body POST/PUT */
+export function toPayload(data: FormBuilderData) {
+  const isMatrixMethod = data.method === "matrix";
+
+  return {
+    title: data.title,
+    format: {
+      fields: data.fields,
+    },
+    calculationMethod: isMatrixMethod ? "Matrix" : "Average",
+    calculation: isMatrixMethod ? data.matrix : null,
+  };
+}

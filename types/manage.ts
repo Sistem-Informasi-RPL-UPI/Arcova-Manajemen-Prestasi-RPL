@@ -6,6 +6,7 @@ export interface CategoryOption {
 
 export interface CategoryField {
   questionType: string;
+  order?: number;
   showInTable?: boolean;
   payload?: CategoryOption[];
   showConditional?: Record<string, string>;

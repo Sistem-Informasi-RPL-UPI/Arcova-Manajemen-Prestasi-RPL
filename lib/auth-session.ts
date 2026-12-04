@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { NextResponse, type NextRequest } from "next/server";
 import {
   MAHASISWA_SESSION_COOKIE,
   verifyMahasiswaSession,
@@ -15,14 +16,10 @@ export interface ActiveSessionUser {
   logoutHref: string;
 }
 
-/**
- * Mengambil data user yang sedang login dari cookie `mahasiswa_session`
- * atau `app_session` (SSO). Mengembalikan null jika belum login atau token tidak valid.
- */
-export async function getCurrentSessionUser(): Promise<ActiveSessionUser | null> {
-  const cookieStore = await cookies();
-
-  const mahasiswaToken = cookieStore.get(MAHASISWA_SESSION_COOKIE)?.value;
+async function resolveSessionUser(
+  getCookie: (name: string) => string | undefined
+): Promise<ActiveSessionUser | null> {
+  const mahasiswaToken = getCookie(MAHASISWA_SESSION_COOKIE);
   if (mahasiswaToken) {
     try {
       const payload = await verifyMahasiswaSession(mahasiswaToken);
@@ -42,7 +39,7 @@ export async function getCurrentSessionUser(): Promise<ActiveSessionUser | null>
     }
   }
 
-  const ssoToken = cookieStore.get(SSO_SESSION_COOKIE)?.value;
+  const ssoToken = getCookie(SSO_SESSION_COOKIE);
   if (ssoToken) {
     try {
       const payload = await verifyLocalSession(ssoToken);
@@ -64,4 +61,65 @@ export async function getCurrentSessionUser(): Promise<ActiveSessionUser | null>
   }
 
   return null;
+}
+
+/**
+ * Mengambil data user yang sedang login dari cookie `mahasiswa_session`
+ * atau `app_session` (SSO). Mengembalikan null jika belum login atau token tidak valid.
+ */
+export async function getCurrentSessionUser(): Promise<ActiveSessionUser | null> {
+  const cookieStore = await cookies();
+  return resolveSessionUser((name) => cookieStore.get(name)?.value);
+}
+
+/**
+ * Versi untuk `proxy.ts` yang membaca cookie langsung dari `NextRequest`.
+ */
+export async function getSessionFromRequest(
+  request: NextRequest
+): Promise<ActiveSessionUser | null> {
+  return resolveSessionUser((name) => request.cookies.get(name)?.value);
+}
+
+export async function requireAuthSession(): Promise<
+  | { user: ActiveSessionUser; errorResponse?: never }
+  | { user?: never; errorResponse: NextResponse }
+> {
+  const user = await getCurrentSessionUser();
+  if (!user) {
+    return {
+      errorResponse: NextResponse.json(
+        {
+          success: false,
+          message: "Unauthorized. Silakan login terlebih dahulu.",
+          error: "Unauthorized",
+        },
+        { status: 401 }
+      ),
+    };
+  }
+  return { user };
+}
+
+export async function requireAdminSession(): Promise<
+  | { user: ActiveSessionUser; errorResponse?: never }
+  | { user?: never; errorResponse: NextResponse }
+> {
+  const auth = await requireAuthSession();
+  if (auth.errorResponse) return auth;
+
+  if (auth.user.role !== "Admin") {
+    return {
+      errorResponse: NextResponse.json(
+        {
+          success: false,
+          message: "Forbidden. Hanya admin yang dapat mengakses resource ini.",
+          error: "Forbidden",
+        },
+        { status: 403 }
+      ),
+    };
+  }
+
+  return auth;
 }

@@ -15,6 +15,14 @@ export { MAHASISWA_IDS };
 const prestasiOverrides: Record<string, { totalPrestasi: number; poins: number }> = {
   [MAHASISWA_IDS.budi]: { totalPrestasi: 2, poins: 150 },
   [MAHASISWA_IDS.siti]: { totalPrestasi: 1, poins: 100 },
+  [MAHASISWA_IDS.andi]: { totalPrestasi: 2, poins: 135 },
+  [MAHASISWA_IDS.dewi]: { totalPrestasi: 0, poins: 0 },
+  [MAHASISWA_IDS.rizky]: { totalPrestasi: 0, poins: 0 },
+  [MAHASISWA_IDS.putri]: { totalPrestasi: 0, poins: 0 },
+  [MAHASISWA_IDS.fajar]: { totalPrestasi: 0, poins: 0 },
+  [MAHASISWA_IDS.nadia]: { totalPrestasi: 0, poins: 0 },
+  [MAHASISWA_IDS.dimas]: { totalPrestasi: 0, poins: 0 },
+  [MAHASISWA_IDS.aulia]: { totalPrestasi: 0, poins: 0 },
 };
 
 export const mahasiswaExtendData = mahasiswaData.map((mhs) => ({

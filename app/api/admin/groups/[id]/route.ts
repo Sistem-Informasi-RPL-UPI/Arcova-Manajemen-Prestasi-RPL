@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { requireAdminSession } from "@/lib/auth-session";
 
 type Props = {
     params: Promise<{ id: string }>;
@@ -11,6 +12,9 @@ export async function PUT(
     { params }: Props
 ) {
     try {
+        const auth = await requireAdminSession();
+        if (auth.errorResponse) return auth.errorResponse;
+
         const { id } = await params;
         const body = await request.json();
         const { title, order } = body;
@@ -90,6 +94,9 @@ export async function DELETE(
     { params }: Props
 ) {
     try {
+        const auth = await requireAdminSession();
+        if (auth.errorResponse) return auth.errorResponse;
+
         const { id } = await params;
 
         const existingGroup = await prisma.categoryGroup.findUnique({
@@ -106,13 +113,32 @@ export async function DELETE(
             );
         }
 
-        await prisma.categoryGroup.delete({
-            where: { id },
+        await prisma.$transaction(async (tx) => {
+            // Hapus group yang dipilih
+            await tx.categoryGroup.delete({
+                where: { id },
+            });
+
+            // Ambil semua group yang tersisa sesuai urutan
+            const remainingGroups = await tx.categoryGroup.findMany({
+                orderBy: [
+                    { order: "asc" },
+                    { id: "asc" },
+                ],
+            });
+
+            // Rapikan order menjadi 0, 1, 2, 3, ...
+            for (const [index, group] of remainingGroups.entries()) {
+                await tx.categoryGroup.update({
+                    where: { id: group.id },
+                    data: { order: index },
+                });
+            }
         });
 
         return NextResponse.json({
             success: true,
-            message: "Category group berhasil dihapus",
+            message: "Category group berhasil dihapus dan urutan berhasil dirapikan",
         });
     } catch (error) {
         console.error("DELETE GROUP ERROR:", error);

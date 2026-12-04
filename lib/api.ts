@@ -27,7 +27,7 @@ export async function apiFetch<T>(
     if (!res.ok) {
       return {
         success: false,
-        error: data.error || `Request gagal dengan status ${res.status}`,
+        error: data.error || data.message || `Request gagal dengan status ${res.status}`,
       };
     }
 

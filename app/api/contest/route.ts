@@ -5,10 +5,14 @@ import path from "node:path";
 import { randomUUID } from "node:crypto";
 
 import { prisma } from "@/lib/prisma";
+import { requireAdminSession } from "@/lib/auth-session";
 
 // GET: Mengambil semua data contest
 export async function GET() {
   try {
+    const auth = await requireAdminSession();
+    if (auth.errorResponse) return auth.errorResponse;
+
     const contests = await prisma.contest.findMany({
       orderBy: {
         deadline: "asc",
@@ -41,6 +45,9 @@ export async function POST(request: NextRequest) {
   let filePath: string | null = null;
 
   try {
+    const auth = await requireAdminSession();
+    if (auth.errorResponse) return auth.errorResponse;
+
     const formData = await request.formData();
 
     const title = formData.get("title");

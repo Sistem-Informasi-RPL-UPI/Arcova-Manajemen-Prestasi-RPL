@@ -1,11 +1,13 @@
 
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getCurrentNim } from "@/lib/auth-stub";
+import { requireAuthSession } from "@/lib/auth-session";
 
 export async function GET() {
   try {
-    const nim = getCurrentNim();
+    const auth = await requireAuthSession();
+    if (auth.errorResponse) return auth.errorResponse;
+    const nim = auth.user.subtitle;
 
     const categories = await prisma.category.findMany({
       select: {

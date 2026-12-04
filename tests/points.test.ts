@@ -5,7 +5,7 @@ import {
   validasiForm,
   pruneHidden,
   bulanAcuan,
-} from "../lib/form/points.ts";
+} from "@/lib/form/points";
 
 // =====================================================
 // 1. PEMBANDINGAN HASIL MESIN DENGAN DATA SEEDER

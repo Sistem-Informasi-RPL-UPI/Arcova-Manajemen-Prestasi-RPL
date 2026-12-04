@@ -36,6 +36,7 @@ function isiAwal(format: FormFormat, data: Record<string, unknown>): FormValues 
 }
 
 export default function TambahForm({ category, onBack, initial }: TambahFormProps) {
+  console.log(category)
   const format = category.format as unknown as FormFormat;
   const isEdit = !!initial;
   const [values, setValues] = useState<FormValues>(() => (initial ? isiAwal(format, initial.data) : {}));
