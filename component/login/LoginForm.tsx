@@ -150,8 +150,7 @@ export default function LoginForm({
         return;
       }
 
-      router.push("/dashboard");
-      router.refresh();
+      window.location.href = "/dashboard";
     } catch {
       setServerError("Tidak dapat terhubung ke server. Silakan coba lagi.");
     } finally {
