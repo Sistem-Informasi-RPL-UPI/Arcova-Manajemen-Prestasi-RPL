@@ -45,7 +45,7 @@ export const contestData = [
     isDisplayed: true,
   },
   {
-    id: "60000000-0000-4000-8000-000000000004",
+    id: "60000000-0000-4000-8000-000000000005",
     title: "FSTIVAL 2.0 UI/UX Competition - Transforming Concept into Reality",
     deadline: hariLagi(60),
     link: "https://himarpl.upi.edu",
