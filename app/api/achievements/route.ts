@@ -1,3 +1,4 @@
+import { recalculateAchievementSummary } from "@/lib/services/achievementSummaryService";
 import { NextRequest, NextResponse } from "next/server";
 import { mkdir, writeFile, unlink } from "node:fs/promises";
 import path from "node:path";
@@ -140,10 +141,8 @@ export async function POST(request: NextRequest) {
         },
         select: { id: true, poin: true },
       });
-      await tx.mahasiswaExtend.update({
-        where: { id: mahasiswa.id },
-        data: { totalPrestasi: { increment: 1 }, poins: { increment: hasil.poin } },
-      });
+
+      await recalculateAchievementSummary(tx, mahasiswa.id);
       return a;
     });
 
