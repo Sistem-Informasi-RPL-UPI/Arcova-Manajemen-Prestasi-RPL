@@ -2,28 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowLeft, FileText, Layers3 } from "lucide-react";
-
-import {
-  DndContext,
-  closestCenter,
-  KeyboardSensor,
-  PointerSensor,
-  useSensor,
-  useSensors,
-} from "@dnd-kit/core";
-
-import type { DragEndEvent } from "@dnd-kit/core";
-
-import {
-  SortableContext,
-  sortableKeyboardCoordinates,
-  useSortable,
-  verticalListSortingStrategy,
-  arrayMove,
-} from "@dnd-kit/sortable";
-
-import { CSS } from "@dnd-kit/utilities";
+import { ArrowLeft, Eye, FileText, Layers3 } from "lucide-react";
 
 import CategoryHeaderCard from "./blocks/CategoryHeaderCard";
 import MatrixCard from "./blocks/MatrixCard";
@@ -66,45 +45,6 @@ const EMPTY_MATRIX: MatrixConfig = {
   values: {},
 };
 
-function SortableField({
-  field,
-  children,
-}: {
-  field: BuilderField;
-  children: (
-    dragProps: FieldCommonProps["dragProps"],
-    dragRef: FieldCommonProps["dragRef"]
-  ) => React.ReactNode;
-}) {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    setActivatorNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({
-    id: field.id,
-  });
-
-  return (
-    <div
-      ref={setNodeRef}
-      style={{
-        transform: CSS.Transform.toString(transform),
-        transition,
-      }}
-      className={isDragging ? "relative z-10 opacity-60" : ""}
-    >
-      {children(
-        { ...attributes, ...listeners },
-        setActivatorNodeRef
-      )}
-    </div>
-  );
-}
-
 export default function FormBuilder({
   initial,
   groups,
@@ -112,19 +52,15 @@ export default function FormBuilder({
   onSave,
 }: FormBuilderProps) {
   const [title, setTitle] = useState(initial?.title ?? "");
-
   const [groupId, setGroupId] = useState(
     initial?.groupId ?? groups[0]?.id ?? ""
   );
-
   const [method, setMethod] = useState<CalcMethod>(
     initial?.method ?? "average"
   );
-
   const [fields, setFields] = useState<BuilderField[]>(
     initial?.fields ?? []
   );
-
   const [matrix, setMatrix] = useState<MatrixConfig>(
     initial?.matrix ?? EMPTY_MATRIX
   );
@@ -132,23 +68,9 @@ export default function FormBuilder({
   const [activeId, setActiveId] = useState<string | null>(
     initial?.fields?.[0]?.id ?? null
   );
-
-  const [compact, setCompact] = useState(false);
   const [logicTargetId, setLogicTargetId] = useState<string | null>(null);
 
-  const sensors = useSensors(
-    useSensor(PointerSensor, {
-      activationConstraint: { distance: 5 },
-    }),
-    useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
-    })
-  );
-
-  const updateField = (
-    id: string,
-    updates: Partial<BuilderField>
-  ) => {
+  const updateField = (id: string, updates: Partial<BuilderField>) => {
     setFields((current) =>
       pruneLogic(
         current.map((field) =>
@@ -166,25 +88,23 @@ export default function FormBuilder({
     setActiveId((current) => (current === id ? null : current));
   };
 
-  const handleFieldDragEnd = (event: DragEndEvent) => {
-    const { active, over } = event;
-
-    if (!over || active.id === over.id) return;
-
+  const moveField = (id: string, direction: -1 | 1) => {
     setFields((current) => {
-      const oldIndex = current.findIndex(
-        (field) => field.id === active.id
-      );
+      const index = current.findIndex((field) => field.id === id);
+      const target = index + direction;
 
-      const newIndex = current.findIndex(
-        (field) => field.id === over.id
-      );
-
-      if (oldIndex === -1 || newIndex === -1) {
+      if (
+        index < 0 ||
+        target < 0 ||
+        target >= current.length
+      ) {
         return current;
       }
 
-      return arrayMove(current, oldIndex, newIndex);
+      const next = [...current];
+      [next[index], next[target]] = [next[target], next[index]];
+
+      return next;
     });
   };
 
@@ -208,6 +128,20 @@ export default function FormBuilder({
     });
   };
 
+  // Pertanyaan yang sedang dipilih (toolbar menempel di kartunya)
+  const activeField =
+    fields.find((field) => field.id === activeId) ?? null;
+
+  const toggleActiveShowInManageTable = () => {
+    if (!activeField) return;
+
+    updateField(activeField.id, {
+      showInManageTable: !activeField.showInManageTable,
+    });
+  };
+
+  // Hanya dropdown sebelum field target yang dapat
+  // digunakan sebagai sumber conditional logic.
   const logicTargetIndex = fields.findIndex(
     (field) => field.id === logicTargetId
   );
@@ -239,11 +173,25 @@ export default function FormBuilder({
     });
   };
 
-  const renderField = (
-    field: BuilderField,
-    dragProps: FieldCommonProps["dragProps"],
-    dragRef: FieldCommonProps["dragRef"]
-  ) => {
+  const toolbarProps = {
+    onAdd: addField,
+    onSave: handleSave,
+    showInManageTable: activeField?.showInManageTable ?? false,
+    eyeDisabled: !activeField,
+    onToggleShowInManageTable: toggleActiveShowInManageTable,
+  };
+
+  // Toolbar di samping kartu (layar lebar). Tetap terlihat saat kartu
+  // panjang di-scroll, seperti Google Form.
+  const floatingToolbar = (
+    <div className="pointer-events-none absolute inset-y-0 left-full ml-5 hidden w-[58px] lg:block">
+      <div className="pointer-events-auto sticky top-28">
+        <SideToolbar variant="floating" {...toolbarProps} />
+      </div>
+    </div>
+  );
+
+  const renderField = (field: BuilderField, index: number) => {
     const common: FieldCommonProps = {
       id: field.id,
       title: field.title,
@@ -257,7 +205,6 @@ export default function FormBuilder({
         updateField(field.id, { type }),
 
       active: activeId === field.id,
-      collapsed: compact && activeId !== field.id,
 
       onActivate: () => setActiveId(field.id),
 
@@ -268,17 +215,20 @@ export default function FormBuilder({
       onRemoveLogic: () =>
         updateField(field.id, { logic: null }),
 
-      showInManageTable: field.showInManageTable,
-
-      onShowInManageTableChange: (value) =>
-        updateField(field.id, {
-          showInManageTable: value,
-        }),
+      // Pengaturan "Tampilkan di Tabel Manage User" sekarang lewat
+      // ikon mata di toolbar, jadi toggle di footer kartu tidak dipakai.
 
       onDelete: () => deleteField(field.id),
 
-      dragProps,
-      dragRef,
+      onMoveUp:
+        index > 0
+          ? () => moveField(field.id, -1)
+          : undefined,
+
+      onMoveDown:
+        index < fields.length - 1
+          ? () => moveField(field.id, 1)
+          : undefined,
     };
 
     switch (field.type) {
@@ -340,6 +290,7 @@ export default function FormBuilder({
 
   return (
     <main className="min-h-screen bg-[#F2F7FF] pb-24">
+      {/* Header halaman */}
       <header className="border-b border-[#E1E9F7] bg-white">
         <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-4 px-5 py-5 sm:px-8">
           <Link
@@ -367,18 +318,27 @@ export default function FormBuilder({
         </div>
       </header>
 
+      {/* Konten utama */}
       <div className="mx-auto flex w-full max-w-[1120px] items-start gap-5 px-4 py-7 sm:px-6 lg:py-9">
         <div className="min-w-0 flex-1 space-y-5">
-          <CategoryHeaderCard
-            title={title}
-            onTitleChange={setTitle}
-            groups={groups}
-            groupId={groupId}
-            onGroupChange={setGroupId}
-            method={method}
-            onMethodChange={setMethod}
-          />
+          {/* Header kategori (toolbar menempel di sini kalau belum ada pertanyaan dipilih) */}
+          <div className="relative">
+            <div onClick={() => setActiveId(null)}>
+              <CategoryHeaderCard
+                title={title}
+                onTitleChange={setTitle}
+                groups={groups}
+                groupId={groupId}
+                onGroupChange={setGroupId}
+                method={method}
+                onMethodChange={setMethod}
+              />
+            </div>
 
+            {!activeField && floatingToolbar}
+          </div>
+
+          {/* Matriks */}
           {method === "matrix" && (
             <MatrixCard
               matrix={matrix}
@@ -386,27 +346,29 @@ export default function FormBuilder({
             />
           )}
 
-          <DndContext
-            sensors={sensors}
-            collisionDetection={closestCenter}
-            onDragEnd={handleFieldDragEnd}
-          >
-            <SortableContext
-              items={fields.map((field) => field.id)}
-              strategy={verticalListSortingStrategy}
-            >
-              <div className="space-y-4">
-                {fields.map((field) => (
-                  <SortableField key={field.id} field={field}>
-                    {(dragProps, dragRef) =>
-                      renderField(field, dragProps, dragRef)
-                    }
-                  </SortableField>
-                ))}
-              </div>
-            </SortableContext>
-          </DndContext>
+          {/* Daftar pertanyaan */}
+          <div className="space-y-4">
+            {fields.map((field, index) => (
+              <div key={field.id} className="relative">
+                {renderField(field, index)}
 
+                {/* Penanda: pertanyaan ini tampil di Tabel Manage User */}
+                {field.showInManageTable && (
+                  <span
+                    title="Tampil di Tabel Manage User"
+                    className="pointer-events-none absolute right-4 top-3 inline-flex items-center gap-1 rounded-full bg-[#E8F5FF] px-2 py-0.5 text-[10px] font-bold text-[#0875A5]"
+                  >
+                    <Eye className="size-3" aria-hidden="true" />
+                    Tabel Manage
+                  </span>
+                )}
+
+                {field.id === activeId && floatingToolbar}
+              </div>
+            ))}
+          </div>
+
+          {/* Empty state */}
           {fields.length === 0 && (
             <div className="rounded-2xl border border-dashed border-[#BFCBF0] bg-white px-6 py-12 text-center">
               <div className="mx-auto mb-3 flex size-12 items-center justify-center rounded-2xl bg-[#EEF0FF] text-[#0101B7]">
@@ -424,14 +386,14 @@ export default function FormBuilder({
           )}
         </div>
 
-        <SideToolbar
-          onAdd={addField}
-          compact={compact}
-          onToggleCompact={() => setCompact((value) => !value)}
-          onSave={handleSave}
-        />
+        {/* Ruang kosong untuk toolbar yang melayang di samping kartu */}
+        <div aria-hidden="true" className="hidden w-[58px] shrink-0 lg:block" />
       </div>
 
+      {/* Toolbar bawah untuk layar sempit */}
+      <SideToolbar variant="dock" {...toolbarProps} />
+
+      {/* Modal conditional logic */}
       <LogicModal
         open={!!logicTarget}
         onClose={() => setLogicTargetId(null)}
