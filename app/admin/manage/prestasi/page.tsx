@@ -64,7 +64,7 @@ export default function Page() {
 
                 {/* PAGE TITLE */}
                 <section className="flex flex-col justify-between gap-5 rounded-2xl border border-[#DFE6F1] bg-white p-6 md:flex-row md:items-center md:px-7 md:py-7">
-                    <h1 className="text-2xl font-extrabold tracking-tight text-[#111A30] md:text-[29px]">
+                    <h1 className="text-2xl font-bold tracking-tight text-[#111A30] sm:text-[28px]">
                         Manajemen Group & Kategori Prestasi
                     </h1>
 
