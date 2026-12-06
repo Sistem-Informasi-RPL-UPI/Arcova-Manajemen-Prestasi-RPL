@@ -1,6 +1,8 @@
+
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { normalizeLink } from "@/component/manage-lomba/normalizeLink";
 
 export type LombaFormData = {
   poster: File | null;
@@ -12,7 +14,7 @@ export type LombaFormData = {
 type TambahLombaModalProps = {
   onClose: () => void;
   onSubmit: (data: LombaFormData) => void;
-  // ada = mode edit, kosong/null = mode tambah
+  // Ada = mode edit, kosong/null = mode tambah
   initialData?: {
     title: string;
     deadline: string;
@@ -25,13 +27,6 @@ const inputCls =
   "w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 " +
   "placeholder:text-slate-400 outline-none transition " +
   "focus:border-blue-600 focus:ring-2 focus:ring-blue-100 scheme-light";
-
-// Tambahkan https:// otomatis kalau belum ada
-function normalizeLink(value: string) {
-  const trimmed = value.trim();
-  if (!trimmed) return "";
-  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
-}
 
 export default function TambahLombaModal({
   onClose,
@@ -49,14 +44,15 @@ export default function TambahLombaModal({
   const [link, setLink] = useState(initialData?.link ?? "");
   const [error, setError] = useState("");
 
-  // Menyimpan URL preview buatan modal ini saja (bukan posterUrl bawaan edit,
-  // karena itu masih dipakai oleh kartu di grid)
+  // Menyimpan URL preview buatan modal ini saja
   const ownUrl = useRef<string | null>(null);
 
   // Bersihkan URL preview saat modal ditutup
   useEffect(() => {
     return () => {
-      if (ownUrl.current) URL.revokeObjectURL(ownUrl.current);
+      if (ownUrl.current) {
+        URL.revokeObjectURL(ownUrl.current);
+      }
     };
   }, []);
 
@@ -65,7 +61,9 @@ export default function TambahLombaModal({
     if (!file) return;
 
     // Bersihkan preview sebelumnya
-    if (ownUrl.current) URL.revokeObjectURL(ownUrl.current);
+    if (ownUrl.current) {
+      URL.revokeObjectURL(ownUrl.current);
+    }
 
     ownUrl.current = URL.createObjectURL(file);
     setPoster(file);

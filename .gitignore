@@ -43,3 +43,6 @@ next-env.d.ts
 /generated/prisma
 storage/
 *.zip
+
+# Playwright authentication
+/playwright/.auth/
