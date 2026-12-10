@@ -133,7 +133,8 @@ export function fillValues(
 
 export function buildMatrix(
   rowVariable: string,
-  columnVariable: string
+  columnVariable: string,
+  previous?: MatrixConfig
 ): MatrixConfig {
   const rows = axisFor(rowVariable);
   const columns = axisFor(columnVariable);
@@ -143,7 +144,8 @@ export function buildMatrix(
     variableOptions: MATRIX_VARIABLES.map((v) => v.name),
     rows,
     columns,
-    values: fillValues(rowVariable, columnVariable, rows, columns),
+    // Angka yang sudah diisi admin dipertahankan untuk sumbu yang tidak berubah.
+    values: fillValues(rowVariable, columnVariable, rows, columns, previous?.values),
   };
 }
 
