@@ -233,6 +233,7 @@ export default function FormBuilder({
 
     switch (field.type) {
       case "text":
+      case "date":
       case "paragraph":
         return (
           <TextField

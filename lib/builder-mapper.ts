@@ -71,6 +71,7 @@ type StudentField = {
 
 const TYPE_TO_STUDENT: Record<FieldType, StudentField["questionType"]> = {
   text: "input_text",
+  date: "input_date",
   paragraph: "input_text", // form mahasiswa belum punya textarea
   dropdown: "dropdown",
   table: "table_data",
@@ -94,6 +95,12 @@ export function validateBuilder(data: FormBuilderData): string | null {
     if (!t) return `Pertanyaan nomor ${i + 1} belum punya judul.`;
     if (seen.has(t)) return `Judul "${t}" dipakai dua kali. Judul field harus unik.`;
     seen.add(t);
+    if (f.type === "table") {
+      const bad = f.columns.find(
+        (c) => c.type === "Enum" && !(c.values ?? []).some((v) => v.trim())
+      );
+      if (bad) return `Kolom "${bad.name}" di tabel "${t}" bertipe Enum tapi belum punya pilihan.`;
+    }
     if (f.type === "dropdown") {
       if (f.options.length === 0) return `Dropdown "${t}" belum punya pilihan.`;
       if (f.options.some((o) => !o.label.trim())) return `Dropdown "${t}" punya pilihan kosong.`;
@@ -137,6 +144,11 @@ function toStudentField(f: BuilderField, all: BuilderField[], order: number): St
     for (const c of f.columns) {
       if (c.type === "Auto-Fill Readonly") continue;
       const name = c.name.trim();
+      if (c.type === "Enum") {
+        const value = (c.values ?? []).map((v) => v.trim()).filter(Boolean);
+        out.column[name] = { type: "enum", value };
+        continue;
+      }
       out.column[name] = {
         type: COLUMN_TYPE[c.type] ?? "string",
         ...(name === "NIM" || name === "NIP" ? { unique: true } : {}),
@@ -183,7 +195,7 @@ const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(
 
 const STUDENT_TO_BUILDER: Record<string, FieldType> = {
   input_text: "text",
-  input_date: "text", // builder belum punya tipe tanggal
+  input_date: "date",
   dropdown: "dropdown",
   table_data: "table",
   upload: "upload",
@@ -195,7 +207,8 @@ function fromStudentField(name: string, d: StudentField, i: number): BuilderFiel
   const columns: TableColumn[] = Object.entries(d.column ?? {}).map(([cn, cd], ci) => ({
     id: `${id}-c${ci}`,
     name: cn,
-    type: cd.type === "number" ? "Number" : "String",
+    type: cd.type === "number" ? "Number" : cd.type === "enum" ? "Enum" : "String",
+    ...(cd.type === "enum" ? { values: cd.value ?? [] } : {}),
   }));
   const matchTo = d.matchTo ?? "none";
   return {
@@ -250,14 +263,16 @@ function matrixFromCalc(calc: Record<string, Record<string, number>>): MatrixCon
 /** API -> builder (dipakai saat halaman edit dibuka). */
 export function toBuilder(c: ApiCategory): FormBuilderData {
   const raw = (c.format ?? {}) as Record<string, StudentField>;
-  const isMatrixMethod = c.calculationMethod === "Matrix";
   const calc = c.calculation as Record<string, Record<string, number>> | null;
+  // Kategori baru dari halaman manage prestasi berisi Matrix + calculation null.
+  // Selama matriksnya belum pernah diisi, buka builder dalam mode Rata-rata.
+  const hasMatrix = c.calculationMethod === "Matrix" && !!calc && Object.keys(calc).length > 0;
 
   return {
     title: c.title,
     groupId: c.groupId,
-    method: isMatrixMethod ? "matrix" : "average",
+    method: hasMatrix ? "matrix" : "average",
     fields: fieldsFromFormat(raw),
-    matrix: isMatrixMethod && calc && Object.keys(calc).length > 0 ? matrixFromCalc(calc) : defaultMatrix(),
+    matrix: hasMatrix ? matrixFromCalc(calc!) : defaultMatrix(),
   };
 }
