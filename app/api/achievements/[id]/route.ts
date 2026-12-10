@@ -6,6 +6,7 @@ import { requireAuthSession } from "@/lib/auth-session";
 import {
   BlobUploadError,
   deleteBlobFileByUrl,
+  isManagedBlobUrl,
   uploadFileToBlob,
 } from "@/lib/blob-upload";
 import {
@@ -93,7 +94,7 @@ export async function DELETE(
 
       const blobUrls = Object.values(data).filter(
         (value): value is string =>
-          typeof value === "string" && value.startsWith("http"),
+          typeof value === "string" && isManagedBlobUrl(value),
       );
       await Promise.all(blobUrls.map((url) => deleteBlobFileByUrl(url)));
 
@@ -191,7 +192,7 @@ export async function PUT(
       if (f instanceof File && f.size > 0) berkas.set(nama, f);
       else if (
         typeof sebelumnya === "string" &&
-        (sebelumnya.startsWith("http") || sebelumnya.startsWith(prefix))
+        (isManagedBlobUrl(sebelumnya) || sebelumnya.startsWith(prefix))
       ) {
         dipertahankan.set(nama, sebelumnya);
       }
@@ -251,7 +252,7 @@ export async function PUT(
     // Hapus file lama yang sudah tidak dipakai (diganti atau field-nya tersembunyi).
     const masihDipakai = new Set(Object.values(data).filter((v): v is string => typeof v === "string"));
     const yatimBlob = Object.values(dataLama).filter(
-      (v): v is string => typeof v === "string" && v.startsWith("http") && !masihDipakai.has(v),
+      (v): v is string => typeof v === "string" && isManagedBlobUrl(v) && !masihDipakai.has(v),
     );
     await Promise.all(yatimBlob.map((url) => deleteBlobFileByUrl(url)));
 
