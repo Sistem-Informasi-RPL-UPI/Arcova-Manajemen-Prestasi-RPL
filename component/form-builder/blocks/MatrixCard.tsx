@@ -54,7 +54,7 @@ export default function MatrixCard({ matrix, onChange }: MatrixCardProps) {
             htmlFor="matrix-row-variable"
             className="mb-2 flex items-center gap-2 text-xs font-semibold text-[#454555]"
           >
-            <Rows3 className="size-4 text-[#0101B7]" aria-hidden="true" />
+            <Rows3 className="size-4 text-[#2032B5]" aria-hidden="true" />
             Baris (Variabel X):
           </label>
           <SelectBox
@@ -75,7 +75,7 @@ export default function MatrixCard({ matrix, onChange }: MatrixCardProps) {
             htmlFor="matrix-column-variable"
             className="mb-2 flex items-center gap-2 text-xs font-semibold text-[#454555]"
           >
-            <Columns3 className="size-4 text-[#0101B7]" aria-hidden="true" />
+            <Columns3 className="size-4 text-[#2032B5]" aria-hidden="true" />
             Kolom (Variabel Y):
           </label>
           <SelectBox
@@ -125,7 +125,7 @@ export default function MatrixCard({ matrix, onChange }: MatrixCardProps) {
                           )
                         }
                         aria-label={`Poin ${row.label} - ${column.label}`}
-                        className={`w-9 bg-transparent text-center text-sm font-bold text-[#0101B7] outline-none ${numberInputReset}`}
+                        className={`w-9 bg-transparent text-center text-sm font-bold text-[#2032B5] outline-none ${numberInputReset}`}
                       />
                       <span className="text-xs text-[#3A3F55]">Pts</span>
                     </div>

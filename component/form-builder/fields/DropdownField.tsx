@@ -65,10 +65,10 @@ function PointsChip({
             onChange(Math.max(0, Number(e.target.value) || 0))
           }
           aria-label="Poin opsi"
-          className={`w-12 rounded-md bg-[#F2F3FF] py-1 text-center text-sm font-bold text-[#0101B7] outline-none focus:ring-2 focus:ring-[#0101B7]/20 ${numberInputReset}`}
+          className={`w-12 rounded-md bg-[#F2F7FF] py-1 text-center text-sm font-bold text-[#2032B5] outline-none focus:ring-2 focus:ring-[#2032B5]/20 ${numberInputReset}`}
         />
       ) : (
-        <span className="min-w-12 rounded-md bg-[#F2F3FF] px-2 py-1 text-center text-sm font-bold text-[#0101B7]">
+        <span className="min-w-12 rounded-md bg-[#F2F7FF] px-2 py-1 text-center text-sm font-bold text-[#2032B5]">
           {value}
         </span>
       )}

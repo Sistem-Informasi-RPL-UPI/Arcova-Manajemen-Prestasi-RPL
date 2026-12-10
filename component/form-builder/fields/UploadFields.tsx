@@ -112,8 +112,8 @@ export default function UploadField({
           <CollapsedTitle title={field.title} />
 
           {/* Pratinjau tombol yang akan dilihat mahasiswa */}
-          <span className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#F2F3FF] px-4 py-2.5 text-sm font-semibold text-[#14143F]">
-            <CloudUpload className="size-5 text-[#0101B7]" aria-hidden="true" />
+          <span className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#F2F7FF] px-4 py-2.5 text-sm font-semibold text-[#14143F]">
+            <CloudUpload className="size-5 text-[#2032B5]" aria-hidden="true" />
             Upload Berkas / File
           </span>
         </div>
@@ -127,7 +127,7 @@ export default function UploadField({
             {acceptedFormats.map((format) => (
               <span
                 key={format}
-                className="rounded-md bg-[#E4E4FF] px-2 py-0.5 text-[11px] font-extrabold text-[#0101B7]"
+                className="rounded-md bg-[#E4E4FF] px-2 py-0.5 text-[11px] font-extrabold text-[#2032B5]"
               >
                 {format}
               </span>
@@ -153,9 +153,9 @@ export default function UploadField({
                 <button
                   type="button"
                   onClick={() => inputRef.current?.click()}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#F2F3FF] px-4 py-2.5 text-sm font-semibold text-[#14143F] transition hover:bg-[#E4E4FF]"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#F2F7FF] px-4 py-2.5 text-sm font-semibold text-[#14143F] transition hover:bg-[#E4E4FF]"
                 >
-                  <CloudUpload className="size-5 text-[#0101B7]" aria-hidden="true" />
+                  <CloudUpload className="size-5 text-[#2032B5]" aria-hidden="true" />
                   Pilih berkas
                 </button>
                 <span className="text-xs text-[#8B8EA3]">
@@ -166,7 +166,7 @@ export default function UploadField({
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-2 text-sm text-[#1C2438]">
-                    <FileText className="size-4 shrink-0 text-[#0101B7]" aria-hidden="true" />
+                    <FileText className="size-4 shrink-0 text-[#2032B5]" aria-hidden="true" />
                     <span className="truncate font-semibold">{preview.name}</span>
                     <span className="shrink-0 text-xs text-[#8B8EA3]">
                       {formatSize(preview.size)}
@@ -177,7 +177,7 @@ export default function UploadField({
                     <button
                       type="button"
                       onClick={() => inputRef.current?.click()}
-                      className="rounded-lg px-3 py-1.5 text-xs font-bold text-[#0101B7] transition hover:bg-[#E4E4FF]"
+                      className="rounded-lg px-3 py-1.5 text-xs font-bold text-[#2032B5] transition hover:bg-[#E4E4FF]"
                     >
                       Ganti
                     </button>

@@ -40,6 +40,7 @@ model Category {
   groupId           String            @map("group_id")
   title             String            @db.VarChar(150)
   order             Int               @default(0) @db.UnsignedSmallInt
+  isDisplayed       Boolean           @default(true) @map("is_displayed")
   format            Json
   calculationMethod CalculationMethod @map("calculation_method")
   calculation       Json?

@@ -7,6 +7,7 @@ import SecTable from "@/component/manage/SecTable";
 import type { Achievement } from "@/component/manage/Table";
 import TambahForm from "@/component/manage/form/TambahForm";
 import DashboardHeader from "@/component/dashboard/DashboardHeader";
+import { ManageSkeleton } from "@/component/Skeletons";
 
 import type { Category } from "@/types/manage";
 import type { DashboardData } from "@/types/dashboard";
@@ -82,7 +83,7 @@ export default function ManageContent({
   }
 
   if (loading) {
-    return <div className="p-8">Memuat kategori...</div>;
+    return <ManageSkeleton />;
   }
 
   if (error && categories.length === 0) {
@@ -90,7 +91,7 @@ export default function ManageContent({
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <DashboardHeader data={mahasiswa} />
 
       <SecKategori

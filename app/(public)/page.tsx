@@ -8,6 +8,7 @@ import BeritaSection from "@/component/landing/BeritaSection";
 import LombaSection from "@/component/landing/LombaSection";
 import Faq from "@/component/landing/Faq";
 import CtaSection from "@/component/landing/CtaSection";
+import { LandingTopDanLombaSkeleton } from "@/component/Skeletons";
 
 import { beritaRpl } from "@/lib/data";
 import { getLandingData } from "@/lib/services/landingService";
@@ -32,7 +33,7 @@ export default function LandingPage() {
   return (
     <>
       <Hero />
-      <Suspense fallback={<div className="mx-auto h-96 max-w-6xl animate-pulse rounded-xl bg-white" />}>
+      <Suspense fallback={<LandingTopDanLombaSkeleton />}>
         <TopDanLomba />
       </Suspense>
       <Faq />

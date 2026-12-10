@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
-import { mkdir, unlink, writeFile } from "node:fs/promises";
+import { unlink } from "node:fs/promises";
 import path from "node:path";
-import { randomUUID } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { requireAuthSession } from "@/lib/auth-session";
+import {
+  BlobUploadError,
+  deleteBlobFileByUrl,
+  uploadFileToBlob,
+} from "@/lib/blob-upload";
 import {
   EKSTENSI_FILE,
   MAKS_UKURAN_FILE,
@@ -81,11 +85,17 @@ export async function DELETE(
       return gagal("Prestasi tidak ditemukan.", 404);
     }
 
-    // Hapus file upload yang terkait dengan prestasi.
+    // Hapus file upload yang terkait dengan prestasi (Vercel Blob maupun file lokal lama).
     const prefix = `/storage/uploads/${hasil.mahasiswaId}/`;
 
     if (hasil.data && typeof hasil.data === "object" && !Array.isArray(hasil.data)) {
       const data = hasil.data as Record<string, unknown>;
+
+      const blobUrls = Object.values(data).filter(
+        (value): value is string =>
+          typeof value === "string" && value.startsWith("http"),
+      );
+      await Promise.all(blobUrls.map((url) => deleteBlobFileByUrl(url)));
 
       const filePaths = Object.values(data)
         .filter(
@@ -179,7 +189,12 @@ export async function PUT(
       const f = form.get(`file:${nama}`);
       const sebelumnya = dataLama[nama];
       if (f instanceof File && f.size > 0) berkas.set(nama, f);
-      else if (typeof sebelumnya === "string" && sebelumnya.startsWith(prefix)) dipertahankan.set(nama, sebelumnya);
+      else if (
+        typeof sebelumnya === "string" &&
+        (sebelumnya.startsWith("http") || sebelumnya.startsWith(prefix))
+      ) {
+        dipertahankan.set(nama, sebelumnya);
+      }
     }
 
     const errors = validasiForm(format, bersih, new Set([...berkas.keys(), ...dipertahankan.keys()]));
@@ -198,9 +213,6 @@ export async function PUT(
     const hasil = hitungPoin(lama.category.calculationMethod as CalcMethod, format, lama.category.calculation, bersih);
     if (!hasil.ok) return gagal(hasil.alasan, 422);
 
-    const dir = path.join(process.cwd(), "storage", "uploads", lama.mahasiswaId);
-    await mkdir(dir, { recursive: true });
-
     const data: Record<string, unknown> = {};
     for (const [nama, nilai] of Object.entries(bersih)) {
       const def = format[nama];
@@ -209,12 +221,11 @@ export async function PUT(
     }
     for (const [nama, url] of dipertahankan) data[nama] = url;
     for (const [nama, f] of berkas) {
-      const ext = f.name.split(".").pop()!.toLowerCase();
-      const namaDisk = `${randomUUID()}.${ext}`;
-      const full = path.join(dir, namaDisk);
-      await writeFile(full, Buffer.from(await f.arrayBuffer()));
-      baru.push(full);
-      data[nama] = `${prefix}${namaDisk}`;
+      const uploaded = await uploadFileToBlob(f, {
+        folder: `achievements/${lama.mahasiswaId}`,
+      });
+      baru.push(uploaded.url);
+      data[nama] = uploaded.url;
     }
 
     const selisih = hasil.poin - lama.poin;
@@ -239,12 +250,18 @@ export async function PUT(
 
     // Hapus file lama yang sudah tidak dipakai (diganti atau field-nya tersembunyi).
     const masihDipakai = new Set(Object.values(data).filter((v): v is string => typeof v === "string"));
-    const yatim = Object.values(dataLama).filter(
+    const yatimBlob = Object.values(dataLama).filter(
+      (v): v is string => typeof v === "string" && v.startsWith("http") && !masihDipakai.has(v),
+    );
+    await Promise.all(yatimBlob.map((url) => deleteBlobFileByUrl(url)));
+
+    const yatimLokal = Object.values(dataLama).filter(
       (v): v is string => typeof v === "string" && v.startsWith(prefix) && !masihDipakai.has(v),
     );
+    const localDir = path.join(process.cwd(), "storage", "uploads", lama.mahasiswaId);
     await Promise.all(
-      yatim.map((v) =>
-        unlink(path.join(dir, path.basename(v))).catch((error: NodeJS.ErrnoException) => {
+      yatimLokal.map((v) =>
+        unlink(path.join(localDir, path.basename(v))).catch((error: NodeJS.ErrnoException) => {
           if (error.code !== "ENOENT") console.error("Gagal menghapus file lama:", error);
         }),
       ),
@@ -255,8 +272,11 @@ export async function PUT(
       { status: 200 },
     );
   } catch (error) {
+    await Promise.all(baru.map((url) => deleteBlobFileByUrl(url)));
+    if (error instanceof BlobUploadError) {
+      return gagal(error.message, error.status);
+    }
     console.error("PUT /api/achievements/[id] Error:", error);
-    await Promise.all(baru.map((f) => unlink(f).catch(() => undefined)));
     return gagal("Gagal memperbarui prestasi.", 500);
   }
 }

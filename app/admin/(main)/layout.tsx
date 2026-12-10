@@ -4,6 +4,8 @@ import Image from "next/image";
 import { redirect } from "next/navigation";
 import Footer from "@/component/Footer";
 import TopNavAdmin from "@/component/TopNavAdmin";
+import SessionKeepAlive from "@/component/SessionKeepAlive";
+import { AdminLayoutSkeleton } from "@/component/Skeletons";
 import { getCurrentSessionUser } from "@/lib/auth-session";
 
 async function AdminNavbar({
@@ -69,7 +71,8 @@ async function AdminAuthGuard({
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F2F3FF]">
+    <div className="flex min-h-screen flex-col bg-[#F2F7FF]">
+      <SessionKeepAlive />
       <AdminNavbar user={user} />
       <main className="flex-1">{children}</main>
       <Footer />
@@ -81,7 +84,7 @@ export default function AdminLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#F2F3FF]" />}>
+    <Suspense fallback={<AdminLayoutSkeleton />}>
       <AdminAuthGuard>{children}</AdminAuthGuard>
     </Suspense>
   );

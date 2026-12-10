@@ -16,7 +16,7 @@ interface SideToolbarProps {
 }
 
 const buttonClass =
-  "group relative flex size-11 items-center justify-center rounded-xl transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0101B7]";
+  "group relative flex size-11 items-center justify-center rounded-xl transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2032B5]";
 
 export default function SideToolbar({
   onAdd,
@@ -54,7 +54,7 @@ export default function SideToolbar({
         aria-label="Tambah pertanyaan"
         className={cn(
           buttonClass,
-          "bg-[#EEF0FF] text-[#0101B7] hover:bg-[#E0E5FF]"
+          "bg-[#EEF0FF] text-[#2032B5] hover:bg-[#E0E5FF]"
         )}
       >
         <CirclePlus className="size-[22px]" aria-hidden="true" />
@@ -96,7 +96,7 @@ export default function SideToolbar({
         aria-label="Simpan form"
         className={cn(
           buttonClass,
-          "bg-[#0101B7] text-white shadow-sm hover:bg-[#08088F] hover:shadow-md"
+          "bg-[#2032B5] text-white shadow-sm hover:bg-[#08088F] hover:shadow-md"
         )}
       >
         <Save className="size-[20px]" aria-hidden="true" />

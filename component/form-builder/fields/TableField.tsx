@@ -60,7 +60,7 @@ function MatchToPill({
     <span
       className={cn(
         pillClass,
-        "relative mt-1.5 focus-within:ring-2 focus-within:ring-[#0101B7]/30"
+        "relative mt-1.5 focus-within:ring-2 focus-within:ring-[#2032B5]/30"
       )}
     >
       {content}
@@ -111,7 +111,7 @@ function TypeChip({
     <span
       className={cn(
         chipClass,
-        "relative focus-within:ring-2 focus-within:ring-[#0101B7]/30"
+        "relative focus-within:ring-2 focus-within:ring-[#2032B5]/30"
       )}
     >
       {chip}
@@ -214,7 +214,7 @@ export default function TableField({
                           if (e.key === "Enter" || e.key === "Escape") setEditingId(null);
                         }}
                         aria-label="Nama kolom"
-                        className="w-full rounded-md bg-white px-2 py-1 text-[15px] outline-none ring-2 ring-[#0101B7]/20"
+                        className="w-full rounded-md bg-white px-2 py-1 text-[15px] outline-none ring-2 ring-[#2032B5]/20"
                       />
                     ) : (
                       <span
@@ -248,7 +248,7 @@ export default function TableField({
                             }
                             placeholder="Pilihan, pisahkan dengan koma (cth. Ketua,Anggota)"
                             aria-label={`Pilihan kolom ${column.name}`}
-                            className="w-full min-w-40 rounded-md bg-white px-2 py-1 text-xs outline-none ring-1 ring-[#0101B7]/20 focus:ring-2"
+                            className="w-full min-w-40 rounded-md bg-white px-2 py-1 text-xs outline-none ring-1 ring-[#2032B5]/20 focus:ring-2"
                           />
                         ))}
 
@@ -258,7 +258,7 @@ export default function TableField({
                         <button
                           type="button"
                           aria-label={`Pengaturan tambahan kolom ${column.name}`}
-                          className="text-[#0101B7] transition hover:text-[#0B0B8C]"
+                          className="text-[#2032B5] transition hover:text-[#0B0B8C]"
                         >
                           <Plus className="size-4" aria-hidden="true" />
                         </button>
@@ -274,7 +274,7 @@ export default function TableField({
                             type="button"
                             onClick={() => setEditingId(column.id)}
                             aria-label={`Ubah nama kolom ${column.name}`}
-                            className="transition hover:text-[#0101B7]"
+                            className="transition hover:text-[#2032B5]"
                           >
                             <Pencil className="size-4" aria-hidden="true" />
                           </button>

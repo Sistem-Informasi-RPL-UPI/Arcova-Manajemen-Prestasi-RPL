@@ -39,6 +39,11 @@ export default function useAdminCategories() {
     const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null);
     const [isDeleting, setIsDeleting] = useState(false);
 
+    // TOGGLE DISPLAY
+    const [togglingCategoryId, setTogglingCategoryId] = useState<string | null>(
+        null
+    );
+
     // HELPER: PARSE RESPONSE
     const parseResponse = async (response: Response) => {
         const text = await response.text();
@@ -104,6 +109,7 @@ export default function useAdminCategories() {
                                 displayId: `${code}.${String(
                                     categoryIndex + 1
                                 ).padStart(2, "0")}`,
+                                isDisplayed: category.isDisplayed ?? true,
                             })
                         ),
                     };
@@ -453,6 +459,69 @@ export default function useAdminCategories() {
         }
     };
 
+    const toggleCategoryVisibility = async (
+        groupId: string,
+        category: Category
+    ) => {
+        if (togglingCategoryId) return;
+        const nextValue = !category.isDisplayed;
+
+        setTogglingCategoryId(category.id);
+        setGroups((prev) =>
+            prev.map((group) =>
+                group.id === groupId
+                    ? {
+                          ...group,
+                          categories: group.categories.map((cat) =>
+                              cat.id === category.id
+                                  ? { ...cat, isDisplayed: nextValue }
+                                  : cat
+                          ),
+                      }
+                    : group
+            )
+        );
+
+        try {
+            const response = await fetch(
+                `/api/admin/groups/${groupId}/categories/${category.id}`,
+                {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ isDisplayed: nextValue }),
+                }
+            );
+            const result = await parseResponse(response);
+            if (!response.ok || !result?.success) {
+                throw new Error(
+                    result?.message || "Gagal mengubah visibilitas kategori"
+                );
+            }
+        } catch (error) {
+            setGroups((prev) =>
+                prev.map((group) =>
+                    group.id === groupId
+                        ? {
+                              ...group,
+                              categories: group.categories.map((cat) =>
+                                  cat.id === category.id
+                                      ? { ...cat, isDisplayed: category.isDisplayed }
+                                      : cat
+                              ),
+                          }
+                        : group
+                )
+            );
+            alert(
+                error instanceof Error
+                    ? error.message
+                    : "Gagal mengubah visibilitas kategori"
+            );
+        } finally {
+            setTogglingCategoryId(null);
+        }
+    };
+
     return {
         groups,
         isLoadingGroups,
@@ -500,5 +569,7 @@ export default function useAdminCategories() {
 
         deleteCategory,
         confirmDelete,
+        togglingCategoryId,
+        toggleCategoryVisibility,
     };
 }

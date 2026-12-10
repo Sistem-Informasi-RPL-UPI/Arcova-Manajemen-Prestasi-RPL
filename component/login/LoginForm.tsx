@@ -256,7 +256,7 @@ export default function LoginForm({
               <p className="text-[13px] font-bold text-red-900">
                 {ssoError.title}
               </p>
-              <span className="rounded bg-red-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-red-700">
+              <span className="rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-semibold text-red-700">
                 {ssoError.code}
               </span>
             </div>

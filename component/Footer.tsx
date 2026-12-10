@@ -66,7 +66,7 @@ export default function Footer() {
 
               <Link
                 href="mailto:rpl@upi.edu"
-                className="inline-block pt-2 font-mono text-xs font-semibold text-blue-800 hover:text-blue-600"
+                className="inline-block pt-2 text-xs font-semibold text-blue-800 hover:text-blue-600"
               >
                 rpl@upi.edu
               </Link>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { InlineRowsSkeleton } from "../Skeletons";
 import { validasiDosen, validasiMahasiswa, type Errors } from "@/lib/pengguna/validasi";
 
 export type Jenis = "mahasiswa" | "dosen";
@@ -413,7 +414,7 @@ export default function ManagePengguna({ jenis }: { jenis: Jenis }) {
   const mhs = jenis === "mahasiswa";
 
   return (
-    <div className="min-h-screen bg-[#F2F5FB] px-5 py-7 sm:px-8 lg:px-12">
+    <div className="min-h-screen bg-[#F2F7FF] px-5 py-7 sm:px-8 lg:px-12">
       <div className="mx-auto max-w-[1440px]">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-[28px]">{cfg.judul}</h1>
@@ -459,7 +460,7 @@ export default function ManagePengguna({ jenis }: { jenis: Jenis }) {
               <tbody className={memuat ? "opacity-50" : ""}>
                 {items.map((b) => (
                   <tr key={b.id} className="border-b border-slate-100 last:border-0">
-                    <td className="px-3 py-3 font-mono text-slate-700">{mhs ? b.nim : b.nip}</td>
+                    <td className="px-3 py-3 tabular-nums text-slate-700">{mhs ? b.nim : b.nip}</td>
                     <td className="px-3 py-3 font-medium text-slate-900">{b.full_name}</td>
                     {mhs && (
                       <>
@@ -504,7 +505,7 @@ export default function ManagePengguna({ jenis }: { jenis: Jenis }) {
               </p>
             )}
             {memuat && items.length === 0 && (
-              <p className="py-10 text-center text-sm text-slate-400">Memuat data...</p>
+              <InlineRowsSkeleton rows={5} />
             )}
           </div>
 

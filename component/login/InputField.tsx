@@ -32,7 +32,7 @@ export default function InputField({
     <div className="space-y-2">
       <label
         htmlFor={id}
-        className="block text-[13.5px] font-semibold text-[#111827]"
+        className="block text-[13.5px] font-semibold text-[#1E293B]"
       >
         {label}
       </label>
@@ -51,7 +51,7 @@ export default function InputField({
           } ${
             error
               ? "border-red-500 focus:border-red-500 focus:ring-red-500/15"
-              : "border-[#CBD5E1] focus:border-[#0000B8] focus:ring-[#0000B8]/15"
+              : "border-[#CBD5E1] focus:border-[#2032B5] focus:ring-[#2032B5]/15"
           }`}
         />
 

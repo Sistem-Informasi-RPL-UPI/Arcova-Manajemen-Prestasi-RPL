@@ -99,7 +99,7 @@ export default function LandingSearch() {
       <form
         onSubmit={handleSubmit}
         role="search"
-        className="flex w-full items-center rounded-full border border-slate-200 bg-white px-4 py-2.5 shadow-sm transition-colors focus-within:border-[#1006C9]"
+        className="flex w-full items-center rounded-full border border-slate-200 bg-white px-4 py-2.5 shadow-sm transition-colors focus-within:border-[#2032B5]"
       >
         <Search
           className="mr-2.5 h-4 w-4 shrink-0 text-slate-400"

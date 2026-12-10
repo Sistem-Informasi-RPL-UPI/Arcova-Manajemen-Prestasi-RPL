@@ -11,7 +11,7 @@ async function LandingAuthAction() {
     return (
       <Link
         href="/login"
-        className="rounded-lg bg-[#1006C9] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#0d05a3]"
+        className="rounded-lg bg-[#2032B5] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#182696]"
       >
         Masuk / Login
       </Link>
@@ -26,7 +26,7 @@ async function LandingAuthAction() {
       </div>
       <Link
         href={user.dashboardHref}
-        className="rounded-lg bg-[#1006C9] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#0d05a3]"
+        className="rounded-lg bg-[#2032B5] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#182696]"
       >
         Dashboard
       </Link>

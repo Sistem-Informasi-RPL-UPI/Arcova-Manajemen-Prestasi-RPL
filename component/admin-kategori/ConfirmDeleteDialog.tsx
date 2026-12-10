@@ -23,7 +23,7 @@ export default function ConfirmDeleteDialog({ target, onCancel, onConfirm }: Con
           <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-red-50">
             <Trash2 size={25} className="text-red-500" />
           </div>
-          <h3 className="text-lg font-extrabold text-[#111A30]">
+          <h3 className="text-lg font-extrabold text-[#1E293B]">
             {target.type === "group" ? "Hapus Group?" : "Hapus Kategori?"}
           </h3>
           <p className="mt-2 text-sm leading-relaxed text-[#718096]">

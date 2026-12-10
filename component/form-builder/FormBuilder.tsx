@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
-import { ArrowLeft, Eye, FileText, Layers3 } from "lucide-react";
+import { Eye, Layers3 } from "lucide-react";
 
 import CategoryHeaderCard from "./blocks/CategoryHeaderCard";
 import MatrixCard from "./blocks/MatrixCard";
@@ -291,33 +290,6 @@ export default function FormBuilder({
 
   return (
     <main className="min-h-screen bg-[#F2F7FF] pb-24">
-      {/* Header halaman */}
-      <header className="border-b border-[#E1E9F7] bg-white">
-        <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-4 px-5 py-5 sm:px-8">
-          <Link
-            href={backHref}
-            className="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-[#0101B7] transition hover:bg-[#F0F2FF]"
-          >
-            <ArrowLeft className="size-4" />
-            Kembali
-          </Link>
-
-          <div className="flex items-center gap-2 text-right">
-            <div className="hidden size-9 items-center justify-center rounded-xl bg-[#EEF0FF] text-[#0101B7] sm:flex">
-              <FileText className="size-5" />
-            </div>
-
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#8B90A8]">
-                Form Builder
-              </p>
-              <h1 className="text-base font-bold text-[#17213A] sm:text-xl">
-                Manajemen Form Kategori
-              </h1>
-            </div>
-          </div>
-        </div>
-      </header>
 
       {/* Konten utama */}
       <div className="mx-auto flex w-full max-w-[1120px] items-start gap-5 px-4 py-7 sm:px-6 lg:py-9">
@@ -372,7 +344,7 @@ export default function FormBuilder({
           {/* Empty state */}
           {fields.length === 0 && (
             <div className="rounded-2xl border border-dashed border-[#BFCBF0] bg-white px-6 py-12 text-center">
-              <div className="mx-auto mb-3 flex size-12 items-center justify-center rounded-2xl bg-[#EEF0FF] text-[#0101B7]">
+              <div className="mx-auto mb-3 flex size-12 items-center justify-center rounded-2xl bg-[#EEF0FF] text-[#2032B5]">
                 <Layers3 className="size-6" />
               </div>
 

@@ -7,6 +7,7 @@ import {
   type FormBuilderData,
   type GroupOption,
 } from "@/component/form-builder";
+import { FormBuilderSkeleton } from "@/component/Skeletons";
 import { api } from "@/lib/api";
 import {
   emptyBuilder,
@@ -110,7 +111,7 @@ function BuilderLoader() {
 
   // Data belum ada, atau masih data kategori sebelumnya: jangan tampilkan builder
   if (!loaded || loaded.key !== currentKey) {
-    return <p className="p-8 text-gray-500">Memuat...</p>;
+    return <FormBuilderSkeleton />;
   }
 
   return (
@@ -126,7 +127,7 @@ function BuilderLoader() {
 
 export default function FormBuilderPage() {
   return (
-    <Suspense fallback={<p className="p-8 text-gray-500">Memuat...</p>}>
+    <Suspense fallback={<FormBuilderSkeleton />}>
       <BuilderLoader />
     </Suspense>
   );

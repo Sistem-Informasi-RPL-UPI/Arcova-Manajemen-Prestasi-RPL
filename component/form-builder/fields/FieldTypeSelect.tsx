@@ -50,9 +50,9 @@ export default function FieldTypeSelect({
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="flex h-11 w-full items-center gap-3 rounded-xl bg-[#F2F3FF] px-4 text-sm text-[#1C2438] outline-none transition focus-visible:ring-2 focus-visible:ring-[#0101B7]/25"
+        className="flex h-11 w-full items-center gap-3 rounded-xl bg-[#F2F7FF] px-4 text-sm text-[#1C2438] outline-none transition focus-visible:ring-2 focus-visible:ring-[#2032B5]/25"
       >
-        <CurrentIcon className="size-5 shrink-0 text-[#0101B7]" aria-hidden="true" />
+        <CurrentIcon className="size-5 shrink-0 text-[#2032B5]" aria-hidden="true" />
         <span className="flex-1 truncate text-left">{current.label}</span>
         <ChevronDown
           className={cn("size-4 shrink-0 text-[#6B6F85] transition", open && "rotate-180")}
@@ -75,14 +75,14 @@ export default function FieldTypeSelect({
                   setOpen(false);
                 }}
                 className={cn(
-                  "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm text-[#1C2438] transition hover:bg-[#F2F3FF]",
-                  type === value && "bg-[#F2F3FF] font-semibold"
+                  "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm text-[#1C2438] transition hover:bg-[#F2F7FF]",
+                  type === value && "bg-[#F2F7FF] font-semibold"
                 )}
               >
-                <Icon className="size-5 shrink-0 text-[#0101B7]" aria-hidden="true" />
+                <Icon className="size-5 shrink-0 text-[#2032B5]" aria-hidden="true" />
                 <span className="flex-1">{label}</span>
                 {type === value && (
-                  <Check className="size-4 text-[#0101B7]" aria-hidden="true" />
+                  <Check className="size-4 text-[#2032B5]" aria-hidden="true" />
                 )}
               </button>
             </li>

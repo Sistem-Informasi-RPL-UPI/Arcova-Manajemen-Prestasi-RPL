@@ -17,7 +17,7 @@ interface TextFieldProps extends FieldCommonProps {
 const HINT = "Teks petunjuk untuk mahasiswa (cth. Hackaton)";
 
 const previewClass =
-  "w-full rounded-t-xl border-b border-dashed border-[#B9BAD8] bg-[#F2F3FF] px-4 py-3 text-sm italic text-[#454555] outline-none transition placeholder:italic placeholder:text-[#8B8EA3] focus:border-[#0101B7] focus:bg-[#EEF0FF]";
+  "w-full rounded-t-xl border-b border-dashed border-[#B9BAD8] bg-[#F2F7FF] px-4 py-3 text-sm italic text-[#454555] outline-none transition placeholder:italic placeholder:text-[#8B8EA3] focus:border-[#2032B5] focus:bg-[#EEF0FF]";
 
 export default function TextField({
   placeholder,
@@ -44,7 +44,7 @@ export default function TextField({
         <>
           <CollapsedTitle title={field.title} />
           <div
-            className={`mt-4 rounded-xl bg-[#F2F3FF] px-4 py-3 text-sm italic text-[#8B8EA3] ${
+            className={`mt-4 rounded-xl bg-[#F2F7FF] px-4 py-3 text-sm italic text-[#8B8EA3] ${
               multiline ? "min-h-20" : ""
             }`}
           >
