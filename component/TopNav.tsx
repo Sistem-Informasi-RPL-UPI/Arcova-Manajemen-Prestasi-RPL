@@ -33,14 +33,14 @@ export default function TopNav() {
             href={item.href}
             className={`relative flex h-full items-center text-sm font-medium transition-colors duration-200 ${
               isActive
-                ? "text-[#1006C9]"
-                : "text-slate-500 hover:text-[#1006C9]"
+                ? "text-[#2032B5]"
+                : "text-slate-500 hover:text-[#2032B5]"
             }`}
           >
             {item.label}
 
             {isActive && (
-              <span className="absolute bottom-0 left-0 h-[2px] w-full rounded-full bg-[#1006C9]" />
+              <span className="absolute bottom-0 left-0 h-[2px] w-full rounded-full bg-[#2032B5]" />
             )}
           </Link>
         );

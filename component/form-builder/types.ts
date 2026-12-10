@@ -11,12 +11,15 @@ export type TableColumnType =
   | "Number"
   | "Date"
   | "Boolean"
+  | "Enum"
   | "Auto-Fill Readonly";
 
 export interface TableColumn {
   id: string;
   name: string;
   type: TableColumnType;
+  /** hanya untuk tipe "Enum": daftar pilihan kolom */
+  values?: string[];
 }
 
 export interface MatrixRow {
@@ -34,6 +37,7 @@ export type MatrixValues = Record<string, Record<string, number>>;
 export type FieldType =
   | "text"
   | "paragraph"
+  | "date"
   | "dropdown"
   | "table"
   | "upload";

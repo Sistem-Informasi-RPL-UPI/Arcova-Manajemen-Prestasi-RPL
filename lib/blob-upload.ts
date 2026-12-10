@@ -4,12 +4,17 @@ import { del, put } from "@vercel/blob";
 import type { Files } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 
-const ALLOWED_EXTENSIONS = new Set([".png", ".jpg", ".jpeg", ".pdf"]);
-const ALLOWED_MIME_TYPES = new Set([
-  "image/png",
-  "image/jpeg",
-  "application/pdf",
-]);
+const DEFAULT_ALLOWED_TYPES: Record<string, string[]> = {
+  "image/png": [".png"],
+  "image/jpeg": [".jpg", ".jpeg"],
+  "application/pdf": [".pdf"],
+};
+
+const ALL_SUPPORTED_TYPES: Record<string, string[]> = {
+  ...DEFAULT_ALLOWED_TYPES,
+  "image/webp": [".webp"],
+};
+
 const DEFAULT_MAX_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
 
 export class BlobUploadError extends Error {
@@ -25,6 +30,7 @@ export class BlobUploadError extends Error {
 export interface UploadBlobOptions {
   folder?: string;
   maxSizeBytes?: number;
+  allowedMimeTypes?: string[];
 }
 
 export interface UploadBlobResult {
@@ -42,9 +48,15 @@ export async function uploadFileToBlob(
   file: File,
   options: UploadBlobOptions = {}
 ): Promise<UploadBlobResult> {
-  const { folder = "uploads", maxSizeBytes = DEFAULT_MAX_SIZE_BYTES } = options;
+  const {
+    folder = "uploads",
+    maxSizeBytes = DEFAULT_MAX_SIZE_BYTES,
+    allowedMimeTypes,
+  } = options;
 
-  if (!process.env.BLOB_READ_WRITE_TOKEN) {
+  const token = process.env.BLOB_READ_WRITE_TOKEN?.trim();
+
+  if (!token) {
     throw new BlobUploadError(
       "BLOB_READ_WRITE_TOKEN belum diatur pada environment server.",
       500
@@ -55,10 +67,21 @@ export async function uploadFileToBlob(
     throw new BlobUploadError("File wajib dipilih dan tidak boleh kosong.", 400);
   }
 
+  const allowedMap = allowedMimeTypes
+    ? Object.fromEntries(
+        allowedMimeTypes
+          .filter((mime) => mime in ALL_SUPPORTED_TYPES)
+          .map((mime) => [mime, ALL_SUPPORTED_TYPES[mime]])
+      )
+    : DEFAULT_ALLOWED_TYPES;
+
+  const allowedExtensions = new Set(Object.values(allowedMap).flat());
   const ext = path.extname(file.name).toLowerCase();
-  if (!ALLOWED_EXTENSIONS.has(ext) || !ALLOWED_MIME_TYPES.has(file.type)) {
+
+  if (!allowedExtensions.has(ext) || !(file.type in allowedMap)) {
+    const extList = Array.from(allowedExtensions).join(", ");
     throw new BlobUploadError(
-      "Format file tidak didukung. Hanya menerima .png, .jpg, .jpeg, atau .pdf.",
+      `Format file tidak didukung. Hanya menerima ${extList}.`,
       400
     );
   }
@@ -75,8 +98,9 @@ export async function uploadFileToBlob(
   const pathname = `${cleanFolder}/${randomUUID()}${ext}`;
 
   const blob = await put(pathname, file, {
-    access: "public",
+    access: "private",
     contentType: file.type,
+    token,
   });
 
   try {
@@ -95,13 +119,13 @@ export async function uploadFileToBlob(
     };
   } catch (dbError) {
     // Bersihkan blob jika penyimpanan ke database gagal
-    await del(blob.url).catch(() => undefined);
+    await del(blob.url, { token }).catch(() => undefined);
     throw dbError;
   }
 }
 
 /**
- * Menghapus file dari tabel `Files` dan Vercel Blob.
+ * Menghapus file dari tabel `Files` dan Vercel Blob berdasarkan ID record.
  */
 export async function deleteBlobFileById(id: string): Promise<boolean> {
   const existing = await prisma.files.findUnique({ where: { id } });
@@ -110,8 +134,24 @@ export async function deleteBlobFileById(id: string): Promise<boolean> {
   await prisma.files.delete({ where: { id } });
 
   if (existing.attachmentPath.startsWith("http")) {
-    await del(existing.attachmentPath).catch(() => undefined);
+    await del(existing.attachmentPath, {
+      token: process.env.BLOB_READ_WRITE_TOKEN?.trim(),
+    }).catch(() => undefined);
   }
 
   return true;
+}
+
+/**
+ * Menghapus file dari tabel `Files` dan Vercel Blob berdasarkan URL blob.
+ */
+export async function deleteBlobFileByUrl(url: string): Promise<void> {
+  if (!url.startsWith("http")) return;
+
+  await prisma.files
+    .deleteMany({ where: { attachmentPath: url } })
+    .catch(() => undefined);
+  await del(url, {
+    token: process.env.BLOB_READ_WRITE_TOKEN?.trim(),
+  }).catch(() => undefined);
 }

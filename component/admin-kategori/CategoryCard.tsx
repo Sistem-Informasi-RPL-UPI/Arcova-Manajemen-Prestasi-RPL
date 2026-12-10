@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, SlidersHorizontal, Trash2, X } from "lucide-react";
+import { Check, Eye, EyeOff, SlidersHorizontal, Trash2, X } from "lucide-react";
 import type { Category } from "./types";
 
 interface CategoryCardProps {
@@ -9,29 +9,33 @@ interface CategoryCardProps {
   editingName: string;
   /** true jika ada aksi lain yang sedang berjalan (tombol Edit Form dinonaktifkan). */
   locked: boolean;
+  isToggling?: boolean;
   onEditingNameChange: (value: string) => void;
   onSaveEdit: () => void;
   onCancelEdit: () => void;
   onEditForm: () => void;
+  onToggleDisplay?: () => void;
   onDelete: () => void;
 }
 
-/** Kartu satu kategori: kode, nama (bisa diedit di tempat), tombol Edit Form dan Hapus. */
+/** Kartu satu kategori: kode, nama (bisa diedit di tempat), toggle tampil di user, tombol Edit Form dan Hapus. */
 export default function CategoryCard({
   category,
   isEditing,
   editingName,
   locked,
+  isToggling = false,
   onEditingNameChange,
   onSaveEdit,
   onCancelEdit,
   onEditForm,
+  onToggleDisplay,
   onDelete,
 }: CategoryCardProps) {
+  const isDisplayed = category.isDisplayed ?? true;
   return (
     <div className="flex flex-col justify-between gap-4 rounded-xl border border-[#DFE7F2] bg-white px-4 py-4 transition hover:border-[#C5D8FA] sm:flex-row sm:items-center">
       <div className="flex min-w-0 flex-1 items-center gap-2">
-        <span className="shrink-0 text-xs font-bold tracking-wider text-[#9AABC4]">{category.id}</span>
 
         {isEditing ? (
           <form
@@ -46,7 +50,7 @@ export default function CategoryCard({
               type="text"
               value={editingName}
               onChange={(e) => onEditingNameChange(e.target.value)}
-              className="h-9 min-w-0 flex-1 border-b-2 border-[#1010C8] bg-transparent px-1 text-sm font-bold text-[#172036] outline-none md:text-base"
+              className="h-9 min-w-0 flex-1 border-b-2 border-[#2032B5] bg-transparent px-1 text-sm font-medium text-[#172036] outline-none md:text-base"
               placeholder="Masukkan nama kategori..."
               required
             />
@@ -63,20 +67,43 @@ export default function CategoryCard({
             </button>
           </form>
         ) : (
-          <h3 className="text-sm font-bold leading-relaxed text-[#172036] md:text-base">{category.name}</h3>
+          <h3 className="text-sm font-medium leading-relaxed text-[#172036] md:text-base">{category.name}</h3>
         )}
       </div>
 
       {!isEditing && (
-        <div className="flex shrink-0 items-center gap-4">
+        <div className="flex shrink-0 flex-wrap items-center gap-4">
+          {onToggleDisplay && (
+            <button
+              type="button"
+              role="switch"
+              aria-checked={isDisplayed}
+              aria-label={
+                isDisplayed
+                  ? "Tampil di menu user (klik untuk sembunyikan)"
+                  : "Disembunyikan dari menu user (klik untuk tampilkan)"
+              }
+              onClick={onToggleDisplay}
+              disabled={locked || isToggling}
+              title={
+                isDisplayed
+                  ? "Tampil di menu user (klik untuk sembunyikan)"
+                  : "Disembunyikan dari menu user (klik untuk tampilkan)"
+              }
+              className={`inline-flex cursor-pointer items-center justify-center rounded-lg p-1.5 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 ${
+                isDisplayed ? "text-[#2032B5]" : "text-slate-400"
+              }`}
+            >
+              {isDisplayed ? <Eye size={18} /> : <EyeOff size={18} />}
+            </button>
+          )}
           <button
             type="button"
             onClick={onEditForm}
             disabled={locked}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#CBDCFF] bg-[#F1F5FF] px-3 text-xs font-bold text-[#1111C8] transition hover:bg-[#E3EBFF] disabled:cursor-not-allowed disabled:opacity-50"
+            className="text-[#1111C8] transition hover:text-red-500"
           >
-            <SlidersHorizontal size={14} />
-            Edit Form
+            <SlidersHorizontal size={16} />
           </button>
           <button
             type="button"

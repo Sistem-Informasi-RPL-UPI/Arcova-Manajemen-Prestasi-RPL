@@ -28,11 +28,15 @@ export async function getDashboardData(
 
   const [categories, achievements] = await Promise.all([
     prisma.category.findMany({
+      where: { isDisplayed: true },
       select: { id: true, title: true, group: { select: { id: true, title: true, order: true } } },
       orderBy: [{ group: { order: "asc" } }, { title: "asc" }],
     }),
     prisma.achievement.findMany({
-      where: { mahasiswaId: mhs.id },
+      where: {
+        mahasiswaId: mhs.id,
+        category: { isDisplayed: true },
+      },
       select: { poin: true, identifierMonth: true, categoryId: true },
     }),
   ]);

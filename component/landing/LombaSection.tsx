@@ -1,10 +1,11 @@
 import type { Lomba } from "@/types/landing";
 import { formatTanggal } from "@/lib/format";
-import Carousel, { CAROUSEL_ITEM_CLASS } from "./Carousel";
+import Carousel from "./Carousel";
+import { CAROUSEL_ITEM_CLASS } from "./carouselStyles";
 
 export default function LombaSection({ items }: { items: Lomba[] }) {
   return (
-    <section id="lomba" className="mx-auto max-w-[1440px] scroll-mt-24 px-5 py-14 sm:px-8 lg:px-12">
+    <section id="lomba" className="mx-auto w-full max-w-[1440px] scroll-mt-24 px-5 py-10 sm:px-8 sm:py-12 lg:px-12">
       <h2 className="text-2xl font-extrabold text-slate-900 sm:text-3xl">Info Lomba</h2>
       <p className="mt-2 text-sm text-slate-500">
         Temukan berbagai informasi kompetisi dan perlombaan untuk mahasiswa
@@ -38,7 +39,7 @@ export default function LombaSection({ items }: { items: Lomba[] }) {
                     href={l.link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-4 rounded-lg bg-[#1006C9] px-4 py-2.5 text-center text-xs font-semibold text-white transition-colors hover:bg-[#0d05a3]"
+                    className="mt-4 rounded-lg bg-[#2032B5] px-4 py-2.5 text-center text-xs font-semibold text-white transition-colors hover:bg-[#182696]"
                   >
                     Lihat Lomba &rarr;
                   </a>

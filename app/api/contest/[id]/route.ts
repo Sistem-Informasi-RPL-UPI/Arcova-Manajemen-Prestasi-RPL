@@ -5,6 +5,11 @@ import path from "node:path";
 
 import { prisma } from "@/lib/prisma";
 import { requireAdminSession } from "@/lib/auth-session";
+import {
+  BlobUploadError,
+  deleteBlobFileByUrl,
+  uploadFileToBlob,
+} from "@/lib/blob-upload";
 
 type RouteContext = {
   params: Promise<{ id: string }>;
@@ -185,54 +190,12 @@ export async function PUT(
     let thumbnailPath: string | undefined;
 
     if (thumbnail) {
-      const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
-
-      if (!allowedTypes.includes(thumbnail.type)) {
-        return NextResponse.json(
-          {
-            success: false,
-            message: "Thumbnail harus berupa JPG, PNG, atau WEBP.",
-          },
-          { status: 400 }
-        );
-      }
-
-      if (thumbnail.size > 5 * 1024 * 1024) {
-        return NextResponse.json(
-          {
-            success: false,
-            message: "Ukuran thumbnail maksimal 5 MB.",
-          },
-          { status: 400 }
-        );
-      }
-
-      const uploadDir = path.join(
-        process.cwd(),
-        "public",
-        "uploads",
-        "contest"
-      );
-
-      const { mkdir, writeFile } = await import("node:fs/promises");
-      await mkdir(uploadDir, { recursive: true });
-
-      const extension =
-        thumbnail.type === "image/jpeg"
-          ? ".jpg"
-          : thumbnail.type === "image/png"
-            ? ".png"
-            : ".webp";
-
-      const fileName = `${crypto.randomUUID()}${extension}`;
-      newFilePath = path.join(uploadDir, fileName);
-
-      await writeFile(
-        newFilePath,
-        Buffer.from(await thumbnail.arrayBuffer())
-      );
-
-      thumbnailPath = `/uploads/contest/${fileName}`;
+      const uploaded = await uploadFileToBlob(thumbnail, {
+        folder: "contest",
+        allowedMimeTypes: ["image/jpeg", "image/png", "image/webp"],
+      });
+      newFilePath = uploaded.url;
+      thumbnailPath = uploaded.url;
     }
 
     const updatedContest = await prisma.contest.update({
@@ -247,17 +210,21 @@ export async function PUT(
     });
 
     // Hapus thumbnail lama jika diganti
-    if (thumbnailPath && existingContest.thumbnail.startsWith("/uploads/contest/")) {
-      const oldFileName = path.basename(existingContest.thumbnail);
-      const oldFilePath = path.join(
-        process.cwd(),
-        "public",
-        "uploads",
-        "contest",
-        oldFileName
-      );
+    if (thumbnailPath) {
+      if (existingContest.thumbnail.startsWith("http")) {
+        await deleteBlobFileByUrl(existingContest.thumbnail);
+      } else if (existingContest.thumbnail.startsWith("/uploads/contest/")) {
+        const oldFileName = path.basename(existingContest.thumbnail);
+        const oldFilePath = path.join(
+          process.cwd(),
+          "public",
+          "uploads",
+          "contest",
+          oldFileName
+        );
 
-      await unlink(oldFilePath).catch(() => {});
+        await unlink(oldFilePath).catch(() => {});
+      }
     }
 
     return NextResponse.json({
@@ -267,7 +234,14 @@ export async function PUT(
     });
   } catch (error) {
     if (newFilePath) {
-      await unlink(newFilePath).catch(() => {});
+      await deleteBlobFileByUrl(newFilePath);
+    }
+
+    if (error instanceof BlobUploadError) {
+      return NextResponse.json(
+        { success: false, message: error.message },
+        { status: error.status }
+      );
     }
 
     console.error("PUT /api/contest/[id]:", error);
@@ -305,8 +279,10 @@ export async function DELETE(
       where: { id },
     });
 
-    // Hapus file thumbnail yang diunggah
-    if (existingContest.thumbnail.startsWith("/uploads/contest/")) {
+    // Hapus file thumbnail yang diunggah (Vercel Blob maupun file lokal lama)
+    if (existingContest.thumbnail.startsWith("http")) {
+      await deleteBlobFileByUrl(existingContest.thumbnail);
+    } else if (existingContest.thumbnail.startsWith("/uploads/contest/")) {
       const fileName = path.basename(existingContest.thumbnail);
       const filePath = path.join(
         process.cwd(),

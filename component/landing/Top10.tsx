@@ -9,7 +9,7 @@ function PodiumCard({ s }: { s: TopStudent }) {
   return (
     <Link
       href={`/mahasiswa/${s.profileId}`}
-      className={`${order} flex flex-col rounded-xl border bg-white p-5 shadow-sm transition-shadow hover:shadow-md ${
+      className={`${order} flex w-full max-w-[440px] flex-col rounded-xl border bg-white p-5 shadow-sm transition-shadow hover:shadow-md md:w-[calc((100%-2.5rem)/3)] ${
         first ? "border-amber-400 bg-amber-50/40" : "border-sky-200"
       }`}
     >
@@ -39,7 +39,7 @@ function PodiumCard({ s }: { s: TopStudent }) {
         <span className="text-slate-500">
           {s.jumlahPortofolio} Portofolio Tercatat
         </span>
-        <span className="font-semibold text-[#1006C9]">Detail &rarr;</span>
+        <span className="font-semibold text-[#2032B5]">Detail &rarr;</span>
       </div>
     </Link>
   );
@@ -51,7 +51,7 @@ export default function Top10({ students }: { students: TopStudent[] }) {
   const rest = sorted.slice(3, 10);
 
   return (
-    <section id="top-10" className="mx-auto max-w-[1440px] scroll-mt-24 px-5 py-14 sm:px-8 lg:px-12">
+    <section id="top-10" className="mx-auto w-full max-w-[1440px] scroll-mt-24 px-5 py-10 sm:px-8 sm:py-12 lg:px-12">
       <h2 className="text-2xl font-extrabold text-slate-900 sm:text-3xl">
         Top 10 Mahasiswa Berprestasi
       </h2>
@@ -66,7 +66,7 @@ export default function Top10({ students }: { students: TopStudent[] }) {
         </p>
       ) : (
         <>
-          <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
+          <div className="mt-8 flex flex-wrap justify-center gap-5">
             {podium.map((s) => (
               <PodiumCard key={s.profileId} s={s} />
             ))}

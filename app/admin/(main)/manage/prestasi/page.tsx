@@ -6,6 +6,7 @@ import GroupCard from "@/component/admin-kategori/GroupCard";
 import CategoryCard from "@/component/admin-kategori/CategoryCard";
 import InlineAddForm from "@/component/admin-kategori/InlineAddForm";
 import ConfirmDeleteDialog from "@/component/admin-kategori/ConfirmDeleteDialog";
+import { AdminGroupsSkeleton } from "@/component/Skeletons";
 
 import type { Group } from "@/component/admin-kategori/types";
 import useAdminCategories from "@/hooks/useAdminCategories";
@@ -49,6 +50,8 @@ export default function Page() {
         deleteTarget,
         setDeleteTarget,
         confirmDelete,
+        togglingCategoryId,
+        toggleCategoryVisibility,
     } = useAdminCategories();
 
     // Mengunci aksi lain ketika ada form yang sedang dibuka
@@ -59,12 +62,12 @@ export default function Page() {
         !!editingCategory;
 
     return (
-        <div className="min-h-screen bg-[#F3F5FA] text-[#111827]">
-            <main className="mx-auto w-full max-w-[1600px] space-y-6 px-5 py-8 md:px-6">
+        <div className="page-shell text-[#1E293B]">
+            <main className="page-container space-y-6">
 
                 {/* PAGE TITLE */}
                 <section className="flex flex-col justify-between gap-5 rounded-2xl border border-[#DFE6F1] bg-white p-6 md:flex-row md:items-center md:px-7 md:py-7">
-                    <h1 className="text-2xl font-extrabold tracking-tight text-[#111A30] md:text-[29px]">
+                    <h1 className="text-2xl font-extrabold tracking-tight text-[#1E293B] md:text-[29px]">
                         Manajemen Group & Kategori Prestasi
                     </h1>
 
@@ -72,7 +75,7 @@ export default function Page() {
                         type="button"
                         onClick={openAddGroup}
                         disabled={locked || isLoadingGroups}
-                        className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[#1010C8] px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#08089E] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+                        className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[#2032B5] px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#182696] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
                     >
                         <FolderPlus size={16} />
                         Tambah Group Baru
@@ -83,13 +86,7 @@ export default function Page() {
                 <section className="space-y-6">
 
                     {/* LOADING */}
-                    {isLoadingGroups && (
-                        <div className="rounded-2xl border border-[#DFE6F1] bg-white px-6 py-16 text-center">
-                            <p className="text-sm font-medium text-[#64748B]">
-                                Memuat data group dan kategori...
-                            </p>
-                        </div>
-                    )}
+                    {isLoadingGroups && <AdminGroupsSkeleton />}
 
                     {!isLoadingGroups && (
                         <>
@@ -155,6 +152,8 @@ export default function Page() {
                                                 category={{
                                                     id: category.displayId,
                                                     name: category.name,
+                                                    isDisplayed:
+                                                        category.isDisplayed,
                                                 }}
                                                 isEditing={
                                                     editingCategory?.groupId ===
@@ -164,6 +163,10 @@ export default function Page() {
                                                 }
                                                 editingName={editingCategoryName}
                                                 locked={locked}
+                                                isToggling={
+                                                    togglingCategoryId ===
+                                                    category.id
+                                                }
                                                 onEditingNameChange={
                                                     setEditingCategoryName
                                                 }
@@ -176,6 +179,12 @@ export default function Page() {
                                                 onCancelEdit={cancelEditCategory}
                                                 onEditForm={() =>
                                                     openEditCategory(
+                                                        group.id,
+                                                        category
+                                                    )
+                                                }
+                                                onToggleDisplay={() =>
+                                                    toggleCategoryVisibility(
                                                         group.id,
                                                         category
                                                     )

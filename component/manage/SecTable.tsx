@@ -23,7 +23,7 @@ export default function SecTable({
     <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
       <div className="flex flex-col justify-between gap-4 border-b border-slate-100 pb-5 sm:flex-row sm:items-center">
         <div className="flex items-center gap-2">
-          <span className="text-xl font-bold text-[#1006C9]">
+          <span className="text-xl font-bold text-[#2032B5]">
             ✥
           </span>
 

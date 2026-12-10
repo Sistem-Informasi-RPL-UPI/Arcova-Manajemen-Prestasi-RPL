@@ -22,7 +22,7 @@ export async function PUT(
         const { id, categoryId } = await params;
         const body = await request.json();
 
-        const { title, format, calculationMethod, calculation } = body;
+        const { title, format, calculationMethod, calculation, isDisplayed } = body;
 
         const existingCategory = await prisma.category.findFirst({
             where: {
@@ -67,12 +67,26 @@ export async function PUT(
             );
         }
 
+        if (
+            isDisplayed !== undefined &&
+            typeof isDisplayed !== "boolean"
+        ) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    message: "isDisplayed harus berupa boolean",
+                },
+                { status: 400 }
+            );
+        }
+
         const updatedCategory = await prisma.category.update({
             where: {
                 id: categoryId,
             },
             data: {
                 ...(title !== undefined && { title: title.trim() }),
+                ...(isDisplayed !== undefined && { isDisplayed }),
                 ...(format !== undefined && {
                     format: format as Prisma.InputJsonValue,
                 }),

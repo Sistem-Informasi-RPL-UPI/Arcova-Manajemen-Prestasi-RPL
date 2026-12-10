@@ -7,10 +7,12 @@ import {
   type FormBuilderData,
   type GroupOption,
 } from "@/component/form-builder";
+import { FormBuilderSkeleton } from "@/component/Skeletons";
 import { api } from "@/lib/api";
 import {
   emptyBuilder,
   toBuilder,
+  validateBuilder,
   toGroupOptions,
   toPayload,
   type ApiCategory,
@@ -34,6 +36,11 @@ function BuilderLoader() {
   const [error, setError] = useState<string | null>(null);
 
   async function handleSave(data: FormBuilderData) {
+    const invalid = validateBuilder(data);
+      if (invalid) {
+      alert(invalid);
+      return;
+    }
     const payload = toPayload(data);
 
     const res = categoryId
@@ -104,7 +111,7 @@ function BuilderLoader() {
 
   // Data belum ada, atau masih data kategori sebelumnya: jangan tampilkan builder
   if (!loaded || loaded.key !== currentKey) {
-    return <p className="p-8 text-gray-500">Memuat...</p>;
+    return <FormBuilderSkeleton />;
   }
 
   return (
@@ -120,7 +127,7 @@ function BuilderLoader() {
 
 export default function FormBuilderPage() {
   return (
-    <Suspense fallback={<p className="p-8 text-gray-500">Memuat...</p>}>
+    <Suspense fallback={<FormBuilderSkeleton />}>
       <BuilderLoader />
     </Suspense>
   );

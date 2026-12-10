@@ -1,4 +1,4 @@
-import { scryptSync, timingSafeEqual } from "node:crypto";
+import { scryptSync, randomBytes, timingSafeEqual } from "node:crypto";
 import { jwtVerify, SignJWT } from "jose";
 
 export const MAHASISWA_SESSION_COOKIE = "mahasiswa_session";
@@ -36,28 +36,28 @@ async function getMahasiswaSecretKey(): Promise<Uint8Array> {
 }
 
 /**
- * Memverifikasi password mahasiswa.
- * Mendukung format hash `scrypt$<salt>$<hex>` maupun teks biasa (untuk data seeder dummy)
- * menggunakan perbandingan constant-time.
+ * Memverifikasi password mahasiswa terhadap hash `scrypt$<salt>$<hex>`
+ * menggunakan perbandingan constant-time (`timingSafeEqual`).
  */
 export function verifyMahasiswaPassword(
   inputPassword: string,
   storedPassword: string
 ): boolean {
-  if (storedPassword.startsWith("scrypt$")) {
-    const parts = storedPassword.split("$");
-    if (parts.length !== 3) return false;
-    const [, salt, expectedHex] = parts;
-    const derived = scryptSync(inputPassword, salt, 64);
-    const expected = Buffer.from(expectedHex, "hex");
-    if (derived.length !== expected.length) return false;
-    return timingSafeEqual(derived, expected);
+  if (!storedPassword.startsWith("scrypt$")) {
+    return false;
   }
 
-  const inputBuf = Buffer.from(inputPassword, "utf8");
-  const storedBuf = Buffer.from(storedPassword, "utf8");
-  if (inputBuf.length !== storedBuf.length) return false;
-  return timingSafeEqual(inputBuf, storedBuf);
+  const parts = storedPassword.split("$");
+  if (parts.length !== 3) return false;
+
+  const [, salt, expectedHex] = parts;
+  if (!salt || !expectedHex) return false;
+
+  const derived = scryptSync(inputPassword, salt, 64);
+  const expected = Buffer.from(expectedHex, "hex");
+  if (derived.length !== expected.length) return false;
+
+  return timingSafeEqual(derived, expected);
 }
 
 export async function signMahasiswaSession(
@@ -99,4 +99,10 @@ export async function verifyMahasiswaSession(
   } catch {
     return null;
   }
+}
+
+export function hashMahasiswaPassword(password: string): string {
+  const salt = randomBytes(16).toString("hex");
+  const derived = scryptSync(password, salt, 64).toString("hex");
+  return `scrypt$${salt}$${derived}`;
 }

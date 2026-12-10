@@ -1,3 +1,4 @@
+import { hashMahasiswaPassword } from "@/lib/mahasiswa-auth";
 import type { PrismaClient } from "@prisma/client";
 
 /**
@@ -100,15 +101,20 @@ export const mahasiswaData = [
 
 export async function seedMahasiswa(prisma: PrismaClient): Promise<void> {
   for (const item of mahasiswaData) {
+    const hashedPassword = hashMahasiswaPassword(item.password);
+
     await prisma.mahasiswa.upsert({
       where: { id: item.id },
       update: {
         nim: item.nim,
         full_name: item.full_name,
-        password: item.password,
+        password: hashedPassword,
         angkatan: item.angkatan,
       },
-      create: item,
+      create: {
+        ...item,
+        password: hashedPassword,
+      },
     });
   }
 

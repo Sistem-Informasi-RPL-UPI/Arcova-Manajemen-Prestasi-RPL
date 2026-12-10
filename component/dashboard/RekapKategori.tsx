@@ -39,7 +39,7 @@ export default function RekapKategori({
             >
               <span className="text-sm font-semibold text-slate-800">{item.nama}</span>
               <div className="flex shrink-0 items-center gap-3">
-                <span className="font-bold text-[#1006C9]">{item.poin} Poin</span>
+                <span className="font-bold text-[#2032B5]">{item.poin} Poin</span>
                 <span
                   className={`rounded-full px-3 py-1 text-xs font-semibold ${
                     item.kegiatan > 0 ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-500"

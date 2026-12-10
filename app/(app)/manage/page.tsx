@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { redirect } from "next/navigation";
 
 import ManageContent from "@/component/manage/ManageContent";
+import { ManageSkeleton } from "@/component/Skeletons";
 import { getDashboardData } from "@/lib/services/dashboardService";
 import { getCurrentSessionUser } from "@/lib/auth-session";
 
@@ -34,8 +35,8 @@ async function ManagePageContent() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F2F3FF] px-5 py-6 sm:px-8 lg:px-12">
-      <main className="mx-auto max-w-[1440px] space-y-6">
+    <div className="page-shell">
+      <main className="page-container space-y-6">
         <ManageContent mahasiswa={data.mahasiswa} />
       </main>
     </div>
@@ -44,13 +45,7 @@ async function ManagePageContent() {
 
 export default function ManagePage() {
   return (
-    <Suspense
-      fallback={
-        <div className="p-8">
-          Memuat halaman Manage...
-        </div>
-      }
-    >
+    <Suspense fallback={<ManageSkeleton />}>
       <ManagePageContent />
     </Suspense>
   );

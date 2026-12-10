@@ -123,3 +123,27 @@ export async function requireAdminSession(): Promise<
 
   return auth;
 }
+
+/**
+ * Sesi admin (login lewat SSO, cookie `app_session`).
+ * Hanya role "Admin" yang dianggap login: dosen dan akun SSO lain tidak punya akses ke aplikasi ini.
+ */
+export async function getSsoUser(): Promise<ActiveSessionUser | null> {
+  const token = (await cookies()).get(SSO_SESSION_COOKIE)?.value;
+  if (!token) return null;
+  try {
+    const payload = await verifyLocalSession(token);
+    if (!payload || payload.role !== "Admin") return null;
+    return {
+      source: "sso",
+      id: payload.sub,
+      name: payload.name,
+      subtitle: payload.email,
+      role: payload.role,
+      dashboardHref: "/admin/manage/prestasi",
+      logoutHref: "/sso/logout",
+    };
+  } catch {
+    return null;
+  }
+}
