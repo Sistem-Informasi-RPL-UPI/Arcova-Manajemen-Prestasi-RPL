@@ -26,7 +26,7 @@ interface TableFieldProps extends FieldCommonProps {
 }
 
 /** "Auto-Fill Readonly" dikelola lewat Match to, bukan dipilih manual. */
-const EDITABLE_TYPES: TableColumnType[] = ["String", "Number", "Date", "Boolean"];
+const EDITABLE_TYPES: TableColumnType[] = ["String", "Number", "Date", "Boolean", "Enum"];
 
 const MATCH_LABEL: Record<MatchTo, string> = {
   none: "None",
@@ -235,7 +235,24 @@ export default function TableField({
                         }
                       />
 
-                      {!collapsed && !locked && (
+                                            {column.type === "Enum" &&
+                        (collapsed ? (
+                          <span className="text-xs text-[#6B6F85]">
+                            {(column.values ?? []).map((v) => v.trim()).filter(Boolean).join(", ")}
+                          </span>
+                        ) : (
+                          <input
+                            value={(column.values ?? []).join(",")}
+                            onChange={(e) =>
+                              updateColumn(column.id, { values: e.target.value.split(",") })
+                            }
+                            placeholder="Pilihan, pisahkan dengan koma (cth. Ketua,Anggota)"
+                            aria-label={`Pilihan kolom ${column.name}`}
+                            className="w-full min-w-40 rounded-md bg-white px-2 py-1 text-xs outline-none ring-1 ring-[#0101B7]/20 focus:ring-2"
+                          />
+                        ))}
+
+                      {!collapsed && !locked && column.type !== "Enum" && (
                         // Tombol "+" ada di Figma, tapi fungsinya belum didefinisikan.
                         // TODO: sambungkan saat spesifikasi pengaturan kolom ada.
                         <button

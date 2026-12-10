@@ -11,6 +11,7 @@ import { api } from "@/lib/api";
 import {
   emptyBuilder,
   toBuilder,
+  validateBuilder,
   toGroupOptions,
   toPayload,
   type ApiCategory,
@@ -34,6 +35,11 @@ function BuilderLoader() {
   const [error, setError] = useState<string | null>(null);
 
   async function handleSave(data: FormBuilderData) {
+    const invalid = validateBuilder(data);
+      if (invalid) {
+      alert(invalid);
+      return;
+    }
     const payload = toPayload(data);
 
     const res = categoryId
