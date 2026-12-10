@@ -54,7 +54,9 @@ export async function uploadFileToBlob(
     allowedMimeTypes,
   } = options;
 
-  if (!process.env.BLOB_READ_WRITE_TOKEN) {
+  const token = process.env.BLOB_READ_WRITE_TOKEN?.trim();
+
+  if (!token) {
     throw new BlobUploadError(
       "BLOB_READ_WRITE_TOKEN belum diatur pada environment server.",
       500
@@ -96,8 +98,9 @@ export async function uploadFileToBlob(
   const pathname = `${cleanFolder}/${randomUUID()}${ext}`;
 
   const blob = await put(pathname, file, {
-    access: "public",
+    access: "private",
     contentType: file.type,
+    token,
   });
 
   try {
@@ -116,7 +119,7 @@ export async function uploadFileToBlob(
     };
   } catch (dbError) {
     // Bersihkan blob jika penyimpanan ke database gagal
-    await del(blob.url).catch(() => undefined);
+    await del(blob.url, { token }).catch(() => undefined);
     throw dbError;
   }
 }
@@ -131,7 +134,9 @@ export async function deleteBlobFileById(id: string): Promise<boolean> {
   await prisma.files.delete({ where: { id } });
 
   if (existing.attachmentPath.startsWith("http")) {
-    await del(existing.attachmentPath).catch(() => undefined);
+    await del(existing.attachmentPath, {
+      token: process.env.BLOB_READ_WRITE_TOKEN?.trim(),
+    }).catch(() => undefined);
   }
 
   return true;
@@ -146,5 +151,7 @@ export async function deleteBlobFileByUrl(url: string): Promise<void> {
   await prisma.files
     .deleteMany({ where: { attachmentPath: url } })
     .catch(() => undefined);
-  await del(url).catch(() => undefined);
+  await del(url, {
+    token: process.env.BLOB_READ_WRITE_TOKEN?.trim(),
+  }).catch(() => undefined);
 }
