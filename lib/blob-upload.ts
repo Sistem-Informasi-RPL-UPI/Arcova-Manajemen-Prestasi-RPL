@@ -16,6 +16,7 @@ const ALL_SUPPORTED_TYPES: Record<string, string[]> = {
 };
 
 const DEFAULT_MAX_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
+export const BLOB_VIEW_PREFIX = "/api/files/view?url=";
 
 export class BlobUploadError extends Error {
   status: number;
@@ -36,13 +37,38 @@ export interface UploadBlobOptions {
 export interface UploadBlobResult {
   id: string;
   url: string;
+  blobUrl: string;
   mimetypes: string;
   fileRecord: Files;
 }
 
+export function toBlobViewUrl(blobUrl: string): string {
+  return `${BLOB_VIEW_PREFIX}${encodeURIComponent(blobUrl)}`;
+}
+
+export function isManagedBlobUrl(value: string): boolean {
+  return value.startsWith("http") || value.startsWith(BLOB_VIEW_PREFIX);
+}
+
+export function extractBlobUrl(value: string): string | null {
+  if (value.startsWith(BLOB_VIEW_PREFIX)) {
+    const raw = value.slice(BLOB_VIEW_PREFIX.length);
+    try {
+      return decodeURIComponent(raw);
+    } catch {
+      return null;
+    }
+  }
+  if (value.startsWith("http")) {
+    return value;
+  }
+  return null;
+}
+
 /**
- * Helper simpel untuk mengupload file (gambar/PDF) ke Vercel Blob
+ * Helper untuk mengupload file (gambar/PDF) ke Vercel Blob (access: "private")
  * sekaligus mencatat hasilnya ke tabel `Files` di database.
+ * Mengembalikan `url` berupa proxy route `/api/files/view?url=...` agar browser tidak terkena 403.
  */
 export async function uploadFileToBlob(
   file: File,
@@ -103,17 +129,20 @@ export async function uploadFileToBlob(
     token,
   });
 
+  const viewUrl = toBlobViewUrl(blob.url);
+
   try {
     const fileRecord = await prisma.files.create({
       data: {
         mimetypes: ext,
-        attachmentPath: blob.url,
+        attachmentPath: viewUrl,
       },
     });
 
     return {
       id: fileRecord.id,
-      url: blob.url,
+      url: viewUrl,
+      blobUrl: blob.url,
       mimetypes: ext,
       fileRecord,
     };
@@ -133,8 +162,9 @@ export async function deleteBlobFileById(id: string): Promise<boolean> {
 
   await prisma.files.delete({ where: { id } });
 
-  if (existing.attachmentPath.startsWith("http")) {
-    await del(existing.attachmentPath, {
+  const realUrl = extractBlobUrl(existing.attachmentPath);
+  if (realUrl) {
+    await del(realUrl, {
       token: process.env.BLOB_READ_WRITE_TOKEN?.trim(),
     }).catch(() => undefined);
   }
@@ -143,15 +173,20 @@ export async function deleteBlobFileById(id: string): Promise<boolean> {
 }
 
 /**
- * Menghapus file dari tabel `Files` dan Vercel Blob berdasarkan URL blob.
+ * Menghapus file dari tabel `Files` dan Vercel Blob berdasarkan URL proxy atau URL blob.
  */
 export async function deleteBlobFileByUrl(url: string): Promise<void> {
-  if (!url.startsWith("http")) return;
+  const realUrl = extractBlobUrl(url);
+  if (!realUrl) return;
 
   await prisma.files
-    .deleteMany({ where: { attachmentPath: url } })
+    .deleteMany({
+      where: {
+        attachmentPath: { in: [url, realUrl] },
+      },
+    })
     .catch(() => undefined);
-  await del(url, {
+  await del(realUrl, {
     token: process.env.BLOB_READ_WRITE_TOKEN?.trim(),
   }).catch(() => undefined);
 }

@@ -8,6 +8,7 @@ import { requireAdminSession } from "@/lib/auth-session";
 import {
   BlobUploadError,
   deleteBlobFileByUrl,
+  isManagedBlobUrl,
   uploadFileToBlob,
 } from "@/lib/blob-upload";
 
@@ -211,7 +212,7 @@ export async function PUT(
 
     // Hapus thumbnail lama jika diganti
     if (thumbnailPath) {
-      if (existingContest.thumbnail.startsWith("http")) {
+      if (isManagedBlobUrl(existingContest.thumbnail)) {
         await deleteBlobFileByUrl(existingContest.thumbnail);
       } else if (existingContest.thumbnail.startsWith("/uploads/contest/")) {
         const oldFileName = path.basename(existingContest.thumbnail);
@@ -280,7 +281,7 @@ export async function DELETE(
     });
 
     // Hapus file thumbnail yang diunggah (Vercel Blob maupun file lokal lama)
-    if (existingContest.thumbnail.startsWith("http")) {
+    if (isManagedBlobUrl(existingContest.thumbnail)) {
       await deleteBlobFileByUrl(existingContest.thumbnail);
     } else if (existingContest.thumbnail.startsWith("/uploads/contest/")) {
       const fileName = path.basename(existingContest.thumbnail);
