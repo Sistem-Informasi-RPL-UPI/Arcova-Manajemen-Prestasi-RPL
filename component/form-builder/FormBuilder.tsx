@@ -44,6 +44,21 @@ const EMPTY_MATRIX: MatrixConfig = {
   values: {},
 };
 
+const FIELD_TYPE_ORDER: Record<BuilderField["type"], number> = {
+  text: 1,
+  date: 1,
+  paragraph: 1,
+  dropdown: 2,
+  table: 3,
+  upload: 4,
+};
+
+function sortFieldsByType(list: BuilderField[]): BuilderField[] {
+  return [...list].sort(
+    (a, b) => FIELD_TYPE_ORDER[a.type] - FIELD_TYPE_ORDER[b.type]
+  );
+}
+
 export default function FormBuilder({
   initial,
   groups,
@@ -57,8 +72,8 @@ export default function FormBuilder({
   const [method, setMethod] = useState<CalcMethod>(
     initial?.method ?? "average"
   );
-  const [fields, setFields] = useState<BuilderField[]>(
-    initial?.fields ?? []
+  const [fields, setFields] = useState<BuilderField[]>(() =>
+    sortFieldsByType(initial?.fields ?? [])
   );
   const [matrix, setMatrix] = useState<MatrixConfig>(
     initial?.matrix ?? EMPTY_MATRIX
@@ -71,9 +86,11 @@ export default function FormBuilder({
 
   const updateField = (id: string, updates: Partial<BuilderField>) => {
     setFields((current) =>
-      pruneLogic(
-        current.map((field) =>
-          field.id === id ? { ...field, ...updates } : field
+      sortFieldsByType(
+        pruneLogic(
+          current.map((field) =>
+            field.id === id ? { ...field, ...updates } : field
+          )
         )
       )
     );
@@ -103,14 +120,14 @@ export default function FormBuilder({
       const next = [...current];
       [next[index], next[target]] = [next[target], next[index]];
 
-      return next;
+      return sortFieldsByType(next);
     });
   };
 
   const addField = () => {
     const field = createField("text");
 
-    setFields((current) => [...current, field]);
+    setFields((current) => sortFieldsByType([...current, field]));
     setActiveId(field.id);
 
     requestAnimationFrame(() => {
@@ -204,6 +221,8 @@ export default function FormBuilder({
         updateField(field.id, { type }),
 
       active: activeId === field.id,
+
+      collapsed: activeId !== field.id,
 
       onActivate: () => setActiveId(field.id),
 

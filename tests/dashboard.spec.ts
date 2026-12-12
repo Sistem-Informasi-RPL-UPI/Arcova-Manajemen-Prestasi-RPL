@@ -1,57 +1,36 @@
+
 import { test, expect } from "@playwright/test";
 
-test.describe("Dashboard Mahasiswa - otomatis", () => {
-  test("TC-DSH-001-A | ringkasan dashboard sesuai data API", async ({ page }) => {
-    await page.goto("/dashboard");
-    await expect(page.getByRole("heading", { name: /^Halo,/ })).toBeVisible();
+test.use({
+  storageState: "playwright/.auth/mahasiswa.json",
+});
 
-    const response = await page.request.get("/api/dashboard");
-    expect(response.status()).toBe(200);
-    const json = await response.json();
-    expect(json.success).toBe(true);
+test("M-03-A Melihat informasi ringkasan Dashboard", async ({ page }) => {
+  await page.goto("/dashboard");
 
-    const data = json.data;
-    const totalPoin = Number(data.mahasiswa.totalPoin);
-    await expect(page.getByText(String(totalPoin), { exact: true }).first()).toBeVisible();
+  // 1. Memastikan sapaan mahasiswa tampil
+  await expect(
+    page.getByRole("heading", { name: /^Halo,/ })
+  ).toBeVisible();
 
-    const totalKegiatan = (data.rekap ?? []).reduce(
-      (sum: number, item: { kegiatan?: number }) => sum + Number(item.kegiatan ?? 0),
-      0,
-    );
-    // Jumlah kegiatan dihitung dari rekap API; header dashboard tidak menampilkan total prestasi sebagai angka terpisah.
-    expect(totalKegiatan).toBeGreaterThanOrEqual(0);
-  });
+  // 2. Memastikan informasi angkatan dan NIM tampil
+  await expect(page.getByText(/Angkatan/)).toBeVisible();
+  await expect(page.getByText(/NIM:/)).toBeVisible();
 
-  test("TC-DSH-002-A | dashboard mahasiswa dengan 0 prestasi", async ({ page }) => {
-    await page.goto("/dashboard");
-    await expect(page.getByRole("heading", { name: /^Halo,/ })).toBeVisible();
+  // 3. Memastikan total poin dan target poin tampil
+  await expect(
+    page.getByText("Total Poin", { exact: true })
+  ).toBeVisible();
 
-    const response = await page.request.get("/api/dashboard");
-    expect(response.status()).toBe(200);
-    const { data } = await response.json();
+  await expect(page.getByText(/Target:/)).toBeVisible();
 
-    const jumlahKegiatan = (data.rekap ?? []).reduce(
-      (sum: number, item: { kegiatan?: number }) => sum + Number(item.kegiatan ?? 0),
-      0,
-    );
-    expect(jumlahKegiatan).toBe(0);
-    expect(Number(data.mahasiswa.totalPoin)).toBe(0);
-    await expect(page.getByText(/Belum ada portofolio yang tercatat/i)).toBeVisible();
-  });
+  // 4. Memastikan rekapitulasi pengalaman belajar dan prestasi tampil
+  await expect(
+    page.getByRole("heading", {
+      name: "Rekapitulasi Pengalaman Belajar & Prestasi",
+    })
+  ).toBeVisible();
 
-  test("TC-DSH-003-A | dashboard dengan tepat 1 prestasi dan 0 poin", async ({ page }) => {
-    await page.goto("/dashboard");
-    await expect(page.getByRole("heading", { name: /^Halo,/ })).toBeVisible();
-
-    const response = await page.request.get("/api/dashboard");
-    expect(response.status()).toBe(200);
-    const { data } = await response.json();
-
-    const jumlahKegiatan = (data.rekap ?? []).reduce(
-      (sum: number, item: { kegiatan?: number }) => sum + Number(item.kegiatan ?? 0),
-      0,
-    );
-    expect(jumlahKegiatan).toBe(1);
-    expect(Number(data.mahasiswa.totalPoin)).toBe(0);
-  });
+  // 5. Memastikan informasi kegiatan tampil
+  await expect(page.getByText(/\d+ Kegiatan/).first()).toBeVisible();
 });

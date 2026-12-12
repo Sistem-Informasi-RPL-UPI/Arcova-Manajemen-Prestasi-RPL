@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Eye, EyeOff, SlidersHorizontal, Trash2, X } from "lucide-react";
+import { Check, Eye, EyeOff, Loader2, SlidersHorizontal, Trash2, X } from "lucide-react";
 import type { Category } from "./types";
 
 interface CategoryCardProps {
@@ -34,7 +34,13 @@ export default function CategoryCard({
 }: CategoryCardProps) {
   const isDisplayed = category.isDisplayed ?? true;
   return (
-    <div className="flex flex-col justify-between gap-4 rounded-xl border border-[#DFE7F2] bg-white px-4 py-4 transition hover:border-[#C5D8FA] sm:flex-row sm:items-center">
+    <div
+      className={`flex flex-col justify-between gap-4 rounded-xl border px-4 py-4 transition sm:flex-row sm:items-center ${
+        isDisplayed
+          ? "border-[#DFE7F2] bg-white hover:border-[#C5D8FA]"
+          : "border-slate-200 bg-slate-100/80 opacity-60 hover:border-slate-300"
+      }`}
+    >
       <div className="flex min-w-0 flex-1 items-center gap-2">
 
         {isEditing ? (
@@ -67,7 +73,13 @@ export default function CategoryCard({
             </button>
           </form>
         ) : (
-          <h3 className="text-sm font-medium leading-relaxed text-[#172036] md:text-base">{category.name}</h3>
+          <h3
+            className={`text-sm font-medium leading-relaxed md:text-base ${
+              isDisplayed ? "text-[#172036]" : "text-slate-500"
+            }`}
+          >
+            {category.name}
+          </h3>
         )}
       </div>
 
@@ -94,7 +106,13 @@ export default function CategoryCard({
                 isDisplayed ? "text-[#2032B5]" : "text-slate-400"
               }`}
             >
-              {isDisplayed ? <Eye size={18} /> : <EyeOff size={18} />}
+              {isToggling ? (
+                <Loader2 size={18} className="animate-spin text-[#2032B5]" />
+              ) : isDisplayed ? (
+                <Eye size={18} />
+              ) : (
+                <EyeOff size={18} />
+              )}
             </button>
           )}
           <button

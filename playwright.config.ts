@@ -4,6 +4,9 @@ import { defineConfig, devices } from "@playwright/test";
 export default defineConfig({
   testDir: "./tests",
 
+  // File yang dikenali sebagai test Playwright
+  testMatch: "**/*.spec.ts",
+
   fullyParallel: false,
 
   reporter: "html",
@@ -17,7 +20,9 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
-      use: { ...devices["Desktop Chrome"] },
+      use: {
+        ...devices["Desktop Chrome"],
+      },
     },
   ],
 

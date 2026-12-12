@@ -1,0 +1,15 @@
+{
+  "cookies": [
+    {
+      "name": "mahasiswa_session",
+      "value": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJuaW0iOiIyMjAxMDEwMDAxIiwiZnVsbF9uYW1lIjoiQnVkaSBTYW50b3NvIiwiYW5na2F0YW4iOiIyMDI0Iiwicm9sZSI6Ik1haGFzaXN3YSIsImlzcyI6ImFyY292YS1sb2NhbCIsImF1ZCI6ImFyY292YS13ZWIiLCJpYXQiOjE3OTcwNzEzODAsImV4cCI6MTc5NzY3NjE4MH0.a3xWpaWGGRR_nybe-uNN0UBfHjXabn-VkzT3sxZXdjo",
+      "domain": "localhost",
+      "path": "/",
+      "expires": 1797676180.845411,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    }
+  ],
+  "origins": []
+}

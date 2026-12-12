@@ -1,0 +1,35 @@
+{
+  "cookies": [
+    {
+      "name": "nodecraft_rpl_session",
+      "value": "eyJhbGciOiJIUzI1NiJ9.eyJpZCI6ImQ3OTRkMzUwLTEzZDktNDJiNi04ZDE1LWNiNDZiYTczOWYzMyIsIm5pcCI6IjE5OTUwMTEwMjAyMDEyMTAwMyIsIm5hbWFMZW5na2FwIjoiQWRtaW4gUHJvZGkgUlBMIiwiZW1haWwiOiJhZG1pbi5ycGxAdXBpLmVkdSIsInJvbGUiOiJBZG1pbiIsImlhdCI6MTc5NzA3MTE5OCwiZXhwIjoxNzk3Njc1OTk4fQ.6EHf1xdw88CNmtD2NssSOzQFspAG3RKpoMsj6rzJ3ZY",
+      "domain": "verval-two.vercel.app",
+      "path": "/",
+      "expires": 1797676000.112966,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "app_session",
+      "value": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJkNzk0ZDM1MC0xM2Q5LTQyYjYtOGQxNS1jYjQ2YmE3MzlmMzMiLCJuYW1lIjoiQWRtaW4gUHJvZGkgUlBMIiwiZW1haWwiOiJhZG1pbi5ycGxAdXBpLmVkdSIsInJvbGUiOiJBZG1pbiIsImV4cCI6MTc5NzA3MjEwMn0.tbfCDkKdBLU1v-qNfLgS3Oh_dfwsQx8DIhirHVUDmUI",
+      "domain": "localhost",
+      "path": "/",
+      "expires": 1799663204.083951,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "sso_refresh",
+      "value": "eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2R0NNIn0..vm92oZH9KTsvBYaF.H4HaFmLimR3a2NIBu_y7Kb7PNNJotCG-dCcQ0c6kzKhB49dOQ0kQsU6337rujqnN40tF8xt7Kwgu2Mxxj00DsJgVYWtvIym-1p4IOr2oSNM5jxrkHXw.NF2Pf8w_Zk8sN0G8DURSfg",
+      "domain": "localhost",
+      "path": "/",
+      "expires": 1799663204.084097,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    }
+  ],
+  "origins": []
+}

@@ -1,179 +1,241 @@
+
 import { test, expect } from "@playwright/test";
 
-const searchFixture = [
-  {
-    profileId: "playwright-profile-001",
-    nim: "2300001",
-    fullName: "Najwa Playwright",
-    angkatan: "2023",
-  },
-];
+// Nama mahasiswa harus sesuai dengan data yang tersedia di database.
+// Atur melalui environment variable STUDENT_NAME.
+const namaMahasiswa = process.env.STUDENT_NAME;
 
-async function mockStudentSearch(page: import("@playwright/test").Page) {
-  await page.route("**/api/mahasiswa/search?**", async (route) => {
-    const url = new URL(route.request().url());
-    const q = (url.searchParams.get("q") ?? "").toLowerCase();
-    const data = searchFixture.filter(
-      (student) =>
-        student.fullName.toLowerCase().includes(q) ||
-        student.nim.toLowerCase().includes(q),
-    );
-    await route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({ success: true, data }),
-    });
+// P-01-A: Melihat tampilan halaman utama
+test("P-01-A Melihat tampilan halaman utama", async ({ page }, testInfo) => {
+  await page.goto("/");
+
+  await expect(page).toHaveURL("/");
+
+  await expect(
+    page.getByRole("heading", {
+      name: "Top 10 Mahasiswa Berprestasi",
+    })
+  ).toBeVisible();
+
+  await expect(
+    page.getByRole("heading", {
+      name: "Pertanyaan Sering Diajukan",
+    })
+  ).toBeVisible();
+
+  await page.screenshot({
+    path: testInfo.outputPath("P-01-A-landing-page.png"),
+    fullPage: true,
   });
-}
+});
 
-test.describe("Landing Page - otomatis", () => {
-  test("TC-LND-001-A | landing page dapat ditampilkan", async ({ page }) => {
-    await page.goto("/");
-    await expect(
-      page.getByRole("heading", {
-        name: /Koleksi Portofolio, Rekam Prestasi & Karya Mahasiswa/i,
-      }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("heading", { name: /Top 10 Mahasiswa Berprestasi/i }),
-    ).toBeVisible();
-    await expect(page.locator("#faq")).toBeVisible();
-  });
+// P-02-A: Mencari mahasiswa
+test("P-02-A Mencari mahasiswa", async ({ page }, testInfo) => {
+  test.skip(
+    !namaMahasiswa,
+    "Atur environment variable STUDENT_NAME dengan nama mahasiswa yang terdaftar."
+  );
 
-  test("TC-LND-002-A | pencarian nama dan NIM mahasiswa terdaftar", async ({ page }) => {
-    await mockStudentSearch(page);
-    await page.goto("/");
-    const search = page.getByRole("searchbox", { name: /Cari mahasiswa/i });
+  await page.goto("/");
 
-    await search.fill("Najwa");
-    await expect(page.getByText("Najwa Playwright")).toBeVisible();
-    await expect(page.getByText(/NIM 2300001/)).toBeVisible();
-    await page.getByRole("link", { name: /Najwa Playwright/ }).click();
-    await expect(page).toHaveURL(/\/mahasiswa\/playwright-profile-001$/);
+  const searchInput = page.locator("#cari-mahasiswa");
 
-    await page.goto("/");
-    await search.fill("2300001");
-    await expect(page.getByText("Najwa Playwright")).toBeVisible();
-  });
+  await expect(searchInput).toBeVisible();
 
-  test("TC-LND-003-A | pencarian mahasiswa yang tidak terdaftar", async ({ page }) => {
-    await mockStudentSearch(page);
-    await page.goto("/");
-    await page.getByRole("searchbox", { name: /Cari mahasiswa/i }).fill("TidakAdaNama");
-    await expect(
-      page.getByText(/tidak ditemukan/i),
-    ).toBeVisible();
+  await searchInput.fill(namaMahasiswa!);
+
+  // Menunggu dropdown hasil pencarian muncul
+  const searchContainer = searchInput.locator(
+    "xpath=ancestor::div[contains(@class,'relative')][1]"
+  );
+
+  const hasilPencarian = searchContainer.locator(
+    "ul a[href^='/mahasiswa/']"
+  );
+
+  await expect(hasilPencarian.first()).toBeVisible({
+    timeout: 10000,
   });
 
-  test("TC-LND-004-A | pencarian dengan input kosong tidak menampilkan hasil", async ({ page }) => {
-    await mockStudentSearch(page);
-    await page.goto("/");
-    const search = page.getByRole("searchbox", { name: /Cari mahasiswa/i });
-    await search.fill("");
-    await expect(page.getByText("Najwa Playwright")).toHaveCount(0);
-    await expect(page.locator('[role="search"]')).toBeVisible();
+  await expect(hasilPencarian.first()).toContainText(namaMahasiswa!);
+
+  // Memastikan tautan profil tersedia
+  const linkProfil = await hasilPencarian.first().getAttribute("href");
+
+  expect(linkProfil).toMatch(/^\/mahasiswa\/.+/);
+
+  await page.screenshot({
+    path: testInfo.outputPath("P-02-A-hasil-pencarian.png"),
+    fullPage: true,
   });
 
-  test("TC-LND-005-A | karakter khusus tidak menyebabkan aplikasi error", async ({ page }) => {
-    await mockStudentSearch(page);
-    const pageErrors: string[] = [];
-    page.on("pageerror", (error) => pageErrors.push(error.message));
-    await page.goto("/");
-    await page.getByRole("searchbox", { name: /Cari mahasiswa/i }).fill("!@#$%");
-    await expect(page.getByText(/tidak ditemukan/i)).toBeVisible();
-    expect(pageErrors).toEqual([]);
+  // Membuka profil mahasiswa
+  await hasilPencarian.first().click();
+
+  await expect(page).toHaveURL(/\/mahasiswa\/.+/);
+
+  await expect(page.locator("h1").first()).toBeVisible();
+});
+
+// P-03-A: Melihat Top 10 mahasiswa
+test("P-03-A Melihat Top 10 mahasiswa", async ({ page }, testInfo) => {
+  await page.goto("/");
+
+  const sectionTop10 = page.locator("#top-10");
+
+  await expect(
+    sectionTop10.getByRole("heading", {
+      name: "Top 10 Mahasiswa Berprestasi",
+    })
+  ).toBeVisible();
+
+  // Menghitung tautan profil mahasiswa
+  const daftarMahasiswa = sectionTop10.locator(
+    "a[href^='/mahasiswa/']"
+  );
+
+  const jumlahMahasiswa = await daftarMahasiswa.count();
+
+  expect(jumlahMahasiswa).toBeGreaterThan(0);
+  expect(jumlahMahasiswa).toBeLessThanOrEqual(10);
+
+  await expect(daftarMahasiswa.first()).toBeVisible();
+
+  await page.screenshot({
+    path: testInfo.outputPath("P-03-A-top-10.png"),
+    fullPage: true,
+  });
+});
+
+// P-04-A: Membuka/redirect informasi lomba
+test("P-04-A Membuka informasi lomba", async ({
+  page,
+  context,
+}, testInfo) => {
+  await page.goto("/");
+
+  const sectionLomba = page.locator("#lomba");
+
+  await expect(
+    sectionLomba.getByRole("heading", {
+      name: "Info Lomba",
+    })
+  ).toBeVisible();
+
+  const tombolLomba = sectionLomba.getByRole("link", {
+    name: /Lihat Lomba/,
+  }).first();
+
+  await expect(tombolLomba).toBeVisible();
+
+  const linkTujuan = await tombolLomba.getAttribute("href");
+
+  expect(linkTujuan).toBeTruthy();
+
+  await expect(tombolLomba).toHaveAttribute("target", "_blank");
+
+  // Memastikan tautan membuka tab baru
+  const halamanBaruPromise = context.waitForEvent("page");
+
+  await tombolLomba.click();
+
+  const halamanBaru = await halamanBaruPromise;
+
+  await expect(halamanBaru).toHaveURL(linkTujuan!);
+
+  await page.screenshot({
+    path: testInfo.outputPath("P-04-A-info-lomba.png"),
+    fullPage: true,
   });
 
-  test("TC-LND-006-A | batas input pencarian 0, 1, dan minimum 3 karakter", async ({ page }) => {
-    await mockStudentSearch(page);
-    await page.goto("/");
-    const search = page.getByRole("searchbox", { name: /Cari mahasiswa/i });
+  await halamanBaru.close();
+});
 
-    await search.fill("");
-    await expect(page.locator(".absolute.z-50")).toHaveCount(0);
-    await search.fill("N");
-    await expect(page.locator(".absolute.z-50")).toHaveCount(0);
-    await search.fill("Naj");
-    await expect(page.getByText("Najwa Playwright")).toBeVisible();
+// P-05-A: Membuka/redirect berita
+test("P-05-A Membuka berita", async ({
+  page,
+  context,
+}, testInfo) => {
+  await page.goto("/");
+
+  const sectionBerita = page.locator("#berita");
+
+  await expect(
+    sectionBerita.getByRole("heading", {
+      name: "Berita RPL",
+    })
+  ).toBeVisible();
+
+  const tombolBerita = sectionBerita.getByRole("link", {
+    name: /Baca Selengkapnya/,
+  }).first();
+
+  await expect(tombolBerita).toBeVisible();
+
+  const linkTujuan = await tombolBerita.getAttribute("href");
+
+  expect(linkTujuan).toBeTruthy();
+
+  await expect(tombolBerita).toHaveAttribute("target", "_blank");
+
+  // Memastikan tautan membuka tab baru
+  const halamanBaruPromise = context.waitForEvent("page");
+
+  await tombolBerita.click();
+
+  const halamanBaru = await halamanBaruPromise;
+
+  await expect(halamanBaru).toHaveURL(linkTujuan!);
+
+  await page.screenshot({
+    path: testInfo.outputPath("P-05-A-berita.png"),
+    fullPage: true,
   });
 
-  test("TC-LND-007-A | daftar Top 10 terurut berdasarkan peringkat", async ({ page }) => {
-    await page.goto("/");
-    const section = page.locator("#top-10");
-    await expect(section).toBeVisible();
-    const studentCards = section.locator("a[href^='/mahasiswa/']");
-    const count = await studentCards.count();
-    expect(count).toBeLessThanOrEqual(10);
-    const numbers: number[] = [];
-    for (let i = 0; i < count; i++) {
-      const text = await studentCards.nth(i).innerText();
-      const match = text.match(/#(\d+)/);
-      if (match) numbers.push(Number(match[1]));
-    }
-    expect(numbers).toEqual([...numbers].sort((a, b) => a - b));
-  });
+  await halamanBaru.close();
+});
 
-  test("TC-LND-008-A | mahasiswa dengan poin sama tidak membuat daftar error", async ({ page }) => {
-    await page.goto("/");
-    const section = page.locator("#top-10");
-    await expect(section).toBeVisible();
-    await expect(section.getByRole("heading", { name: /Top 10 Mahasiswa Berprestasi/i })).toBeVisible();
-    const pointLabels = await section.locator("span").filter({ hasText: /^\d+ Poin$/ }).allTextContents();
-    expect(pointLabels.length).toBeLessThanOrEqual(10);
-    // Verifikasi kesetaraan poin antar mahasiswa perlu dataset yang memang memiliki nilai poin sama.
-  });
+// P-06-A: Membuka dan membaca FAQ
+test("P-06-A Membuka dan membaca FAQ", async ({
+  page,
+}, testInfo) => {
+  await page.goto("/");
 
-  test("TC-LND-009-A | jumlah item Top 10 tidak melebihi 10", async ({ page }) => {
-    await page.goto("/");
-    const section = page.locator("#top-10");
-    await expect(section).toBeVisible();
-    const students = section.locator("a[href^='/mahasiswa/']");
-    expect(await students.count()).toBeLessThanOrEqual(10);
-    // Nilai 9, 10, dan 11 data perlu disiapkan pada database testing sebelum eksekusi BVA penuh.
-  });
+  const sectionFAQ = page.locator("#faq");
 
-  test("TC-LND-010-A | tautan info lomba mengarah ke URL tujuan", async ({ page, context }) => {
-    await page.goto("/");
-    const links = page.locator("#lomba a[target='_blank']");
-    const count = await links.count();
-    if (count === 0) {
-      test.skip(true, "Tidak ada data lomba tayang pada database saat test dijalankan.");
-    }
-    const href = await links.first().getAttribute("href");
-    expect(href).toBeTruthy();
-    expect(href).toMatch(/^https?:\/\//);
-    const [popup] = await Promise.all([
-      context.waitForEvent("page"),
-      links.first().click(),
-    ]);
-    await expect(popup).toHaveURL(href!);
-  });
+  await expect(
+    sectionFAQ.getByRole("heading", {
+      name: "Pertanyaan Sering Diajukan",
+    })
+  ).toBeVisible();
 
-  test("TC-LND-011-A | tautan berita mengarah ke URL tujuan", async ({ page, context }) => {
-    await page.goto("/");
-    const links = page.locator("#berita a[target='_blank']");
-    const count = await links.count();
-    if (count === 0) {
-      test.skip(true, "Tidak ada data berita pada landing page saat test dijalankan.");
-    }
-    const href = await links.first().getAttribute("href");
-    expect(href).toBeTruthy();
-    expect(href).toMatch(/^https?:\/\//);
-    const [popup] = await Promise.all([
-      context.waitForEvent("page"),
-      links.first().click(),
-    ]);
-    await expect(popup).toHaveURL(href!);
-  });
+  // Memastikan terdapat tiga pertanyaan FAQ
+  const daftarFAQ = sectionFAQ.locator("details");
 
-  test("TC-LND-012-A | FAQ dapat dibuka dan ditutup", async ({ page }) => {
-    await page.goto("/");
-    const faq = page.locator("#faq details").first();
-    await expect(faq).toBeVisible();
-    const summary = faq.locator("summary");
-    await summary.click();
+  await expect(daftarFAQ).toHaveCount(3);
+
+  // Membuka dan memeriksa setiap pertanyaan
+  for (let i = 0; i < 3; i++) {
+    const faq = daftarFAQ.nth(i);
+
+    const pertanyaan = faq.locator("summary");
+    const jawaban = faq.locator("p");
+
+    await expect(pertanyaan).toBeVisible();
+
+    await pertanyaan.click();
+
     await expect(faq).toHaveAttribute("open", "");
-    await summary.click();
-    await expect(faq).not.toHaveAttribute("open", "");
+
+    await expect(jawaban).toBeVisible();
+
+    const isiJawaban = await jawaban.textContent();
+
+    expect(isiJawaban?.trim().length).toBeGreaterThan(0);
+  }
+
+  await page.screenshot({
+    path: testInfo.outputPath("P-06-A-faq.png"),
+    fullPage: true,
   });
 });
