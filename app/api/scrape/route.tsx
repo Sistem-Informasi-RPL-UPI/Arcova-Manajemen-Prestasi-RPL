@@ -1,4 +1,4 @@
-import { runScraper, type Progress } from "@/lib/scraper";
+import type { Progress } from "@/lib/scraper";
 import { DEFAULT_LIMIT, MAX_LIMIT } from "@/lib/scraper-config";
 
 export const runtime = "nodejs";
@@ -38,6 +38,7 @@ export async function POST(request: Request) {
       };
 
       try {
+        const { runScraper } = await import("@/lib/scraper");
         await runScraper(send, limit);
       } catch {
         // Detail error sudah dikirim sebagai progress.
