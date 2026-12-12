@@ -20,6 +20,10 @@ const navItems = [
     label: "Manage Dosen",
     href: "/admin/manage/dosen",
   },
+  {
+    label: "Manage Berita",
+    href: "/admin/manage/berita",
+  },
 ];
 
 export default function TopNavAdmin() {
