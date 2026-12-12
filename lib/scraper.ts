@@ -423,6 +423,7 @@ export async function runScraper(
       items,
       IMAGE_CONCURRENCY,
       async (item, i) => {
+        if (!item.image) return;
         try {
           item.image = await downloadImage(context, item.image, i);
         } catch (error) {
@@ -437,7 +438,9 @@ export async function runScraper(
           : undefined,
       }),
     );
-    await removeStaleImages(items.map((item) => item.image));
+    await removeStaleImages(
+      items.map((item) => item.image).filter((img): img is string => Boolean(img)),
+    );
 
     await step("save", `Menyimpan ${items.length} berita ke lib/data.ts`, () =>
       saveBerita(items),
