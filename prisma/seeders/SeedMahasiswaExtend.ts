@@ -1,49 +1,70 @@
+
 import type { PrismaClient } from "@prisma/client";
 import { MAHASISWA_IDS, mahasiswaData } from "./SeedMahasiswa";
+import { achievementData } from "./SeedAchievement";
 
-// Re-export agar seeder lain (seperti SeedAchievement) tetap kompatibel.
+// Re-export agar seeder lain tetap kompatibel.
 export { MAHASISWA_IDS };
 
 /**
  * ============================================================================
  * DATA SEEDER: MahasiswaExtend (tabel: mahasiswa_extend)
  * ============================================================================
- * Terhubung langsung dengan data pada `SeedMahasiswa` melalui `id` dan `nim`
- * (NIM diawali "24...").
- * Ubah `totalPrestasi` dan `poins` pada objek di bawah sesuai kebutuhan.
+ *
+ * Data dihitung otomatis berdasarkan achievementData.
+ *
+ * totalPrestasi = Jumlah seluruh prestasi mahasiswa.
+ * poins         = Akumulasi poin seluruh prestasi mahasiswa.
  */
-const prestasiOverrides: Record<string, { totalPrestasi: number; poins: number }> = {
-  [MAHASISWA_IDS.budi]: { totalPrestasi: 2, poins: 150 },
-  [MAHASISWA_IDS.siti]: { totalPrestasi: 1, poins: 100 },
-  [MAHASISWA_IDS.andi]: { totalPrestasi: 2, poins: 135 },
-  [MAHASISWA_IDS.dewi]: { totalPrestasi: 0, poins: 0 },
-  [MAHASISWA_IDS.rizky]: { totalPrestasi: 0, poins: 0 },
-  [MAHASISWA_IDS.putri]: { totalPrestasi: 0, poins: 0 },
-  [MAHASISWA_IDS.fajar]: { totalPrestasi: 0, poins: 0 },
-  [MAHASISWA_IDS.nadia]: { totalPrestasi: 0, poins: 0 },
-  [MAHASISWA_IDS.dimas]: { totalPrestasi: 0, poins: 0 },
-  [MAHASISWA_IDS.aulia]: { totalPrestasi: 0, poins: 0 },
-};
+
+const prestasiSummary = achievementData.reduce(
+    (acc, achievement) => {
+        const mahasiswaId = achievement.mahasiswaId;
+
+        if (!acc[mahasiswaId]) {
+            acc[mahasiswaId] = {
+                totalPrestasi: 0,
+                poins: 0,
+            };
+        }
+
+        acc[mahasiswaId].totalPrestasi += 1;
+        acc[mahasiswaId].poins += achievement.poin;
+
+        return acc;
+    },
+    {} as Record<
+        string,
+        {
+            totalPrestasi: number;
+            poins: number;
+        }
+    >
+);
 
 export const mahasiswaExtendData = mahasiswaData.map((mhs) => ({
-  id: mhs.id,
-  nim: mhs.nim,
-  totalPrestasi: prestasiOverrides[mhs.id]?.totalPrestasi ?? 0,
-  poins: prestasiOverrides[mhs.id]?.poins ?? 0,
+    id: mhs.id,
+    nim: mhs.nim,
+    totalPrestasi: prestasiSummary[mhs.id]?.totalPrestasi ?? 0,
+    poins: prestasiSummary[mhs.id]?.poins ?? 0,
 }));
 
-export async function seedMahasiswaExtend(prisma: PrismaClient): Promise<void> {
-  for (const item of mahasiswaExtendData) {
-    await prisma.mahasiswaExtend.upsert({
-      where: { id: item.id },
-      update: {
-        nim: item.nim,
-        totalPrestasi: item.totalPrestasi,
-        poins: item.poins,
-      },
-      create: item,
-    });
-  }
+export async function seedMahasiswaExtend(
+    prisma: PrismaClient
+): Promise<void> {
+    for (const item of mahasiswaExtendData) {
+        await prisma.mahasiswaExtend.upsert({
+            where: { id: item.id },
+            update: {
+                nim: item.nim,
+                totalPrestasi: item.totalPrestasi,
+                poins: item.poins,
+            },
+            create: item,
+        });
+    }
 
-  console.log(`✓ SeedMahasiswaExtend: ${mahasiswaExtendData.length} data berhasil di-seed.`);
+    console.log(
+        `✓ SeedMahasiswaExtend: ${mahasiswaExtendData.length} data berhasil di-seed.`
+    );
 }
