@@ -3,6 +3,7 @@ export interface Category {
     name: string;
     displayId: string;
     isDisplayed: boolean;
+    achievementCount?: number;
 }
 
 export interface Group {
@@ -14,8 +15,9 @@ export interface Group {
 }
 
 export interface DeleteTarget {
-    type: "group" | "category";
+    type: "group" | "category" | "clear_achievements";
     groupId: string;
     categoryId?: string;
     name: string;
+    count?: number;
 }

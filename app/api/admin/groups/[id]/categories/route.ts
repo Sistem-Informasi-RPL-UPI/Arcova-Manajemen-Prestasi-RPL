@@ -131,6 +131,10 @@ export async function POST(
                 title: body.title.trim(),
                 groupId: id,
                 order: nextOrder,
+                isDisplayed:
+                    typeof body.isDisplayed === "boolean"
+                        ? body.isDisplayed
+                        : false,
                 format: body.format ?? {},
                 calculationMethod: body.calculationMethod ?? "Matrix",
                 ...(body.calculation !== undefined &&

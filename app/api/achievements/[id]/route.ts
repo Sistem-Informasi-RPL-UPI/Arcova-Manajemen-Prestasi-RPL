@@ -190,10 +190,7 @@ export async function PUT(
       const f = form.get(`file:${nama}`);
       const sebelumnya = dataLama[nama];
       if (f instanceof File && f.size > 0) berkas.set(nama, f);
-      else if (
-        typeof sebelumnya === "string" &&
-        (isManagedBlobUrl(sebelumnya) || sebelumnya.startsWith(prefix))
-      ) {
+      else if (typeof sebelumnya === "string" && sebelumnya.trim() !== "") {
         dipertahankan.set(nama, sebelumnya);
       }
     }

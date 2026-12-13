@@ -11,6 +11,7 @@ interface DynamicFormProps {
   onChange: (name: string, value: FieldValue) => void;
   /** Nama field upload yang sudah punya file tersimpan (mode edit). */
   fileLama?: Set<string>;
+  fileLamaUrls?: Record<string, string>;
 }
 
 const QUESTION_TYPE_ORDER: Record<string, number> = {
@@ -24,7 +25,7 @@ const QUESTION_TYPE_ORDER: Record<string, number> = {
  * Menggambar field sesuai `format` kategori dari database. Seluruh nilai disimpan di form induk
  * (terkontrol), field yang bergantung pada `showConditional` muncul atau hilang otomatis.
  */
-export default function DynamicForm({ format, values, errors, onChange, fileLama }: DynamicFormProps) {
+export default function DynamicForm({ format, values, errors, onChange, fileLama, fileLamaUrls }: DynamicFormProps) {
   const orderedFields = Object.entries(format).sort(([, a], [, b]) => {
     const typeDiff =
       (QUESTION_TYPE_ORDER[a.questionType] ?? Number.MAX_SAFE_INTEGER) -
@@ -49,7 +50,15 @@ export default function DynamicForm({ format, values, errors, onChange, fileLama
           const lebar = config.questionType === "upload" || config.questionType === "table_data";
           return (
             <div key={name} className={lebar ? "md:col-span-2" : ""}>
-              <FormField name={name} config={config} value={values[name]} error={errors[name]} onChange={onChange} adaFileLama={fileLama?.has(name)} />
+              <FormField
+                name={name}
+                config={config}
+                value={values[name]}
+                error={errors[name]}
+                onChange={onChange}
+                adaFileLama={fileLama?.has(name) || Boolean(fileLamaUrls?.[name])}
+                existingFileUrl={fileLamaUrls?.[name]}
+              />
             </div>
           );
         })}

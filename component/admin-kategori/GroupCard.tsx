@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Check, Pencil, Plus, Trash2, X } from "lucide-react";
+import { Check, Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
 import type { Group } from "./types";
 
 interface GroupCardProps {
@@ -10,6 +10,7 @@ interface GroupCardProps {
   editingName: string;
   /** true jika ada aksi lain yang sedang berjalan (tombol Tambah Kategori dinonaktifkan). */
   locked: boolean;
+  isSaving?: boolean;
   onEditingNameChange: (value: string) => void;
   onSaveEdit: () => void;
   onCancelEdit: () => void;
@@ -29,6 +30,7 @@ export default function GroupCard({
   isEditing,
   editingName,
   locked,
+  isSaving = false,
   onEditingNameChange,
   onSaveEdit,
   onCancelEdit,
@@ -59,19 +61,26 @@ export default function GroupCard({
                 autoFocus
                 type="text"
                 value={editingName}
+                disabled={isSaving}
                 onChange={(e) => onEditingNameChange(e.target.value)}
-                className="h-9 min-w-0 flex-1 border-b-2 border-[#2032B5] bg-transparent px-1 text-base font-extrabold text-[#1E293B] outline-none md:text-lg"
+                className="h-9 min-w-0 flex-1 border-b-2 border-[#2032B5] bg-transparent px-1 text-base font-extrabold text-[#1E293B] outline-none disabled:opacity-60 md:text-lg"
                 placeholder="Masukkan nama group..."
                 required
               />
-              <button type="submit" title="Simpan" className="rounded-lg p-2 text-green-600 transition hover:bg-green-50">
-                <Check size={19} />
+              <button
+                type="submit"
+                disabled={isSaving}
+                title="Simpan"
+                className="rounded-lg p-2 text-green-600 transition hover:bg-green-50 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {isSaving ? <Loader2 size={19} className="animate-spin" /> : <Check size={19} />}
               </button>
               <button
                 type="button"
                 onClick={onCancelEdit}
+                disabled={isSaving}
                 title="Batal"
-                className="rounded-lg p-2 text-[#94A3B8] transition hover:bg-red-50 hover:text-red-500"
+                className="rounded-lg p-2 text-[#94A3B8] transition hover:bg-red-50 hover:text-red-500 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <X size={19} />
               </button>
