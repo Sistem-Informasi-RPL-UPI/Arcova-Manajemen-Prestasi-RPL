@@ -1,8 +1,23 @@
+import { prisma } from "@/lib/prisma";
 import type { Berita } from "@/types/landing";
 import Carousel from "./Carousel";
 import { CAROUSEL_ITEM_CLASS } from "./carouselStyles";
 
-export default function BeritaSection({ items }: { items: Berita[] }) {
+export default async function BeritaSection({ items }: { items?: Berita[] }) {
+  const beritaList: Berita[] =
+    items ??
+    (
+      await prisma.berita.findMany({
+        orderBy: [{ order: "asc" }, { createdAt: "desc" }],
+      })
+    ).map((b) => ({
+      id: b.id,
+      title: b.title,
+      excerpt: b.excerpt,
+      image: b.image || undefined,
+      url: b.url,
+    }));
+
   return (
     <section id="berita" className="mx-auto w-full max-w-[1440px] scroll-mt-24 px-5 py-10 sm:px-8 sm:py-12 lg:px-12">
       <h2 className="text-2xl font-extrabold text-slate-900 sm:text-3xl">Berita RPL</h2>
@@ -11,14 +26,14 @@ export default function BeritaSection({ items }: { items: Berita[] }) {
         Rekayasa Perangkat Lunak UPI.
       </p>
 
-      {items.length === 0 ? (
+      {beritaList.length === 0 ? (
         <p className="mt-8 rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
           Belum ada berita.
         </p>
       ) : (
         <div className="mt-8">
           <Carousel label="Berita RPL">
-            {items.map((b) => (
+            {beritaList.map((b) => (
               <article
                 key={b.id}
                 className={`${CAROUSEL_ITEM_CLASS} flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm`}

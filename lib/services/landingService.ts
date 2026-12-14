@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import type { Lomba, LandingData, TopStudent } from "@/types/landing";
+import type { Berita, Lomba, LandingData, TopStudent } from "@/types/landing";
 import { tanggalJakarta } from "@/lib/portfolio/mappers";
 
 function awalHariJakarta(): Date {
@@ -7,7 +7,7 @@ function awalHariJakarta(): Date {
 }
 
 export async function getLandingData(): Promise<LandingData> {
-  const [mahasiswaList, contests] = await Promise.all([
+  const [mahasiswaList, beritaList, contests] = await Promise.all([
     prisma.mahasiswaExtend.findMany({
       select: {
         id: true,
@@ -27,6 +27,9 @@ export async function getLandingData(): Promise<LandingData> {
           },
         },
       },
+    }),
+    prisma.berita.findMany({
+      orderBy: [{ order: "asc" }, { createdAt: "desc" }],
     }),
     prisma.contest.findMany({
       // Awal hari ini (WIB): lomba tetap tayang sampai akhir hari tenggatnya.
@@ -59,6 +62,14 @@ export async function getLandingData(): Promise<LandingData> {
     ...m,
   }));
 
+  const berita: Berita[] = beritaList.map((b) => ({
+    id: b.id,
+    title: b.title,
+    excerpt: b.excerpt,
+    image: b.image || undefined,
+    url: b.url,
+  }));
+
   const lomba: Lomba[] = contests.map((c) => ({
     id: c.id,
     title: c.title,
@@ -67,5 +78,5 @@ export async function getLandingData(): Promise<LandingData> {
     link: c.link,
   }));
 
-  return { top10, lomba };
+  return { top10, berita, lomba };
 }
