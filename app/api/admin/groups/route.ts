@@ -8,25 +8,43 @@ export async function GET() {
         const auth = await requireAdminSession();
         if (auth.errorResponse) return auth.errorResponse;
         
-        const groups = await prisma.categoryGroup.findMany({
-            orderBy: [
-                { order: "asc" },
-                { id: "asc" },
-            ],
-            include: {
-                categories: {
-                    orderBy: [
-                        { order: "asc" },
-                        { title: "asc" },
-                    ],
+        const [groups, groupedCounts] = await Promise.all([
+            prisma.categoryGroup.findMany({
+                orderBy: [
+                    { order: "asc" },
+                    { id: "asc" },
+                ],
+                include: {
+                    categories: {
+                        orderBy: [
+                            { order: "asc" },
+                            { title: "asc" },
+                        ],
+                    },
                 },
-            },
-        });
+            }),
+            prisma.achievement.groupBy({
+                by: ["categoryId"],
+                _count: { _all: true },
+            }),
+        ]);
+
+        const countMap = new Map(
+            groupedCounts.map((row) => [row.categoryId, row._count._all])
+        );
+
+        const data = groups.map((group) => ({
+            ...group,
+            categories: group.categories.map((category) => ({
+                ...category,
+                achievementCount: countMap.get(category.id) ?? 0,
+            })),
+        }));
 
         return NextResponse.json({
             success: true,
             message: "Berhasil mengambil data category group",
-            data: groups,
+            data,
         });
     } catch (error) {
         console.error("GET GROUP ERROR:", error);

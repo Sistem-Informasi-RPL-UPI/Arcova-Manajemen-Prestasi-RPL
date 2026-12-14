@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Eye, EyeOff, Loader2, SlidersHorizontal, Trash2, X } from "lucide-react";
+import { Check, Eraser, Eye, EyeOff, Loader2, SlidersHorizontal, Trash2, X } from "lucide-react";
 import type { Category } from "./types";
 
 interface CategoryCardProps {
@@ -9,12 +9,14 @@ interface CategoryCardProps {
   editingName: string;
   /** true jika ada aksi lain yang sedang berjalan (tombol Edit Form dinonaktifkan). */
   locked: boolean;
+  isSaving?: boolean;
   isToggling?: boolean;
   onEditingNameChange: (value: string) => void;
   onSaveEdit: () => void;
   onCancelEdit: () => void;
   onEditForm: () => void;
   onToggleDisplay?: () => void;
+  onClearAchievements?: () => void;
   onDelete: () => void;
 }
 
@@ -24,15 +26,18 @@ export default function CategoryCard({
   isEditing,
   editingName,
   locked,
+  isSaving = false,
   isToggling = false,
   onEditingNameChange,
   onSaveEdit,
   onCancelEdit,
   onEditForm,
   onToggleDisplay,
+  onClearAchievements,
   onDelete,
 }: CategoryCardProps) {
   const isDisplayed = category.isDisplayed ?? true;
+  const achievementCount = category.achievementCount ?? 0;
   return (
     <div
       className={`flex flex-col justify-between gap-4 rounded-xl border px-4 py-4 transition sm:flex-row sm:items-center ${
@@ -55,19 +60,26 @@ export default function CategoryCard({
               autoFocus
               type="text"
               value={editingName}
+              disabled={isSaving}
               onChange={(e) => onEditingNameChange(e.target.value)}
-              className="h-9 min-w-0 flex-1 border-b-2 border-[#2032B5] bg-transparent px-1 text-sm font-medium text-[#172036] outline-none md:text-base"
+              className="h-9 min-w-0 flex-1 border-b-2 border-[#2032B5] bg-transparent px-1 text-sm font-medium text-[#172036] outline-none disabled:opacity-60 md:text-base"
               placeholder="Masukkan nama kategori..."
               required
             />
-            <button type="submit" title="Simpan" className="rounded-lg p-2 text-green-600 transition hover:bg-green-50">
-              <Check size={18} />
+            <button
+              type="submit"
+              disabled={isSaving}
+              title="Simpan"
+              className="rounded-lg p-2 text-green-600 transition hover:bg-green-50 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {isSaving ? <Loader2 size={18} className="animate-spin" /> : <Check size={18} />}
             </button>
             <button
               type="button"
               onClick={onCancelEdit}
+              disabled={isSaving}
               title="Batal"
-              className="rounded-lg p-2 text-[#94A3B8] transition hover:bg-red-50 hover:text-red-500"
+              className="rounded-lg p-2 text-[#94A3B8] transition hover:bg-red-50 hover:text-red-500 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <X size={18} />
             </button>
@@ -115,6 +127,22 @@ export default function CategoryCard({
               )}
             </button>
           )}
+          {onClearAchievements && (
+            <button
+              type="button"
+              onClick={onClearAchievements}
+              disabled={locked || achievementCount === 0}
+              title={
+                achievementCount > 0
+                  ? `Bersihkan ${achievementCount} data prestasi pada kategori ini`
+                  : "Tidak ada data prestasi pada kategori ini"
+              }
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-700 transition hover:bg-amber-100 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-50 disabled:text-slate-400"
+            >
+              <Eraser size={14} />
+              Clear ({achievementCount})
+            </button>
+          )}
           <button
             type="button"
             onClick={onEditForm}
@@ -127,7 +155,7 @@ export default function CategoryCard({
             type="button"
             onClick={onDelete}
             title="Hapus Kategori"
-            className="text-[#9AABC0] transition hover:text-red-500"
+            className={`${ isDisplayed ? "text-slate-400" : "text-red-500" } transition hover:text-red-500`}
           >
             <Trash2 size={16} />
           </button>

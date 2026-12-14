@@ -7,7 +7,7 @@ export default function PageHeader({ onTambah }: PageHeaderProps) {
   return (
     <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
       <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-[28px]">
-        Manajemen Berita & Info Lomba
+        Manajemen Info Lomba
       </h1>
 
       <button

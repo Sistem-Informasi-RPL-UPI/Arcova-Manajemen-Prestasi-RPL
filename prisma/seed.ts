@@ -8,6 +8,7 @@ import { seedCategory } from "./seeders/SeedCategory";
 import { seedAchievement } from "./seeders/SeedAchievement";
 import { seedFiles } from "./seeders/SeedFiles";
 import { seedContest } from "./seeders/SeedContest";
+import { seedBerita } from "./seeders/SeedBerita";
 
 /**
  * Menghapus seluruh data di semua tabel secara berurutan (anak -> induk)
@@ -24,6 +25,7 @@ async function clearDatabase(): Promise<void> {
   await prisma.dosen.deleteMany();
   await prisma.files.deleteMany();
   await prisma.contest.deleteMany();
+  await prisma.berita.deleteMany();
 
   console.log("✓ Seluruh data lama berhasil dihapus.\n");
 }
@@ -52,6 +54,7 @@ async function main(): Promise<void> {
   // 4. Tabel independen lainnya
   await seedFiles(prisma);
   await seedContest(prisma);
+  await seedBerita(prisma);
 
   console.log("\nSemua seeder berhasil dijalankan!");
 }

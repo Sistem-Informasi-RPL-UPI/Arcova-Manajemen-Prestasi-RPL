@@ -12,6 +12,7 @@ import {
   barisTerisi,
   bulanAcuan,
   hitungPoin,
+  isVisible,
   pruneHidden,
   validasiForm,
   type CalcMethod,
@@ -133,23 +134,57 @@ export async function POST(request: NextRequest) {
       data[nama] = uploaded.url;
     }
 
+    // Kumpulkan NIM dari tabel_data mahasiswa (jika ada) agar seluruh anggota terdaftar mendapat salinan prestasi yang sama.
+    const tableNims = new Set<string>();
+    for (const [nama, def] of Object.entries(format)) {
+      const isMahasiswaTable =
+        def.questionType === "table_data" &&
+        isVisible(def, bersih) &&
+        (def.matchTo === "mahasiswa" ||
+          Object.keys(def.column ?? {}).some((c) => c.toUpperCase() === "NIM"));
+      if (!isMahasiswaTable) continue;
+
+      const nimCol = Object.keys(def.column ?? {}).find((c) => c.toUpperCase() === "NIM") ?? "NIM";
+      for (const row of barisTerisi(bersih[nama])) {
+        const nimVal = (row[nimCol] ?? "").trim();
+        if (nimVal) tableNims.add(nimVal);
+      }
+    }
+
+    const extraMahasiswa =
+      tableNims.size > 0
+        ? await prisma.mahasiswaExtend.findMany({
+            where: { nim: { in: Array.from(tableNims) } },
+            select: { id: true },
+          })
+        : [];
+    const recipientIds = Array.from(
+      new Set([mahasiswa.id, ...extraMahasiswa.map((m) => m.id)]),
+    );
+
     const bulan = bulanAcuan(format, bersih, new Date());
     const dibuat = await prisma.$transaction(async (tx) => {
-      const a = await tx.achievement.create({
-        data: {
-          categoryId: category.id,
-          mahasiswaId: mahasiswa.id,
-          poin: hasil.poin,
-          identifierMonth: bulan,
-          data: data as object,
-        },
-        select: { id: true, poin: true },
-      });
-      await tx.mahasiswaExtend.update({
-        where: { id: mahasiswa.id },
-        data: { totalPrestasi: { increment: 1 }, poins: { increment: hasil.poin } },
-      });
-      return a;
+      let utama: { id: string; poin: number } | null = null;
+      for (const targetId of recipientIds) {
+        const a = await tx.achievement.create({
+          data: {
+            categoryId: category.id,
+            mahasiswaId: targetId,
+            poin: hasil.poin,
+            identifierMonth: bulan,
+            data: data as object,
+          },
+          select: { id: true, poin: true },
+        });
+        await tx.mahasiswaExtend.update({
+          where: { id: targetId },
+          data: { totalPrestasi: { increment: 1 }, poins: { increment: hasil.poin } },
+        });
+        if (targetId === mahasiswa.id) {
+          utama = a;
+        }
+      }
+      return utama!;
     });
 
     return NextResponse.json(

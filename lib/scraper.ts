@@ -1,15 +1,15 @@
 import { createHash } from "node:crypto";
-import { mkdir, readdir, readFile, unlink, writeFile } from "node:fs/promises";
+import { mkdir, readdir, unlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import * as cheerio from "cheerio";
 import { chromium, type BrowserContext } from "playwright";
+import { prisma } from "@/lib/prisma";
 import type { Berita } from "@/types/landing";
 import { DEFAULT_LIMIT } from "@/lib/scraper-config";
 
 const SOURCE_URL =
   "https://kd-cibiru.upi.edu/index.php?option=com_sppagebuilder&view=page&id=40";
-const DATA_FILE = path.join(process.cwd(), "lib", "data.ts"); // pakai "src/lib" jika ada folder src
 const PUBLIC_DIR = path.join(process.cwd(), "public", "berita");
 const PUBLIC_URL = "/berita";
 const EXCERPT_MAX = 380;
@@ -247,33 +247,24 @@ export async function removeStaleImages(keep: string[]) {
   );
 }
 
-/* ------------------------------ data.ts ------------------------------- */
+/* ------------------------------ database ------------------------------ */
 
-/** Hanya mengganti array beritaRpl; isi lain di lib/data.ts tetap utuh. */
+/** Menyimpan seluruh hasil scraping berita ke tabel `berita` di database. */
 async function saveBerita(items: Berita[]) {
-  const source = await readFile(DATA_FILE, "utf8");
-  const pattern =
-    /export const beritaRpl\s*:\s*Berita\[\]\s*=\s*\[(?:\s*\];|[\s\S]*?\r?\n\];)/;
-  if (!pattern.test(source)) {
-    throw new Error(
-      '"export const beritaRpl: Berita[]" tidak ditemukan di lib/data.ts',
-    );
-  }
-
-  const rows = items.map((item) => {
-    const fields = Object.entries(item)
-      .map(([key, value]) => `    ${key}: ${JSON.stringify(value)},`)
-      .join("\n");
-    return `  {\n${fields}\n  },`;
+  await prisma.$transaction(async (tx) => {
+    await tx.berita.deleteMany();
+    if (items.length > 0) {
+      await tx.berita.createMany({
+        data: items.map((item, index) => ({
+          title: item.title,
+          excerpt: item.excerpt,
+          image: item.image || null,
+          url: item.url,
+          order: index,
+        })),
+      });
+    }
   });
-  const block = `export const beritaRpl: Berita[] = [\n${rows.join("\n")}\n];`;
-
-  // Replacer berupa fungsi supaya karakter "$" di judul tidak ditafsirkan.
-  await writeFile(
-    DATA_FILE,
-    source.replace(pattern, () => block),
-    "utf8",
-  );
 }
 
 /* ------------------------------- runner ------------------------------- */
@@ -442,7 +433,7 @@ export async function runScraper(
       items.map((item) => item.image).filter((img): img is string => Boolean(img)),
     );
 
-    await step("save", `Menyimpan ${items.length} berita ke lib/data.ts`, () =>
+    await step("save", `Menyimpan ${items.length} berita ke database`, () =>
       saveBerita(items),
     );
   } finally {

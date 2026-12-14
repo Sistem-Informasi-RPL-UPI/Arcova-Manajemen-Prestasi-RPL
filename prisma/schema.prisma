@@ -91,6 +91,19 @@ model Contest {
   @@map("contest")
 }
 
+model Berita {
+  id        String   @id @default(uuid()) @db.Char(36)
+  title     String   @db.VarChar(300)
+  excerpt   String   @db.Text
+  image     String?  @db.VarChar(500)
+  url       String   @db.VarChar(500)
+  order     Int      @default(0) @db.UnsignedSmallInt
+  createdAt DateTime @default(now()) @map("created_at") @db.DateTime(0)
+
+  @@index([order, createdAt])
+  @@map("berita")
+}
+
 model Mahasiswa {
   id        String @id @default(uuid())
   nim       String @unique @db.VarChar(10)

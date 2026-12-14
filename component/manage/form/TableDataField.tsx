@@ -35,7 +35,7 @@ export default function TableDataField({ name, config, rows, onChange, error }: 
 
   const label = isMahasiswa
     ? "mahasiswa (NIM 7 sampai 10 digit)"
-    : "dosen (NIP 18 digit)";
+    : "dosen (NIP minimal 18 digit)";
 
   const [lookupMap, setLookupMap] = useState<Record<string, LookupState>>({});
 

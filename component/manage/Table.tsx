@@ -7,6 +7,7 @@ import { InlineRowsSkeleton } from "../Skeletons";
 
 interface TableProps {
   selectedCategory: string;
+  refreshKey?: number;
   onDeleted: () => void | Promise<void>;
   onEdit: (item: Achievement) => void;
 }
@@ -43,6 +44,7 @@ interface TableResponse {
 
 export default function Table({
   selectedCategory,
+  refreshKey = 0,
   onDeleted,
   onEdit,
 }: TableProps) {
@@ -93,7 +95,7 @@ export default function Table({
     fetchAchievements();
 
     return () => controller.abort();
-  }, [selectedCategory]);
+  }, [selectedCategory, refreshKey]);
 
   const columns = Object.entries(format)
     .filter(([, config]) => config.showInTable === true)

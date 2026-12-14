@@ -38,5 +38,6 @@ export interface Lomba {
 /** Bentuk respons API Landing. */
 export interface LandingData {
   top10: TopStudent[];
+  berita: Berita[];
   lomba: Lomba[];
 }

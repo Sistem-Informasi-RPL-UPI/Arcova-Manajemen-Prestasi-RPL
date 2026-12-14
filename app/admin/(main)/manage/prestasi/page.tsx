@@ -1,6 +1,6 @@
 "use client";
 
-import { FolderPlus, Info } from "lucide-react";
+import { Check, FolderPlus, Info, X, XCircle } from "lucide-react";
 
 import GroupCard from "@/component/admin-kategori/GroupCard";
 import CategoryCard from "@/component/admin-kategori/CategoryCard";
@@ -47,8 +47,13 @@ export default function Page() {
         saveCategory,
 
         deleteCategory,
+        clearCategoryAchievements,
         deleteTarget,
         setDeleteTarget,
+        isDeleting,
+        isSaving,
+        notification,
+        setNotification,
         confirmDelete,
         togglingCategoryId,
         toggleCategoryVisibility,
@@ -94,9 +99,10 @@ export default function Page() {
                             {isAddingGroup && (
                                 <InlineAddForm
                                     variant="group"
-                                    label={`GROUP ${newGroupCode}`}
+                                    label=""
                                     value={newGroupName}
                                     placeholder="Masukkan nama group..."
+                                    isSaving={isSaving}
                                     onChange={setNewGroupName}
                                     onSave={saveNewGroup}
                                     onCancel={cancelAddGroup}
@@ -128,6 +134,7 @@ export default function Page() {
                                         isEditing={editingGroupId === group.id}
                                         editingName={editingGroupName}
                                         locked={locked}
+                                        isSaving={isSaving}
                                         onEditingNameChange={setEditingGroupName}
                                         onSaveEdit={() => saveGroup(group.id)}
                                         onCancelEdit={cancelEditGroup}
@@ -154,6 +161,8 @@ export default function Page() {
                                                     name: category.name,
                                                     isDisplayed:
                                                         category.isDisplayed,
+                                                    achievementCount:
+                                                        category.achievementCount,
                                                 }}
                                                 isEditing={
                                                     editingCategory?.groupId ===
@@ -163,6 +172,7 @@ export default function Page() {
                                                 }
                                                 editingName={editingCategoryName}
                                                 locked={locked}
+                                                isSaving={isSaving}
                                                 isToggling={
                                                     togglingCategoryId ===
                                                     category.id
@@ -189,6 +199,12 @@ export default function Page() {
                                                         category
                                                     )
                                                 }
+                                                onClearAchievements={() =>
+                                                    clearCategoryAchievements(
+                                                        group.id,
+                                                        category
+                                                    )
+                                                }
                                                 onDelete={() =>
                                                     deleteCategory(
                                                         group.id,
@@ -202,12 +218,10 @@ export default function Page() {
                                         {isAddingHere && (
                                             <InlineAddForm
                                                 variant="category"
-                                                label={group.code + "." +
-                                                    String(
-                                                        group.categories.length + 1
-                                                    ).padStart(2, "0")}
+                                                label=""
                                                 value={newCategoryName}
                                                 placeholder="Masukkan nama kategori..."
+                                                isSaving={isSaving}
                                                 onChange={setNewCategoryName}
                                                 onSave={() =>
                                                     saveNewCategory(group.id)
@@ -263,9 +277,60 @@ export default function Page() {
             {deleteTarget && (
                 <ConfirmDeleteDialog
                     target={deleteTarget}
+                    isDeleting={isDeleting}
                     onCancel={() => setDeleteTarget(null)}
                     onConfirm={confirmDelete}
                 />
+            )}
+
+            {/* POPUP NOTIFIKASI */}
+            {notification && (
+                <div
+                    className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 px-4 backdrop-blur-[2px]"
+                    role="dialog"
+                    aria-modal="true"
+                >
+                    <div className="relative w-full max-w-sm rounded-2xl bg-white p-7 text-center shadow-2xl">
+                        <button
+                            type="button"
+                            onClick={() => setNotification(null)}
+                            aria-label="Tutup notifikasi"
+                            className="absolute right-4 top-4 rounded-full p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                        >
+                            <X size={18} />
+                        </button>
+
+                        <div
+                            className={`mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full ${
+                                notification.type === "success"
+                                    ? "bg-green-100 text-green-600"
+                                    : "bg-red-100 text-red-600"
+                            }`}
+                        >
+                            {notification.type === "success" ? (
+                                <Check size={30} strokeWidth={2.5} />
+                            ) : (
+                                <XCircle size={30} strokeWidth={2.5} />
+                            )}
+                        </div>
+
+                        <h2 className="text-xl font-bold text-[#363B58]">
+                            {notification.title}
+                        </h2>
+
+                        <p className="mt-2 text-sm leading-relaxed text-slate-500">
+                            {notification.message}
+                        </p>
+
+                        <button
+                            type="button"
+                            onClick={() => setNotification(null)}
+                            className="mt-6 w-full rounded-xl bg-[#2032B5] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#182696]"
+                        >
+                            Oke
+                        </button>
+                    </div>
+                </div>
             )}
         </div>
     );

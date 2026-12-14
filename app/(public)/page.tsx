@@ -10,7 +10,6 @@ import Faq from "@/component/landing/Faq";
 import CtaSection from "@/component/landing/CtaSection";
 import { LandingTopDanLombaSkeleton } from "@/component/Skeletons";
 
-import { beritaRpl } from "@/lib/data";
 import { getLandingData } from "@/lib/services/landingService";
 
 export const metadata: Metadata = {
@@ -19,11 +18,11 @@ export const metadata: Metadata = {
 
 async function TopDanLomba() {
   await connection(); // filter deadline lomba memakai tanggal sekarang
-  const { top10, lomba } = await getLandingData();
+  const { top10, berita, lomba } = await getLandingData();
   return (
     <>
       <Top10 students={top10} />
-      <BeritaSection items={beritaRpl} />
+      <BeritaSection items={berita} />
       <LombaSection items={lomba} />
     </>
   );
