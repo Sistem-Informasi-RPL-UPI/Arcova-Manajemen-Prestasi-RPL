@@ -39,6 +39,14 @@ export default function useAdminCategories() {
     const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null);
     const [isDeleting, setIsDeleting] = useState(false);
 
+    // SAVING & NOTIFICATION
+    const [isSaving, setIsSaving] = useState(false);
+    const [notification, setNotification] = useState<{
+        type: "success" | "error";
+        title: string;
+        message: string;
+    } | null>(null);
+
     // TOGGLE DISPLAY
     const [togglingCategoryId, setTogglingCategoryId] = useState<string | null>(
         null
@@ -110,6 +118,10 @@ export default function useAdminCategories() {
                                     categoryIndex + 1
                                 ).padStart(2, "0")}`,
                                 isDisplayed: category.isDisplayed ?? true,
+                                achievementCount:
+                                    typeof category.achievementCount === "number"
+                                        ? category.achievementCount
+                                        : 0,
                             })
                         ),
                     };
@@ -120,11 +132,14 @@ export default function useAdminCategories() {
         } catch (error) {
             console.error("FETCH GROUP ERROR:", error);
 
-            alert(
-                error instanceof Error
-                    ? error.message
-                    : "Gagal mengambil data group"
-            );
+            setNotification({
+                type: "error",
+                title: "Gagal Memuat Data",
+                message:
+                    error instanceof Error
+                        ? error.message
+                        : "Gagal mengambil data group",
+            });
         } finally {
             setIsLoadingGroups(false);
         }
@@ -157,8 +172,9 @@ export default function useAdminCategories() {
     };
 
     const saveNewGroup = async () => {
-        if (!newGroupName.trim()) return;
+        if (!newGroupName.trim() || isSaving) return;
 
+        setIsSaving(true);
         try {
             const response = await fetch("/api/admin/groups", {
                 method: "POST",
@@ -182,15 +198,24 @@ export default function useAdminCategories() {
             await fetchGroups();
             cancelAddGroup();
 
-            alert("Group berhasil ditambahkan!");
+            setNotification({
+                type: "success",
+                title: "Berhasil",
+                message: "Group berhasil ditambahkan!",
+            });
         } catch (error) {
             console.error("POST GROUP ERROR:", error);
 
-            alert(
-                error instanceof Error
-                    ? error.message
-                    : "Gagal menambahkan group"
-            );
+            setNotification({
+                type: "error",
+                title: "Gagal Menambahkan Group",
+                message:
+                    error instanceof Error
+                        ? error.message
+                        : "Gagal menambahkan group",
+            });
+        } finally {
+            setIsSaving(false);
         }
     };
 
@@ -214,8 +239,9 @@ export default function useAdminCategories() {
     };
 
     const saveGroup = async (groupId: string) => {
-        if (!editingGroupName.trim()) return;
+        if (!editingGroupName.trim() || isSaving) return;
 
+        setIsSaving(true);
         try {
             const response = await fetch(
                 `/api/admin/groups/${groupId}`,
@@ -251,15 +277,24 @@ export default function useAdminCategories() {
 
             cancelEditGroup();
 
-            alert("Nama group berhasil diperbarui!");
+            setNotification({
+                type: "success",
+                title: "Berhasil",
+                message: "Nama group berhasil diperbarui!",
+            });
         } catch (error) {
             console.error("PUT GROUP ERROR:", error);
 
-            alert(
-                error instanceof Error
-                    ? error.message
-                    : "Gagal mengubah nama group"
-            );
+            setNotification({
+                type: "error",
+                title: "Gagal Mengubah Group",
+                message:
+                    error instanceof Error
+                        ? error.message
+                        : "Gagal mengubah nama group",
+            });
+        } finally {
+            setIsSaving(false);
         }
     };
 
@@ -295,8 +330,9 @@ export default function useAdminCategories() {
     const saveNewCategory = async (groupId: string) => {
         const title = newCategoryName.trim();
 
-        if (!title) return;
+        if (!title || isSaving) return;
 
+        setIsSaving(true);
         try {
             const response = await fetch(
                 `/api/admin/groups/${groupId}/categories`,
@@ -310,6 +346,7 @@ export default function useAdminCategories() {
                         format: {},
                         calculationMethod: "Matrix",
                         calculation: null,
+                        isDisplayed: false,
                     }),
                 }
             );
@@ -324,16 +361,19 @@ export default function useAdminCategories() {
 
             await fetchGroups();
             cancelAddCategory();
-
-            alert("Kategori berhasil ditambahkan!");
         } catch (error) {
             console.error("POST CATEGORY ERROR:", error);
 
-            alert(
-                error instanceof Error
-                    ? error.message
-                    : "Gagal menambahkan kategori"
-            );
+            setNotification({
+                type: "error",
+                title: "Gagal Menambahkan Kategori",
+                message:
+                    error instanceof Error
+                        ? error.message
+                        : "Gagal menambahkan kategori",
+            });
+        } finally {
+            setIsSaving(false);
         }
     };
 
@@ -360,8 +400,9 @@ export default function useAdminCategories() {
     ) => {
         const title = editingCategoryName.trim();
 
-        if (!title) return;
+        if (!title || isSaving) return;
 
+        setIsSaving(true);
         try {
             const response = await fetch(
                 `/api/admin/groups/${groupId}/categories/${categoryId}`,
@@ -387,15 +428,24 @@ export default function useAdminCategories() {
             await fetchGroups();
             cancelEditCategory();
 
-            alert("Kategori berhasil diperbarui!");
+            setNotification({
+                type: "success",
+                title: "Berhasil",
+                message: "Kategori berhasil diperbarui!",
+            });
         } catch (error) {
             console.error("PUT CATEGORY ERROR:", error);
 
-            alert(
-                error instanceof Error
-                    ? error.message
-                    : "Gagal mengubah kategori"
-            );
+            setNotification({
+                type: "error",
+                title: "Gagal Mengubah Kategori",
+                message:
+                    error instanceof Error
+                        ? error.message
+                        : "Gagal mengubah kategori",
+            });
+        } finally {
+            setIsSaving(false);
         }
     };
 
@@ -412,6 +462,20 @@ export default function useAdminCategories() {
         });
     };
 
+    // CLEAR ACHIEVEMENTS IN CATEGORY
+    const clearCategoryAchievements = (
+        groupId: string,
+        category: Category
+    ) => {
+        setDeleteTarget({
+            type: "clear_achievements",
+            groupId,
+            categoryId: category.id,
+            name: category.name,
+            count: category.achievementCount ?? 0,
+        });
+    };
+
     // CONFIRM DELETE
     const confirmDelete = async () => {
         if (!deleteTarget || isDeleting) return;
@@ -424,7 +488,9 @@ export default function useAdminCategories() {
             const url =
                 target.type === "group"
                     ? `/api/admin/groups/${target.groupId}`
-                    : `/api/admin/groups/${target.groupId}/categories/${target.categoryId}`;
+                    : target.type === "clear_achievements"
+                      ? `/api/admin/groups/${target.groupId}/categories/${target.categoryId}/achievements`
+                      : `/api/admin/groups/${target.groupId}/categories/${target.categoryId}`;
 
             const response = await fetch(url, {
                 method: "DELETE",
@@ -441,19 +507,27 @@ export default function useAdminCategories() {
             await fetchGroups();
             setDeleteTarget(null);
 
-            alert(
-                target.type === "group"
-                    ? "Group berhasil dihapus dan urutannya dirapikan!"
-                    : "Kategori berhasil dihapus dan nomornya dirapikan!"
-            );
+            setNotification({
+                type: "success",
+                title: "Berhasil",
+                message:
+                    target.type === "group"
+                        ? "Group berhasil dihapus dan urutannya dirapikan!"
+                        : target.type === "clear_achievements"
+                          ? result?.message || "Data prestasi pada kategori berhasil dibersihkan!"
+                          : "Kategori berhasil dihapus dan nomornya dirapikan!",
+            });
         } catch (error) {
             console.error("DELETE ERROR:", error);
 
-            alert(
-                error instanceof Error
-                    ? error.message
-                    : "Gagal menghapus data"
-            );
+            setNotification({
+                type: "error",
+                title: "Gagal Menghapus Data",
+                message:
+                    error instanceof Error
+                        ? error.message
+                        : "Gagal menghapus data",
+            });
         } finally {
             setIsDeleting(false);
         }
@@ -512,11 +586,14 @@ export default function useAdminCategories() {
                         : group
                 )
             );
-            alert(
-                error instanceof Error
-                    ? error.message
-                    : "Gagal mengubah visibilitas kategori"
-            );
+            setNotification({
+                type: "error",
+                title: "Gagal Mengubah Visibilitas",
+                message:
+                    error instanceof Error
+                        ? error.message
+                        : "Gagal mengubah visibilitas kategori",
+            });
         } finally {
             setTogglingCategoryId(null);
         }
@@ -547,6 +624,9 @@ export default function useAdminCategories() {
         deleteTarget,
         setDeleteTarget,
         isDeleting,
+        isSaving,
+        notification,
+        setNotification,
 
         getNextCategoryId,
 
@@ -568,6 +648,7 @@ export default function useAdminCategories() {
         saveCategory,
 
         deleteCategory,
+        clearCategoryAchievements,
         confirmDelete,
         togglingCategoryId,
         toggleCategoryVisibility,

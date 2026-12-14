@@ -150,38 +150,46 @@ export async function DELETE(
             );
         }
 
-        await prisma.$transaction(async (tx) => {
-            // Hapus kategori yang dipilih
-            await tx.category.delete({
-                where: {
-                    id: categoryId,
-                },
-            });
-
-            // Ambil kategori tersisa dalam group yang sama
-            const remainingCategories = await tx.category.findMany({
-                where: {
-                    groupId: id,
-                },
-                orderBy: [
-                    { order: "asc" },
-                    { title: "asc" },
-                    { id: "asc" },
-                ],
-            });
-
-            // Rapikan urutan menjadi 0, 1, 2, 3, ...
-            for (const [index, category] of remainingCategories.entries()) {
-                await tx.category.update({
-                    where: {
-                        id: category.id,
-                    },
-                    data: {
-                        order: index,
-                    },
-                });
-            }
+        const achievementCount = await prisma.achievement.count({
+            where: { categoryId },
         });
+
+        if (achievementCount > 0) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    message: `Category tidak dapat dihapus karena masih digunakan oleh ${achievementCount} data prestasi`,
+                },
+                { status: 409 }
+            );
+        }
+
+        // Hapus kategori yang dipilih
+        await prisma.category.delete({
+            where: { id: categoryId },
+        });
+
+        // Rapikan urutan kategori tersisa dalam group yang sama
+        const remainingCategories = await prisma.category.findMany({
+            where: { groupId: id },
+            orderBy: [
+                { order: "asc" },
+                { title: "asc" },
+                { id: "asc" },
+            ],
+            select: { id: true, order: true },
+        });
+
+        await Promise.all(
+            remainingCategories
+                .filter((category, index) => category.order !== index)
+                .map((category, index) =>
+                    prisma.category.update({
+                        where: { id: category.id },
+                        data: { order: index },
+                    })
+                )
+        );
 
         return NextResponse.json({
             success: true,
@@ -190,13 +198,28 @@ export async function DELETE(
     } catch (error) {
         console.error("DELETE CATEGORY ERROR:", error);
 
+        const code =
+            typeof error === "object" && error !== null && "code" in error
+                ? (error as { code?: string }).code
+                : undefined;
+
+        if (code === "P2003" || code === "P2014") {
+            return NextResponse.json(
+                {
+                    success: false,
+                    message:
+                        "Category tidak dapat dihapus karena masih digunakan oleh data prestasi",
+                },
+                { status: 409 }
+            );
+        }
+
         return NextResponse.json(
             {
                 success: false,
-                message:
-                    "Category tidak dapat dihapus karena masih digunakan oleh data prestasi",
+                message: "Gagal menghapus category",
             },
-            { status: 409 }
+            { status: 500 }
         );
     }
 }

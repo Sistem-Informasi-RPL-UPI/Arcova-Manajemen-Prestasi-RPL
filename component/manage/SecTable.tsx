@@ -7,6 +7,7 @@ import TambahButton from "./TambahButton";
 interface SecTableProps {
   selectedCategory: string;
   categoryTitle: string;
+  refreshKey?: number;
   onTambah: () => void;
   onDeleted: () => void | Promise<void>;
   onEdit: (item: Achievement) => void;
@@ -15,6 +16,7 @@ interface SecTableProps {
 export default function SecTable({
   selectedCategory,
   categoryTitle,
+  refreshKey = 0,
   onTambah,
   onDeleted,
   onEdit,
@@ -38,6 +40,7 @@ export default function SecTable({
       <div className="mt-5">
         <Table
           selectedCategory={selectedCategory}
+          refreshKey={refreshKey}
           onDeleted={onDeleted}
           onEdit={onEdit}
         />

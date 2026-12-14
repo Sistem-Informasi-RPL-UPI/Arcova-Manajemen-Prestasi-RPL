@@ -113,28 +113,48 @@ export async function DELETE(
             );
         }
 
-        await prisma.$transaction(async (tx) => {
-            // Hapus group yang dipilih
-            await tx.categoryGroup.delete({
-                where: { id },
-            });
-
-            // Ambil semua group yang tersisa sesuai urutan
-            const remainingGroups = await tx.categoryGroup.findMany({
-                orderBy: [
-                    { order: "asc" },
-                    { id: "asc" },
-                ],
-            });
-
-            // Rapikan order menjadi 0, 1, 2, 3, ...
-            for (const [index, group] of remainingGroups.entries()) {
-                await tx.categoryGroup.update({
-                    where: { id: group.id },
-                    data: { order: index },
-                });
-            }
+        const achievementCount = await prisma.achievement.count({
+            where: {
+                category: {
+                    groupId: id,
+                },
+            },
         });
+
+        if (achievementCount > 0) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    message: `Group tidak dapat dihapus karena masih terdapat ${achievementCount} data prestasi yang terhubung`,
+                },
+                { status: 409 }
+            );
+        }
+
+        // Hapus group yang dipilih
+        await prisma.categoryGroup.delete({
+            where: { id },
+        });
+
+        // Rapikan order group yang tersisa
+        const remainingGroups = await prisma.categoryGroup.findMany({
+            orderBy: [
+                { order: "asc" },
+                { id: "asc" },
+            ],
+            select: { id: true, order: true },
+        });
+
+        await Promise.all(
+            remainingGroups
+                .filter((group, index) => group.order !== index)
+                .map((group, index) =>
+                    prisma.categoryGroup.update({
+                        where: { id: group.id },
+                        data: { order: index },
+                    })
+                )
+        );
 
         return NextResponse.json({
             success: true,
@@ -143,13 +163,28 @@ export async function DELETE(
     } catch (error) {
         console.error("DELETE GROUP ERROR:", error);
 
+        const code =
+            typeof error === "object" && error !== null && "code" in error
+                ? (error as { code?: string }).code
+                : undefined;
+
+        if (code === "P2003" || code === "P2014") {
+            return NextResponse.json(
+                {
+                    success: false,
+                    message:
+                        "Group tidak dapat dihapus karena terdapat data prestasi yang masih terhubung",
+                },
+                { status: 409 }
+            );
+        }
+
         return NextResponse.json(
             {
                 success: false,
-                message:
-                    "Group tidak dapat dihapus karena terdapat data prestasi yang masih terhubung",
+                message: "Gagal menghapus category group",
             },
-            { status: 409 }
+            { status: 500 }
         );
     }
 }

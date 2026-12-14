@@ -39,7 +39,7 @@ export const EKSTENSI_FILE = ["pdf", "jpg", "jpeg", "png"];
 export const DOSEN_WAJIB = false;
 
 export const NIM_REGEX = /^\d{7,10}$/;
-export const NIP_REGEX = /^\d{18}$/;
+export const NIP_REGEX = /^\d{18,}$/;
 
 /* ---------------------------------------------------------------- visibilitas */
 
@@ -128,7 +128,7 @@ function validasiTabel(rows: TableRow[], cols: [string, TableColumnDef][], match
       if (!val) return `Baris ${i + 1}: kolom ${cn} wajib diisi.`;
       if (cd.type === "enum" && !(cd.value ?? []).includes(val)) return `Baris ${i + 1}: ${cn} tidak valid.`;
       if (cn === "NIM" && !NIM_REGEX.test(val)) return `Baris ${i + 1}: NIM harus 7 sampai 10 digit angka.`;
-      if (cn === "NIP" && !NIP_REGEX.test(val)) return `Baris ${i + 1}: NIP harus 18 digit angka.`;
+      if (cn === "NIP" && !NIP_REGEX.test(val)) return `Baris ${i + 1}: NIP harus minimal 18 digit angka.`;
       if (cd.type === "number" && Number.isNaN(Number(val))) return `Baris ${i + 1}: ${cn} harus angka.`;
     }
   }
