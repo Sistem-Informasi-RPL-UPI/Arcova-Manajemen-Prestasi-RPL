@@ -76,7 +76,7 @@ export default function IconPicker({ value, onChange }: IconPickerProps) {
             Pilih ikon
           </p>
 
-          <div className="grid grid-cols-6 gap-1.5">
+          <div className="grid max-h-64 grid-cols-6 gap-1.5 overflow-y-auto pr-1">
             {CATEGORY_ICONS.map(({ key, label, icon: Icon }) => {
               const selected = key === value;
               return (

@@ -159,6 +159,7 @@ export default function Page() {
                                                 category={{
                                                     id: category.displayId,
                                                     name: category.name,
+                                                    icon: category.icon,
                                                     isDisplayed:
                                                         category.isDisplayed,
                                                     achievementCount:

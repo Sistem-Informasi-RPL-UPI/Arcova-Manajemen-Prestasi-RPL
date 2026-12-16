@@ -315,8 +315,9 @@ export default function FormBuilder({
       {/* Konten utama */}
       <div className="mx-auto flex w-full max-w-[1120px] items-start gap-5 px-4 py-7 sm:px-6 lg:py-9">
         <div className="min-w-0 flex-1 space-y-5">
-          {/* Header kategori (toolbar menempel di sini kalau belum ada pertanyaan dipilih) */}
-          <div className="relative">
+          {/* Header kategori (toolbar menempel di sini kalau belum ada pertanyaan dipilih).
+              z-20 supaya popup pemilih ikon tidak tertutup kartu di bawahnya. */}
+          <div className="relative z-20">
             <div onClick={() => setActiveId(null)}>
               <CategoryHeaderCard
                 title={title}

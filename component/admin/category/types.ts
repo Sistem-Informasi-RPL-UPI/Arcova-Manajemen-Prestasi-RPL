@@ -1,6 +1,7 @@
 export interface Category {
     id: string;
     name: string;
+    icon: string | null;
     displayId: string;
     isDisplayed: boolean;
     achievementCount?: number;

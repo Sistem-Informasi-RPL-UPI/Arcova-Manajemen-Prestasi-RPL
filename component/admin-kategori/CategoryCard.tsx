@@ -2,6 +2,7 @@
 
 import { Check, Eraser, Eye, EyeOff, Loader2, SlidersHorizontal, Trash2, X } from "lucide-react";
 import type { Category } from "./types";
+import { getCategoryIcon } from "@/lib/category-icons";
 
 interface CategoryCardProps {
   category: Category;
@@ -38,6 +39,7 @@ export default function CategoryCard({
 }: CategoryCardProps) {
   const isDisplayed = category.isDisplayed ?? true;
   const achievementCount = category.achievementCount ?? 0;
+  const Icon = getCategoryIcon(category.icon ?? null);
   return (
     <div
       className={`flex flex-col justify-between gap-4 rounded-xl border px-4 py-4 transition sm:flex-row sm:items-center ${
@@ -47,7 +49,10 @@ export default function CategoryCard({
       }`}
     >
       <div className="flex min-w-0 flex-1 items-center gap-2">
-
+        <Icon
+          className={`size-5 shrink-0 ${isDisplayed ? "text-[#2032B5]" : "text-slate-400"}`}
+          aria-hidden="true"
+        />
         {isEditing ? (
           <form
             onSubmit={(e) => {
