@@ -112,6 +112,9 @@ model Mahasiswa {
   password  String @db.VarChar(255)
   angkatan  String @db.VarChar(4)
 
+  email     String? @db.VarChar(255)
+  photoUrl  String? @map("photo_url") @db.VarChar(500)
+
   mahasiswaExtends MahasiswaExtend[]
 
   @@map("mahasiswa")

@@ -2,17 +2,19 @@ import { prisma } from "@/lib/prisma";
 import type { DashboardData } from "@/types/dashboard";
 import { buildDashboard } from "@/lib/portfolio/aggregate";
 
-/**
- * Ringkasan portofolio satu mahasiswa (dipakai /dashboard dan profil publik).
- * Mengembalikan null jika NIM atau profileId tidak ditemukan.
- */
+type DashboardUser =
+  | { nim: string }
+  | { profileId: string };
+
 export async function getDashboardData(
-  /** Cari lewat NIM (dari sesi login) atau lewat id profil publik (UUID). */
-  who: { nim: string } | { profileId: string },
+  who: DashboardUser,
   year?: number,
 ): Promise<DashboardData | null> {
   const mhs = await prisma.mahasiswaExtend.findUnique({
-    where: "nim" in who ? { nim: who.nim } : { id: who.profileId },
+    where:
+      "nim" in who
+        ? { nim: who.nim }
+        : { id: who.profileId },
     select: {
       id: true,
       nim: true,
@@ -20,28 +22,49 @@ export async function getDashboardData(
         select: {
           full_name: true,
           angkatan: true,
+          email: true,
+          photoUrl: true,
         },
       },
     },
   });
+
   if (!mhs) return null;
 
   const [categories, achievements] = await Promise.all([
     prisma.category.findMany({
       where: { isDisplayed: true },
-      select: { id: true, title: true, group: { select: { id: true, title: true, order: true } } },
-      orderBy: [{ group: { order: "asc" } }, { title: "asc" }],
+      select: {
+        id: true,
+        title: true,
+        group: {
+          select: {
+            id: true,
+            title: true,
+            order: true,
+          },
+        },
+      },
+      orderBy: [
+        { group: { order: "asc" } },
+        { title: "asc" },
+      ],
     }),
+
     prisma.achievement.findMany({
       where: {
         mahasiswaId: mhs.id,
         category: { isDisplayed: true },
       },
-      select: { poin: true, identifierMonth: true, categoryId: true },
+      select: {
+        poin: true,
+        identifierMonth: true,
+        categoryId: true,
+      },
     }),
   ]);
 
-  return buildDashboard({
+  const dashboard = buildDashboard({
     mahasiswa: {
       nim: mhs.nim,
       nama: mhs.mahasiswa.full_name,
@@ -55,9 +78,18 @@ export async function getDashboardData(
     })),
     rows: achievements.map((a) => ({
       poin: a.poin,
-      tanggal: `${a.identifierMonth}-01`, // identifierMonth = "YYYY-MM"
+      tanggal: `${a.identifierMonth}-01`,
       categoryId: a.categoryId,
     })),
     tahun: year,
   });
+
+  return {
+    ...dashboard,
+    mahasiswa: {
+      ...dashboard.mahasiswa,
+      email: mhs.mahasiswa.email,
+      foto: mhs.mahasiswa.photoUrl,
+    },
+  };
 }
