@@ -33,7 +33,7 @@ export default function TitleField({
       aria-label="Judul input"
       className={cn(
         "h-11 w-full rounded-xl px-4 text-[22px] font-semibold leading-none text-[#131B2E] outline-none transition placeholder:text-[#ACADB1]",
-        "focus:bg-[#F8F8FF] focus:ring-2 focus:ring-[#0101B7]/15",
+        "focus:bg-[#F8F8FF] focus:ring-2 focus:ring-[#2032B5]/15",
         value ? "bg-transparent hover:bg-[#F8F8FF]" : "bg-[#F8F8FF]"
       )}
     />

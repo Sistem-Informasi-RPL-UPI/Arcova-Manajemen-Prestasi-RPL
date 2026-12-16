@@ -16,6 +16,22 @@ export interface ActiveSessionUser {
   logoutHref: string;
 }
 
+
+function getDevAdminUser(): ActiveSessionUser | null {
+  if (process.env.NODE_ENV !== "production" && process.env.DEV_ADMIN === "true") {
+    return {
+      source: "sso",
+      id: "dev-admin",
+      name: "Admin (dev)",
+      subtitle: "DEV_ADMIN",
+      role: "Admin",
+      dashboardHref: "/admin/manage/prestasi",
+      logoutHref: "/",
+    };
+  }
+  return null;
+}
+
 async function resolveSessionUser(
   getCookie: (name: string) => string | undefined
 ): Promise<ActiveSessionUser | null> {
@@ -68,6 +84,8 @@ async function resolveSessionUser(
  * atau `app_session` (SSO). Mengembalikan null jika belum login atau token tidak valid.
  */
 export async function getCurrentSessionUser(): Promise<ActiveSessionUser | null> {
+  const devAdmin = getDevAdminUser();
+  if (devAdmin) return devAdmin;
   const cookieStore = await cookies();
   return resolveSessionUser((name) => cookieStore.get(name)?.value);
 }
@@ -78,6 +96,8 @@ export async function getCurrentSessionUser(): Promise<ActiveSessionUser | null>
 export async function getSessionFromRequest(
   request: NextRequest
 ): Promise<ActiveSessionUser | null> {
+  const devAdmin = getDevAdminUser();
+  if (devAdmin) return devAdmin;
   return resolveSessionUser((name) => request.cookies.get(name)?.value);
 }
 
@@ -122,4 +142,28 @@ export async function requireAdminSession(): Promise<
   }
 
   return auth;
+}
+
+/**
+ * Sesi admin (login lewat SSO, cookie `app_session`).
+ * Hanya role "Admin" yang dianggap login: dosen dan akun SSO lain tidak punya akses ke aplikasi ini.
+ */
+export async function getSsoUser(): Promise<ActiveSessionUser | null> {
+  const token = (await cookies()).get(SSO_SESSION_COOKIE)?.value;
+  if (!token) return null;
+  try {
+    const payload = await verifyLocalSession(token);
+    if (!payload || payload.role !== "Admin") return null;
+    return {
+      source: "sso",
+      id: payload.sub,
+      name: payload.name,
+      subtitle: payload.email,
+      role: payload.role,
+      dashboardHref: "/admin/manage/prestasi",
+      logoutHref: "/sso/logout",
+    };
+  } catch {
+    return null;
+  }
 }

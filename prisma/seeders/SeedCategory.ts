@@ -125,7 +125,7 @@ export const categoryData: Array<{
         questionType: "input_text",
         showInTable: true,
       },
-      Penyelenggara: {
+      "Penyelenggara": {
         questionType: "input_text",
         showInTable: true,
       },
@@ -296,35 +296,7 @@ export const categoryData: Array<{
     id: CATEGORY_IDS.kepeloporanAkademik,
     groupId: CATEGORY_GROUP_IDS.groupE,
     title: "Kepeloporan dalam bidang Akademik",
-    format: {
-      fields: [
-        {
-          name: "judul_artikel",
-          label: "Judul Artikel",
-          type: "text",
-          required: true,
-        },
-        {
-          name: "nama_jurnal",
-          label: "Nama Jurnal",
-          type: "text",
-          required: true,
-        },
-        {
-          name: "indeksasi",
-          label: "Indeksasi",
-          type: "select",
-          options: ["Scopus", "Sinta 1-2", "Sinta 3-6"],
-          required: true,
-        },
-        {
-          name: "nilai_reviewer",
-          label: "Nilai Reviewer",
-          type: "number",
-          required: false,
-        },
-      ],
-    },
+    format: {},
     calculationMethod: CalculationMethod.Average,
     calculation: {
       weights: {

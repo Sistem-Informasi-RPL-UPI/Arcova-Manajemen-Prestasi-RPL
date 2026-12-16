@@ -84,9 +84,9 @@ export default function KonfirmasiModal({ format, values, poin, menyimpan, error
             );
           })}
 
-          <div className="rounded-xl bg-[#F2F3FF] p-4">
+          <div className="rounded-xl bg-[#F2F7FF] p-4">
             <p className="text-xs text-slate-500">Poin yang akan Anda peroleh</p>
-            <p className="mt-1 text-2xl font-extrabold text-[#1006C9]">{poin.ok ? `${poin.poin} Poin` : "-"}</p>
+            <p className="mt-1 text-2xl font-extrabold text-[#2032B5]">{poin.ok ? `${poin.poin} Poin` : "-"}</p>
             {!poin.ok && <p className="mt-1 text-xs text-amber-700">{poin.alasan}</p>}
           </div>
 
@@ -106,7 +106,7 @@ export default function KonfirmasiModal({ format, values, poin, menyimpan, error
             type="button"
             onClick={onSimpan}
             disabled={menyimpan || !poin.ok}
-            className="rounded-xl bg-[#1006C9] px-6 py-2.5 text-sm font-semibold text-white hover:bg-indigo-800 disabled:opacity-50"
+            className="rounded-xl bg-[#2032B5] px-6 py-2.5 text-sm font-semibold text-white hover:bg-indigo-800 disabled:opacity-50"
           >
             {menyimpan ? "Menyimpan..." : "Ya, Simpan"}
           </button>

@@ -1,22 +1,35 @@
-
 import type { Metadata } from "next";
+import { Lexend, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
+
+const lexend = Lexend({
+  subsets: ["latin"],
+  weight: ["500", "600", "700", "800"],
+  variable: "--font-lexend",
+  display: "swap",
+});
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-plus-jakarta",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "Arcova",
   description: "Manajemen Prestasi RPL",
 };
 
-// Header dan Footer dipindah ke layout per grup rute:
-// app/(public)/layout.tsx (landing) dan app/(app)/layout.tsx (dashboard, manage, form, admin).
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="id">
-      <body>
-        {children}
-      </body>
+    <html
+      lang="id"
+      className={`${lexend.variable} ${plusJakartaSans.variable}`}
+    >
+      <body className="min-h-screen antialiased">{children}</body>
     </html>
   );
 }

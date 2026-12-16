@@ -20,7 +20,7 @@ export default function KategoriCard({
       onClick={onClick}
       className={`flex min-h-[157px] h-full w-full flex-col items-start rounded-xl border p-4 text-left shadow-sm transition-shadow duration-200 hover:shadow-md ${
         isActive
-          ? "border-[#1006C9] bg-[#1006C9] text-white"
+          ? "border-[#2032B5] bg-[#2032B5] text-white"
           : "border-slate-200 bg-white text-slate-800"
       }`}
     >
@@ -28,7 +28,7 @@ export default function KategoriCard({
         <div
           className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-xl font-bold ${
             isActive
-              ? "bg-[#FFD45A] text-[#1006C9]"
+              ? "bg-[#FFD45A] text-[#2032B5]"
               : "bg-blue-50 text-blue-700"
           }`}
         >

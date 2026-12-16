@@ -11,7 +11,8 @@ import { ApiResponse } from "@/types/user";
  */
 export async function apiFetch<T>(
   endpoint: string,
-  options?: RequestInit
+  options?: RequestInit,
+  allowRetry = true
 ): Promise<ApiResponse<T>> {
   try {
     const res = await fetch(endpoint, {
@@ -21,6 +22,16 @@ export async function apiFetch<T>(
         ...options?.headers,
       },
     });
+
+    if (res.status === 401 && allowRetry) {
+      const refreshRes = await fetch("/auth/refresh", {
+        method: "POST",
+        credentials: "same-origin",
+      });
+      if (refreshRes.ok) {
+        return apiFetch<T>(endpoint, options, false);
+      }
+    }
 
     const data: ApiResponse<T> = await res.json();
 

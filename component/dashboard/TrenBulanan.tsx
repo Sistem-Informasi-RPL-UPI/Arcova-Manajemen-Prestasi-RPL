@@ -33,7 +33,7 @@ export default function TrenBulanan({
               <div
                 role="img"
                 aria-label={`${BULAN[i]}: ${t.poin} poin`}
-                className={`w-full rounded-t-md ${i === puncak ? "bg-[#1006C9]" : "bg-indigo-800"} ${t.poin === 0 ? "opacity-20" : ""}`}
+                className={`w-full rounded-t-md ${i === puncak ? "bg-[#2032B5]" : "bg-indigo-800"} ${t.poin === 0 ? "opacity-20" : ""}`}
                 style={{ height: `${t.poin === 0 ? 2 : Math.max(4, (t.poin / max) * 80)}%` }}
               />
               <span className="text-[10px] text-slate-500 sm:text-xs">{BULAN[i]}</span>

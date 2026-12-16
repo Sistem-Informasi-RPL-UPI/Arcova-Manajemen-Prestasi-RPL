@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import TopNav from "./TopNav";
 import TopNavAdmin from "./TopNavAdmin";
+import { NavbarUserSkeleton } from "./Skeletons";
 import { getCurrentSessionUser } from "@/lib/auth-session";
 
 interface HeaderProps {
@@ -16,7 +17,7 @@ async function HeaderUserAction() {
     return (
       <Link
         href="/login"
-        className="rounded-lg bg-[#1006C9] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#0d05a3]"
+        className="rounded-lg bg-[#2032B5] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#182696]"
       >
         Masuk
       </Link>
@@ -74,7 +75,7 @@ export default function Header({ variant = "user" }: HeaderProps) {
 
         {/* User / Auth Actions */}
         <div className="flex items-center">
-          <Suspense fallback={null}>
+          <Suspense fallback={<NavbarUserSkeleton />}>
             <HeaderUserAction />
           </Suspense>
         </div>

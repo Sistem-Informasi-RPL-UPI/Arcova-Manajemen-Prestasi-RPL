@@ -1,9 +1,10 @@
 import type { Berita } from "@/types/landing";
-import Carousel, { CAROUSEL_ITEM_CLASS } from "./Carousel";
+import Carousel from "./Carousel";
+import { CAROUSEL_ITEM_CLASS } from "./carouselStyles";
 
 export default function BeritaSection({ items }: { items: Berita[] }) {
   return (
-    <section id="berita" className="mx-auto max-w-[1440px] scroll-mt-24 px-5 py-14 sm:px-8 lg:px-12">
+    <section id="berita" className="mx-auto w-full max-w-[1440px] scroll-mt-24 px-5 py-10 sm:px-8 sm:py-12 lg:px-12">
       <h2 className="text-2xl font-extrabold text-slate-900 sm:text-3xl">Berita RPL</h2>
       <p className="mt-2 text-sm text-slate-500">
         Ikuti kabar terbaru mengenai pencapaian dan kegiatan mahasiswa
@@ -24,18 +25,18 @@ export default function BeritaSection({ items }: { items: Berita[] }) {
               >
                 {b.image ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={b.image} alt="" className="h-44 w-full shrink-0 object-cover" />
+                  <img src={b.image} alt="" className="aspect-[16/9] w-full shrink-0 object-cover" />
                 ) : (
-                  <div aria-hidden="true" className="h-44 w-full shrink-0 bg-gradient-to-br from-sky-200 via-indigo-200 to-amber-100" />
+                  <div aria-hidden="true" className="aspect-[16/9] w-full shrink-0 bg-gradient-to-br from-sky-200 via-indigo-200 to-amber-100" />
                 )}
-                <div className="flex flex-1 flex-col p-5">
-                  <h3 className="line-clamp-2 min-h-[2.5rem] text-sm font-bold leading-snug text-slate-900">{b.title}</h3>
-                  <p className="mt-2 line-clamp-3 flex-1 text-xs leading-relaxed text-slate-500">{b.excerpt}</p>
+                <div className="flex flex-1 flex-col p-3.5 sm:p-5">
+                  <h3 className="line-clamp-2 text-xs font-bold leading-snug text-slate-900 sm:text-sm">{b.title}</h3>
+                  <p className="mt-1.5 line-clamp-3 flex-1 text-[11px] leading-relaxed text-slate-500 sm:mt-2 sm:text-xs">{b.excerpt}</p>
                   <a
                     href={b.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-4 rounded-lg bg-[#1006C9] px-4 py-2.5 text-center text-xs font-semibold text-white transition-colors hover:bg-[#0d05a3]"
+                    className="mt-3 rounded-lg bg-[#2032B5] px-3 py-2 text-center text-[11px] font-semibold text-white transition-colors hover:bg-[#182696] sm:mt-4 sm:px-4 sm:py-2.5 sm:text-xs"
                   >
                     Baca Selengkapnya &rarr;
                   </a>

@@ -13,7 +13,7 @@ export default function Hero() {
         className="pointer-events-none absolute -right-16 top-10 h-72 w-72 rounded-full bg-sky-300/60 blur-3xl"
       />
 
-      <div className="relative mx-auto max-w-[1440px] px-5 pb-20 pt-16 sm:px-8 sm:pt-24 lg:px-12">
+      <div className="relative mx-auto max-w-[1440px] px-5 pb-12 pt-12 sm:px-8 sm:pb-16 sm:pt-16 lg:px-12">
         <h1 className="max-w-3xl text-4xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-5xl">
           Koleksi Portofolio, Rekam Prestasi &amp; Karya Mahasiswa S1 Rekayasa
           Perangkat Lunak
@@ -29,7 +29,7 @@ export default function Hero() {
           {/* Mulai Catat Prestasi: halaman Manage (perlu login, dijaga tugas Auth) */}
           <Link
             href="/manage"
-            className="rounded-lg bg-[#1006C9] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#0d05a3]"
+            className="rounded-lg bg-[#2032B5] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#182696]"
           >
             Mulai Catat Prestasi
           </Link>

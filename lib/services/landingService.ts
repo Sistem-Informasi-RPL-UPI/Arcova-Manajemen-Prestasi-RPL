@@ -9,17 +9,21 @@ function awalHariJakarta(): Date {
 export async function getLandingData(): Promise<LandingData> {
   const [mahasiswaList, contests] = await Promise.all([
     prisma.mahasiswaExtend.findMany({
-      orderBy: [{ poins: "desc" }, { totalPrestasi: "desc" }, { nim: "asc" }],
-      take: 10,
       select: {
         id: true,
         nim: true,
-        poins: true,
-        totalPrestasi: true,
         mahasiswa: {
           select: {
             full_name: true,
             angkatan: true,
+          },
+        },
+        achievements: {
+          where: {
+            category: { isDisplayed: true },
+          },
+          select: {
+            poin: true,
           },
         },
       },
@@ -32,14 +36,27 @@ export async function getLandingData(): Promise<LandingData> {
     }),
   ]);
 
-  const top10: TopStudent[] = mahasiswaList.map((m, index) => ({
+  const ranked = mahasiswaList
+    .map((m) => ({
+      profileId: m.id,
+      nim: m.nim,
+      name: m.mahasiswa.full_name,
+      angkatan: Number(m.mahasiswa.angkatan),
+      totalPoin: m.achievements.reduce((sum, a) => sum + a.poin, 0),
+      jumlahPortofolio: m.achievements.length,
+    }))
+    .sort((a, b) => {
+      if (b.totalPoin !== a.totalPoin) return b.totalPoin - a.totalPoin;
+      if (b.jumlahPortofolio !== a.jumlahPortofolio) {
+        return b.jumlahPortofolio - a.jumlahPortofolio;
+      }
+      return a.nim.localeCompare(b.nim);
+    })
+    .slice(0, 10);
+
+  const top10: TopStudent[] = ranked.map((m, index) => ({
     rank: index + 1,
-    profileId: m.id,
-    nim: m.nim,
-    name: m.mahasiswa.full_name,
-    angkatan: Number(m.mahasiswa.angkatan),
-    totalPoin: m.poins,
-    jumlahPortofolio: m.totalPrestasi,
+    ...m,
   }));
 
   const lomba: Lomba[] = contests.map((c) => ({

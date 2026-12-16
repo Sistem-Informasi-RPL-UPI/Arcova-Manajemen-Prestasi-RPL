@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { mkdir, writeFile, unlink } from "node:fs/promises";
-import path from "node:path";
-import { randomUUID } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { requireAuthSession } from "@/lib/auth-session";
+import {
+  BlobUploadError,
+  deleteBlobFileByUrl,
+  uploadFileToBlob,
+} from "@/lib/blob-upload";
 import {
   EKSTENSI_FILE,
   MAKS_UKURAN_FILE,
@@ -37,9 +39,9 @@ export async function GET(request: NextRequest) {
 
     const category = await prisma.category.findUnique({
       where: { id: categoryId },
-      select: { id: true, title: true, format: true, calculationMethod: true, calculation: true },
+      select: { id: true, title: true, isDisplayed: true, format: true, calculationMethod: true, calculation: true },
     });
-    if (!category) return gagal("Kategori tidak ditemukan.", 404);
+    if (!category || !category.isDisplayed) return gagal("Kategori tidak ditemukan.", 404);
 
     // Mahasiswa hanya melihat prestasinya sendiri.
     const achievements = await prisma.achievement.findMany({
@@ -90,9 +92,9 @@ export async function POST(request: NextRequest) {
 
     const category = await prisma.category.findUnique({
       where: { id: categoryId },
-      select: { id: true, format: true, calculationMethod: true, calculation: true },
+      select: { id: true, isDisplayed: true, format: true, calculationMethod: true, calculation: true },
     });
-    if (!category) return gagal("Kategori tidak ditemukan.", 404);
+    if (!category || !category.isDisplayed) return gagal("Kategori tidak tersedia atau sedang disembunyikan.", 400);
 
     const format = category.format as unknown as FormFormat;
     const bersih = pruneHidden(format, values);
@@ -116,9 +118,7 @@ export async function POST(request: NextRequest) {
     const hasil = hitungPoin(category.calculationMethod as CalcMethod, format, category.calculation, bersih);
     if (!hasil.ok) return gagal(hasil.alasan, 422);
 
-    // Simpan file di luar `public` (belum ada fitur unduh; nanti lewat route khusus yang cek pemilik).
-    const dir = path.join(process.cwd(), "storage", "uploads", mahasiswa.id);
-    await mkdir(dir, { recursive: true });
+    // Upload file ke Vercel Blob dan catat di tabel `files`.
     const data: Record<string, unknown> = {};
     for (const [nama, nilai] of Object.entries(bersih)) {
       const def = format[nama];
@@ -126,12 +126,11 @@ export async function POST(request: NextRequest) {
       else if (def.questionType !== "upload") data[nama] = typeof nilai === "string" ? nilai.trim() : nilai;
     }
     for (const [nama, f] of berkas) {
-      const ext = f.name.split(".").pop()!.toLowerCase();
-      const nameOnDisk = `${randomUUID()}.${ext}`;
-      const full = path.join(dir, nameOnDisk);
-      await writeFile(full, Buffer.from(await f.arrayBuffer()));
-      tersimpan.push(full);
-      data[nama] = `/storage/uploads/${mahasiswa.id}/${nameOnDisk}`;
+      const uploaded = await uploadFileToBlob(f, {
+        folder: `achievements/${mahasiswa.id}`,
+      });
+      tersimpan.push(uploaded.url);
+      data[nama] = uploaded.url;
     }
 
     const bulan = bulanAcuan(format, bersih, new Date());
@@ -158,8 +157,11 @@ export async function POST(request: NextRequest) {
       { status: 201 },
     );
   } catch (error) {
+    await Promise.all(tersimpan.map((url) => deleteBlobFileByUrl(url)));
+    if (error instanceof BlobUploadError) {
+      return gagal(error.message, error.status);
+    }
     console.error("POST /api/achievements Error:", error);
-    await Promise.all(tersimpan.map((f) => unlink(f).catch(() => undefined)));
     return gagal("Gagal menyimpan prestasi.", 500);
   }
 }

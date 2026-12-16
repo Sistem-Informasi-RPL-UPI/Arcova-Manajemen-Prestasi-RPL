@@ -1,6 +1,6 @@
 import type { DashboardData } from "@/types/dashboard";
 
-const WARNA = ["#1006C9", "#F2C14E", "#24708D", "#E4572E", "#76B041", "#8E6C8A", "#5B5F97"];
+const WARNA = ["#2032B5", "#8DCCF1", "#FFD166", "#24708D", "#E4572E", "#76B041", "#5B5F97"];
 const warnaGroup = (kode: string) => WARNA[(kode.charCodeAt(0) - 65) % WARNA.length];
 
 /** conic-gradient dari persen tiap GRUP. Warna terkunci ke kode grup (A-G) agar tidak tertukar. */

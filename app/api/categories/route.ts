@@ -10,6 +10,7 @@ export async function GET() {
     const nim = auth.user.subtitle;
 
     const categories = await prisma.category.findMany({
+      where: { isDisplayed: true },
       select: {
         id: true,
         title: true,

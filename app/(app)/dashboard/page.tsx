@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import DashboardView from "@/component/dashboard/DashboardView";
+import { DashboardSkeleton } from "@/component/Skeletons";
 import { getDashboardData } from "@/lib/services/dashboardService";
 import { getCurrentSessionUser } from "@/lib/auth-session";
 
@@ -27,9 +28,9 @@ async function DashboardContent() {
 
 export default function DashboardPage() {
   return (
-    <div className="px-5 py-6 sm:px-8 lg:px-12">
-      <main className="mx-auto max-w-[1440px]">
-        <Suspense fallback={<div className="h-64 animate-pulse rounded-xl bg-white" />}>
+    <div className="page-shell">
+      <main className="page-container">
+        <Suspense fallback={<DashboardSkeleton />}>
           <DashboardContent />
         </Suspense>
       </main>

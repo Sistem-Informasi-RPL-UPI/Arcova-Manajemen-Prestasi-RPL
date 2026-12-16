@@ -4,10 +4,8 @@ import { useRef } from "react";
 
 /**
  * Baris kartu yang bisa digeser. Anak (children) sebaiknya memakai kelas
- * `CAROUSEL_ITEM_CLASS` agar lebarnya seragam.
+ * `CAROUSEL_ITEM_CLASS` dari `./carouselStyles` agar lebarnya seragam.
  */
-export const CAROUSEL_ITEM_CLASS =
-  "h-[25rem] w-[85%] shrink-0 snap-start sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)]";
 
 export default function Carousel({
   children,

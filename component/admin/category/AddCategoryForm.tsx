@@ -36,7 +36,7 @@ export default function AddCategoryForm({
                     value={categoryName}
                     onChange={(e) => setCategoryName(e.target.value)}
                     placeholder="Masukkan nama kategori..."
-                    className="h-9 min-w-0 flex-1 border-b-2 border-[#1010C8] bg-transparent px-1 text-sm font-bold text-[#172036] outline-none placeholder:font-normal placeholder:text-[#A0AEC0]"
+                    className="h-9 min-w-0 flex-1 border-b-2 border-[#2032B5] bg-transparent px-1 text-sm font-bold text-[#172036] outline-none placeholder:font-normal placeholder:text-[#A0AEC0]"
                     required
                 />
             </div>
@@ -44,7 +44,7 @@ export default function AddCategoryForm({
             <div className="flex shrink-0 items-center gap-3">
                 <button
                     type="submit"
-                    className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#1010C8] px-4 text-xs font-bold text-white transition hover:bg-[#08089E]"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#2032B5] px-4 text-xs font-bold text-white transition hover:bg-[#182696]"
                 >
                     <Check size={16} />
                     Simpan

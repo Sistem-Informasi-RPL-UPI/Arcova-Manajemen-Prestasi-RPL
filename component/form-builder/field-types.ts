@@ -1,5 +1,6 @@
 import {
   AlignLeft,
+  CalendarDays,
   CircleChevronDown,
   CloudUpload,
   Equal,
@@ -15,6 +16,7 @@ export const FIELD_TYPES: {
 }[] = [
   { type: "text", label: "Teks Singkat", icon: Equal },
   { type: "paragraph", label: "Teks Panjang", icon: AlignLeft },
+  { type: "date", label: "Tanggal", icon: CalendarDays },
   { type: "dropdown", label: "Dropdown", icon: CircleChevronDown },
   { type: "table", label: "Table Data", icon: Table },
   { type: "upload", label: "Upload Berkas / File", icon: CloudUpload },

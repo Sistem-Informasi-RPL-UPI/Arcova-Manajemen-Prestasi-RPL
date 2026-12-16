@@ -2,7 +2,7 @@ import type { ButtonHTMLAttributes, ElementType, ReactNode } from "react";
 
 const VARIANTS = {
   primary:
-    "bg-[#0000B8] text-white hover:bg-[#000099] active:bg-[#000080] focus:ring-[#0000B8]/30",
+    "bg-[#2032B5] text-white hover:bg-[#182696] active:bg-[#000080] focus:ring-[#2032B5]/30",
   sso: "bg-[#A91414] text-white hover:bg-[#8E1010] active:bg-[#7A0D0D] focus:ring-[#A91414]/30",
 } as const;
 

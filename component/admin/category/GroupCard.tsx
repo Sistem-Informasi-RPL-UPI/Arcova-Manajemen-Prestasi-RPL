@@ -79,7 +79,7 @@ export default function GroupCard({
             {/* GROUP HEADER */}
             <div className="flex flex-col justify-between gap-4 border-b border-[#E0E6F0] px-5 py-5 sm:flex-row sm:items-center md:px-6">
                 <div className="flex min-w-0 flex-1 items-center gap-3">
-                    <span className="shrink-0 rounded-lg bg-[#1010C8] px-3 py-1 text-xs font-extrabold tracking-wider text-white">
+                    <span className="shrink-0 rounded-lg bg-[#2032B5] px-3 py-1 text-xs font-extrabold tracking-wider text-white">
                         GROUP {group.code}
                     </span>
 
@@ -96,7 +96,7 @@ export default function GroupCard({
                                 type="text"
                                 value={editingGroupName}
                                 onChange={(e) => setEditingGroupName(e.target.value)}
-                                className="h-9 min-w-0 flex-1 border-b-2 border-[#1010C8] bg-transparent px-1 text-base font-extrabold text-[#111A30] outline-none md:text-lg"
+                                className="h-9 min-w-0 flex-1 border-b-2 border-[#2032B5] bg-transparent px-1 text-base font-extrabold text-[#1E293B] outline-none md:text-lg"
                                 placeholder="Masukkan nama group..."
                                 required
                             />
@@ -119,7 +119,7 @@ export default function GroupCard({
                             </button>
                         </form>
                     ) : (
-                        <h2 className="text-base font-extrabold leading-snug text-[#111A30] md:text-lg">
+                        <h2 className="text-base font-extrabold leading-snug text-[#1E293B] md:text-lg">
                             {group.name}
                         </h2>
                     )}
@@ -131,7 +131,7 @@ export default function GroupCard({
                             type="button"
                             onClick={onEditGroup}
                             title="Edit Group"
-                            className="text-[#71839F] transition hover:text-[#1010C8]"
+                            className="text-[#71839F] transition hover:text-[#2032B5]"
                         >
                             <Pencil size={17} />
                         </button>
@@ -149,7 +149,7 @@ export default function GroupCard({
                             type="button"
                             onClick={onAddCategory}
                             disabled={isDisabled}
-                            className="ml-1 inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-bold text-[#1010C8] transition hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
+                            className="ml-1 inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-bold text-[#2032B5] transition hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
                         >
                             <Plus size={16} strokeWidth={2.5} />
                             Tambah Kategori

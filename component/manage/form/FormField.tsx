@@ -16,7 +16,7 @@ interface FormFieldProps {
 }
 
 const inputClass =
-  "w-full rounded-xl border bg-white px-4 py-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-[#1006C9] focus:ring-1 focus:ring-[#1006C9]";
+  "w-full rounded-xl border bg-white px-4 py-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-[#2032B5] focus:ring-1 focus:ring-[#2032B5]";
 
 export default function FormField({ name, config, value, error, onChange, adaFileLama }: FormFieldProps) {
   const border = error ? "border-red-400" : "border-slate-200";
@@ -91,7 +91,7 @@ export default function FormField({ name, config, value, error, onChange, adaFil
           }`}
         >
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-[#1006C9]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-[#2032B5]">
               {file ? <FileText size={20} /> : <Upload size={20} />}
             </div>
             <div className="min-w-0">
@@ -116,7 +116,7 @@ export default function FormField({ name, config, value, error, onChange, adaFil
           </div>
           <div className="flex shrink-0 items-center gap-2">
             {file && <CheckCircle2 size={17} className="text-green-500" />}
-            <span className="rounded-lg bg-blue-50 px-3 py-2 text-[10px] font-semibold text-[#1006C9]">
+            <span className="rounded-lg bg-blue-50 px-3 py-2 text-[10px] font-semibold text-[#2032B5]">
               {file ? "Ganti File" : "Pilih File"}
             </span>
           </div>

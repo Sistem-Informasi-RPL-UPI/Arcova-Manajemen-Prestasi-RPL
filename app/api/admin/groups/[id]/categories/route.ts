@@ -64,6 +64,8 @@ export async function POST(
     { params }: Props
 ) {
     try {
+        const auth = await requireAdminSession();
+        if (auth.errorResponse) return auth.errorResponse;
         const { id } = await params;
         const body = await request.json();
 

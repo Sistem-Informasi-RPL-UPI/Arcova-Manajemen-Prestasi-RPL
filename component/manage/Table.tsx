@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from "react";
 import { Pencil, Trash2 } from "lucide-react";
+import { InlineRowsSkeleton } from "../Skeletons";
 
 interface TableProps {
   selectedCategory: string;
@@ -180,11 +181,8 @@ export default function Table({
           <tbody className="divide-y divide-slate-100 text-xs text-slate-800">
             {loading ? (
               <tr>
-                <td
-                  colSpan={columns.length + 3}
-                  className="px-6 py-10 text-center text-slate-400"
-                >
-                  Memuat data...
+                <td colSpan={columns.length + 3} className="px-4 py-3">
+                  <InlineRowsSkeleton rows={3} />
                 </td>
               </tr>
             ) : error ? (
@@ -209,7 +207,7 @@ export default function Table({
                     </td>
                   ))}
 
-                  <td className="px-6 py-6 text-center font-bold text-[#1006C9]">
+                  <td className="px-6 py-6 text-center font-bold text-[#2032B5]">
                     {item.poin} Poin
                   </td>
 

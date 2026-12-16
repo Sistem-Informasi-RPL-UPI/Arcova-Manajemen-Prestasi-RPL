@@ -47,7 +47,7 @@ export default function CategoryItem({
                             type="text"
                             value={editingCategoryName}
                             onChange={(e) => setEditingCategoryName(e.target.value)}
-                            className="h-9 min-w-0 flex-1 border-b-2 border-[#1010C8] bg-transparent px-1 text-sm font-bold text-[#172036] outline-none md:text-base"
+                            className="h-9 min-w-0 flex-1 border-b-2 border-[#2032B5] bg-transparent px-1 text-sm font-bold text-[#172036] outline-none md:text-base"
                             placeholder="Masukkan nama kategori..."
                             required
                         />

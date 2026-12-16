@@ -21,7 +21,7 @@ import TitleField from "./fields/TitleField";
 import type { FieldCommonProps } from "./types";
 import { cn } from "./utils";
 
-export const PRIMARY = "#0101B7";
+export const PRIMARY = "#2032B5";
 
 export const numberInputReset =
   "[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none";
@@ -80,8 +80,8 @@ export function GripButton({
       className={cn(
         "inline-flex size-7 touch-none select-none items-center justify-center rounded-lg text-[#A6AEC4] transition",
         "cursor-grab active:cursor-grabbing",
-        "hover:bg-[#F0F2FF] hover:text-[#0101B7]",
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0101B7]",
+        "hover:bg-[#F0F2FF] hover:text-[#2032B5]",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2032B5]",
         className
       )}
       {...dragProps}
@@ -171,7 +171,7 @@ export function FormFieldCard({
       {active && (
         <span
           aria-hidden="true"
-          className="absolute inset-y-5 left-0 w-1 rounded-r-full bg-[#0101B7]"
+          className="absolute inset-y-5 left-0 w-1 rounded-r-full bg-[#2032B5]"
         />
       )}
 
@@ -286,7 +286,7 @@ export function ToggleSwitch({
       <span
         className={cn(
           "relative h-5 w-9 shrink-0 rounded-full transition-colors",
-          checked ? "bg-[#0101B7]" : "bg-[#C9CEDB]"
+          checked ? "bg-[#2032B5]" : "bg-[#C9CEDB]"
         )}
       >
         <span
@@ -334,7 +334,7 @@ export function FieldFooter({
               "inline-flex size-9 items-center justify-center rounded-xl transition",
               hasLogic
                 ? "bg-[#E8F4FF] text-[#0875A5]"
-                : "text-[#727C94] hover:bg-[#EEF0FF] hover:text-[#0101B7]"
+                : "text-[#727C94] hover:bg-[#EEF0FF] hover:text-[#2032B5]"
             )}
           >
             <Split className="size-[18px]" aria-hidden="true" />
@@ -414,7 +414,7 @@ export function SelectBox({
           "bg-[#F5F7FF] px-4 pr-10 text-sm font-medium text-[#25314A]",
           "outline-none transition",
           "hover:border-[#C8D0F2]",
-          "focus:border-[#AEBBFF] focus:bg-white focus:ring-4 focus:ring-[#0101B7]/[0.07]"
+          "focus:border-[#AEBBFF] focus:bg-white focus:ring-4 focus:ring-[#2032B5]/[0.07]"
         )}
       >
         {children}
@@ -446,10 +446,10 @@ export function AddButton({
       onClick={onClick}
       className={cn(
         "inline-flex items-center gap-2 rounded-xl text-sm font-bold transition",
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0101B7]",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2032B5]",
         variant === "soft"
-          ? "bg-[#EEF0FF] px-4 py-2.5 text-[#0101B7] hover:bg-[#E2E6FF]"
-          : "px-1 py-1.5 text-[#0101B7] hover:text-[#09098E]"
+          ? "bg-[#EEF0FF] px-4 py-2.5 text-[#2032B5] hover:bg-[#E2E6FF]"
+          : "px-1 py-1.5 text-[#2032B5] hover:text-[#09098E]"
       )}
     >
       <CirclePlus className="size-[18px]" aria-hidden="true" />

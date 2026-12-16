@@ -9,7 +9,7 @@ export default function TambahButton({
   return (
     <button
       onClick={onClick}
-      className="flex items-center justify-center gap-2 rounded-xl bg-[#1006C9] px-5 py-2.5 text-sm font-semibold text-white shadow-md transition hover:bg-indigo-800"
+      className="flex items-center justify-center gap-2 rounded-xl bg-[#2032B5] px-5 py-2.5 text-sm font-semibold text-white shadow-md transition hover:bg-indigo-800"
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"

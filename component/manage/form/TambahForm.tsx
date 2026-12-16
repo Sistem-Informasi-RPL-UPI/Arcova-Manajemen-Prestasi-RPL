@@ -118,17 +118,17 @@ export default function TambahForm({ category, onBack, initial }: TambahFormProp
 
   if (berhasil !== null) {
     return (
-      <div className="min-h-[60vh] bg-[#F7F9FC] px-5 py-16">
+      <div className="min-h-[60vh] bg-[#F2F7FF] px-5 py-16">
         <div className="mx-auto max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
           <p className="text-4xl">✓</p>
           <h1 className="mt-3 text-lg font-bold text-slate-900">{isEdit ? "Perubahan tersimpan" : "Prestasi tersimpan"}</h1>
           <p className="mt-1 text-sm text-slate-500">
-            Anda memperoleh <strong className="text-[#1006C9]">{berhasil} poin</strong> dari {category.title}.
+            Anda memperoleh <strong className="text-[#2032B5]">{berhasil} poin</strong> dari {category.title}.
           </p>
           <button
             type="button"
             onClick={onBack}
-            className="mt-6 rounded-xl bg-[#1006C9] px-6 py-2.5 text-sm font-semibold text-white hover:bg-indigo-800"
+            className="mt-6 rounded-xl bg-[#2032B5] px-6 py-2.5 text-sm font-semibold text-white hover:bg-indigo-800"
           >
             Kembali ke Daftar
           </button>
@@ -138,7 +138,7 @@ export default function TambahForm({ category, onBack, initial }: TambahFormProp
   }
 
   return (
-    <div className="min-h-screen bg-[#F7F9FC] px-5 py-8 sm:px-8 lg:px-10">
+    <div className="page-shell">
       <main className="mx-auto max-w-[1200px] space-y-5">
         <button
           type="button"
@@ -151,14 +151,14 @@ export default function TambahForm({ category, onBack, initial }: TambahFormProp
         <form onSubmit={handleSubmit} noValidate className="space-y-5">
           <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             <div className="flex items-center gap-4">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#1006C9] text-2xl text-white">✥</div>
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#2032B5] text-2xl text-white">✥</div>
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-wider text-[#1006C9]">{isEdit ? "Formulir Edit Data" : "Formulir Tambah Data"}</p>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[#2032B5]">{isEdit ? "Formulir Edit Data" : "Formulir Tambah Data"}</p>
                 <h1 className="mt-1 text-lg font-bold text-slate-900 sm:text-xl">{category.title}</h1>
               </div>
             </div>
-            <div className="mt-5 flex gap-3 rounded-lg border-l-[3px] border-[#1006C9] bg-blue-50/70 p-4">
-              <span className="font-bold text-[#1006C9]">ⓘ</span>
+            <div className="mt-5 flex gap-3 rounded-lg border-l-[3px] border-[#2032B5] bg-blue-50/70 p-4">
+              <span className="font-bold text-[#2032B5]">ⓘ</span>
               <p className="text-xs leading-5 text-slate-600">
                 Lengkapi seluruh informasi dan dokumen sesuai ketentuan kategori yang dipilih. Poin dihitung otomatis
                 dari pilihan Anda.
@@ -172,7 +172,7 @@ export default function TambahForm({ category, onBack, initial }: TambahFormProp
             <div className="text-xs text-slate-500">
               {poin.ok ? (
                 <>
-                  Perkiraan poin: <strong className="text-[#1006C9]">{poin.poin}</strong>
+                  Perkiraan poin: <strong className="text-[#2032B5]">{poin.poin}</strong>
                 </>
               ) : (
                 "Poin akan dihitung setelah pilihan penentu poin diisi."
@@ -191,7 +191,7 @@ export default function TambahForm({ category, onBack, initial }: TambahFormProp
               </button>
               <button
                 type="submit"
-                className="rounded-xl bg-[#1006C9] px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-800"
+                className="rounded-xl bg-[#2032B5] px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-800"
               >
                 Periksa & Simpan
               </button>

@@ -162,7 +162,7 @@ function LogicDialog({ onClose, onSave, sources, initial }: LogicModalProps) {
             type="button"
             disabled={!canSave}
             onClick={() => onSave({ sourceFieldId: sourceId, optionId })}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#0101B7] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#0B0B8C] disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#2032B5] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#0B0B8C] disabled:cursor-not-allowed disabled:opacity-40"
           >
             <CircleCheck className="size-5" aria-hidden="true" />
             Simpan Logika

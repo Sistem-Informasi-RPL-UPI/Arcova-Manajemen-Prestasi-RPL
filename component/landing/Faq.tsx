@@ -18,11 +18,11 @@ export default function Faq() {
   return (
     <section
       id="faq"
-      className="mx-auto max-w-[1440px] scroll-mt-24 px-5 py-14 sm:px-8 lg:px-12"
+      className="mx-auto w-full max-w-[1440px] scroll-mt-24 px-5 py-10 sm:px-8 sm:py-12 lg:px-12"
     >
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_2fr]">
         <div>
-          <p className="text-xs font-bold uppercase tracking-widest text-[#1006C9]">
+          <p className="text-xs font-bold uppercase tracking-widest text-[#2032B5]">
             Bantuan &amp; Regulasi
           </p>
           <h2 className="mt-2 text-2xl font-extrabold text-slate-900 sm:text-3xl">

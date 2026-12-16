@@ -33,7 +33,7 @@ export default function DeleteConfirmModal({
                         <Trash2 size={25} className="text-red-500" />
                     </div>
 
-                    <h3 className="text-lg font-extrabold text-[#111A30]">
+                    <h3 className="text-lg font-extrabold text-[#1E293B]">
                         {deleteTarget.type === "group"
                             ? "Hapus Group?"
                             : "Hapus Kategori?"}

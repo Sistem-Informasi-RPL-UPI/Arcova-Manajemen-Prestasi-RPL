@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { LombaGridSkeleton } from "../Skeletons";
 import {
   Check,
   X,
@@ -438,7 +439,7 @@ export default function ManageLombaContent() {
   const NotificationIcon = currentNotification?.icon;
 
   return (
-    <div className="min-h-screen bg-[#F2F5FB] px-5 py-7 sm:px-8 lg:px-12">
+    <div className="min-h-screen bg-[#F2F7FF] px-5 py-7 sm:px-8 lg:px-12">
       <main className="mx-auto max-w-360 space-y-7">
         <PageHeader onTambah={handleTambah} />
 
@@ -449,9 +450,7 @@ export default function ManageLombaContent() {
         />
 
         {isLoading ? (
-          <div className="py-16 text-center text-gray-500">
-            Memuat data lomba...
-          </div>
+          <LombaGridSkeleton />
         ) : (
           <LombaGrid
             data={filteredData}

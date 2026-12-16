@@ -39,8 +39,8 @@ export default function UploadField({
           <CollapsedTitle title={field.title} />
 
           {/* Pratinjau tombol yang akan dilihat mahasiswa */}
-          <span className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#F2F3FF] px-4 py-2.5 text-sm font-semibold text-[#14143F]">
-            <CloudUpload className="size-5 text-[#0101B7]" aria-hidden="true" />
+          <span className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#F2F7FF] px-4 py-2.5 text-sm font-semibold text-[#14143F]">
+            <CloudUpload className="size-5 text-[#2032B5]" aria-hidden="true" />
             Upload Berkas / File
           </span>
         </div>
@@ -54,7 +54,7 @@ export default function UploadField({
             {acceptedFormats.map((format) => (
               <span
                 key={format}
-                className="rounded-md bg-[#E4E4FF] px-2 py-0.5 text-[11px] font-extrabold text-[#0101B7]"
+                className="rounded-md bg-[#E4E4FF] px-2 py-0.5 text-[11px] font-extrabold text-[#2032B5]"
               >
                 {format}
               </span>

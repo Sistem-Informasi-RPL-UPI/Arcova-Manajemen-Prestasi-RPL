@@ -1,4 +1,3 @@
-
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
@@ -14,6 +13,7 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "*.public.blob.vercel-storage.com",
       },
+      { protocol: "https", hostname: "kd-cibiru.upi.edu" },
     ],
   },
 
@@ -25,6 +25,7 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  serverExternalPackages: ["playwright"],
 };
 
 export default nextConfig;

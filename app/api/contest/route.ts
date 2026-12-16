@@ -1,11 +1,13 @@
 
 import { NextRequest, NextResponse } from "next/server";
-import { mkdir, writeFile, unlink } from "node:fs/promises";
-import path from "node:path";
-import { randomUUID } from "node:crypto";
 
 import { prisma } from "@/lib/prisma";
 import { requireAdminSession } from "@/lib/auth-session";
+import {
+  BlobUploadError,
+  deleteBlobFileByUrl,
+  uploadFileToBlob,
+} from "@/lib/blob-upload";
 
 // GET: Mengambil semua data contest
 export async function GET() {
@@ -113,56 +115,12 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Validasi thumbnail
-    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
-
-    if (!allowedTypes.includes(thumbnail.type)) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "Thumbnail harus berupa JPG, PNG, atau WEBP.",
-        },
-        { status: 400 }
-      );
-    }
-
-    const maxSize = 5 * 1024 * 1024;
-
-    if (thumbnail.size > maxSize) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "Ukuran thumbnail maksimal 5 MB.",
-        },
-        { status: 400 }
-      );
-    }
-
-    // Simpan thumbnail
-    const uploadDir = path.join(
-      process.cwd(),
-      "public",
-      "uploads",
-      "contest"
-    );
-
-    await mkdir(uploadDir, { recursive: true });
-
-    const extension =
-      thumbnail.type === "image/jpeg"
-        ? ".jpg"
-        : thumbnail.type === "image/png"
-          ? ".png"
-          : ".webp";
-
-    const fileName = `${randomUUID()}${extension}`;
-    filePath = path.join(uploadDir, fileName);
-
-    const buffer = Buffer.from(await thumbnail.arrayBuffer());
-
-    await writeFile(filePath, buffer);
-
-    const thumbnailPath = `/uploads/contest/${fileName}`;
+    // Upload thumbnail ke Vercel Blob & catat di tabel `files`
+    const uploaded = await uploadFileToBlob(thumbnail, {
+      folder: "contest",
+      allowedMimeTypes: ["image/jpeg", "image/png", "image/webp"],
+    });
+    filePath = uploaded.url;
 
     // Simpan data ke database
     const contest = await prisma.contest.create({
@@ -170,7 +128,7 @@ export async function POST(request: NextRequest) {
         title: title.trim(),
         deadline: deadlineDate,
         link: validLink.toString(),
-        thumbnail: thumbnailPath,
+        thumbnail: uploaded.url,
         isDisplayed: false,
       },
     });
@@ -184,9 +142,16 @@ export async function POST(request: NextRequest) {
       { status: 201 }
     );
   } catch (error) {
-    // Hapus file jika proses penyimpanan gagal
+    // Hapus blob jika proses penyimpanan gagal
     if (filePath) {
-      await unlink(filePath).catch(() => {});
+      await deleteBlobFileByUrl(filePath);
+    }
+
+    if (error instanceof BlobUploadError) {
+      return NextResponse.json(
+        { success: false, message: error.message },
+        { status: error.status }
+      );
     }
 
     console.error("POST /api/contest:", error);

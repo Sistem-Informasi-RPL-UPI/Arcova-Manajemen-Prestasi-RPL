@@ -52,12 +52,12 @@ export default function CategoryHeaderCard({
   return (
     <section className="overflow-hidden rounded-2xl border border-[#E5EAF5] bg-white shadow-[0_4px_20px_rgba(30,50,100,0.055)]">
       {/* Accent */}
-      <div className="h-1.5 bg-gradient-to-r from-[#0101B7] via-[#3C69E8] to-[#8DCCF1]" />
+      <div className="h-1.5 bg-gradient-to-r from-[#2032B5] via-[#3C69E8] to-[#8DCCF1]" />
 
       <div className="p-5 sm:p-7">
         {/* Heading */}
         <div className="mb-6 flex items-center gap-3">
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#EEF0FF] text-[#0101B7]">
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#EEF0FF] text-[#2032B5]">
             <Layers3 className="size-5" />
           </div>
 
@@ -91,7 +91,7 @@ export default function CategoryHeaderCard({
               "px-4 py-3.5 text-base font-semibold text-[#17213A]",
               "outline-none transition placeholder:font-normal placeholder:text-[#A6AEC0]",
               "hover:border-[#C9D3EB]",
-              "focus:border-[#AEBBFF] focus:bg-white focus:ring-4 focus:ring-[#0101B7]/[0.07]"
+              "focus:border-[#AEBBFF] focus:bg-white focus:ring-4 focus:ring-[#2032B5]/[0.07]"
             )}
           />
         </div>
@@ -156,7 +156,7 @@ export default function CategoryHeaderCard({
                   onClick={() => onMethodChange(item.value)}
                   className={cn(
                     "group relative flex min-h-[132px] items-start gap-3 rounded-2xl border p-4 text-left transition-all duration-200",
-                    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0101B7]",
+                    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2032B5]",
                     selected
                       ? "border-[#AEBBFF] bg-[#F1F3FF] shadow-[0_4px_15px_rgba(1,1,183,0.07)]"
                       : "border-[#E5EAF4] bg-white hover:border-[#C7D0ED] hover:bg-[#FAFBFF]"
@@ -166,8 +166,8 @@ export default function CategoryHeaderCard({
                     className={cn(
                       "flex size-10 shrink-0 items-center justify-center rounded-xl transition",
                       selected
-                        ? "bg-[#0101B7] text-white"
-                        : "bg-[#EEF0FF] text-[#0101B7] group-hover:bg-[#E4E8FF]"
+                        ? "bg-[#2032B5] text-white"
+                        : "bg-[#EEF0FF] text-[#2032B5] group-hover:bg-[#E4E8FF]"
                     )}
                   >
                     <Icon className="size-5" />
@@ -191,7 +191,7 @@ export default function CategoryHeaderCard({
                       className={cn(
                         "mt-3 inline-flex rounded-md px-2 py-1 text-[10px] font-bold uppercase tracking-wider",
                         selected
-                          ? "bg-white text-[#0101B7]"
+                          ? "bg-white text-[#2032B5]"
                           : "bg-[#F2F4F9] text-[#8993A8]"
                       )}
                     >
@@ -203,7 +203,7 @@ export default function CategoryHeaderCard({
                     className={cn(
                       "flex size-5 shrink-0 items-center justify-center rounded-full border transition",
                       selected
-                        ? "border-[#0101B7] bg-[#0101B7] text-white"
+                        ? "border-[#2032B5] bg-[#2032B5] text-white"
                         : "border-[#CCD3E2] bg-white text-transparent"
                     )}
                   >

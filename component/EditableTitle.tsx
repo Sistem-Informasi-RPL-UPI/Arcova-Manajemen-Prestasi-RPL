@@ -89,7 +89,7 @@ export default function EditableTitle({
           e.currentTarget.blur();
         }
       }}
-      className={`w-full border-b-2 border-[#0101B7] bg-transparent outline-none disabled:opacity-50 ${className}`}
+      className={`w-full border-b-2 border-[#2032B5] bg-transparent outline-none disabled:opacity-50 ${className}`}
     />
   );
 }

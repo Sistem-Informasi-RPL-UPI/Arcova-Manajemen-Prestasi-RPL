@@ -1,6 +1,7 @@
 export interface Category {
   id: string;
   name: string;
+  isDisplayed?: boolean;
 }
 
 export interface Group {
