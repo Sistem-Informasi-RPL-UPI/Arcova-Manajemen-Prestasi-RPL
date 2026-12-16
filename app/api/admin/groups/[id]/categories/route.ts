@@ -126,11 +126,17 @@ export async function POST(
             ? lastCategory.order + 1
             : 0;
 
+        const icon =
+            typeof body.icon === "string" && /^[a-z0-9-]{1,50}$/.test(body.icon)
+                ? body.icon
+                : null;
+
         const newCategory = await prisma.category.create({
             data: {
                 title: body.title.trim(),
                 groupId: id,
                 order: nextOrder,
+                icon,
                 isDisplayed:
                     typeof body.isDisplayed === "boolean"
                         ? body.isDisplayed

@@ -69,6 +69,7 @@ export default function FormBuilder({
   const [groupId, setGroupId] = useState(
     initial?.groupId ?? groups[0]?.id ?? ""
   );
+  const [icon, setIcon] = useState<FormBuilderData["icon"]>(initial?.icon ?? null);
   const [method, setMethod] = useState<CalcMethod>(
     initial?.method ?? "average"
   );
@@ -182,6 +183,7 @@ export default function FormBuilder({
   const handleSave = () => {
     onSave?.({
       title,
+      icon,
       groupId,
       method,
       fields,
@@ -319,6 +321,8 @@ export default function FormBuilder({
               <CategoryHeaderCard
                 title={title}
                 onTitleChange={setTitle}
+                icon={icon}
+                onIconChange={setIcon}
                 groups={groups}
                 groupId={groupId}
                 onGroupChange={setGroupId}

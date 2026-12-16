@@ -10,6 +10,7 @@ import {
 import { SelectBox } from "../shared";
 import type { CalcMethod, GroupOption } from "../types";
 import { cn } from "../utils";
+import IconPicker from "./IconPicker";
 
 interface CategoryHeaderCardProps {
   title: string;
@@ -19,6 +20,8 @@ interface CategoryHeaderCardProps {
   onGroupChange: (id: string) => void;
   method: CalcMethod;
   onMethodChange: (method: CalcMethod) => void;
+  icon: string | null;
+  onIconChange: (icon: string | null) => void;
 }
 
 const METHODS = [
@@ -43,6 +46,8 @@ const METHODS = [
 export default function CategoryHeaderCard({
   title,
   onTitleChange,
+  icon,
+  onIconChange,
   groups,
   groupId,
   onGroupChange,
@@ -79,21 +84,24 @@ export default function CategoryHeaderCard({
           >
             Nama Kategori <span className="text-red-500">*</span>
           </label>
-
-          <input
-            id="category-title"
-            type="text"
-            value={title}
-            onChange={(event) => onTitleChange(event.target.value)}
-            placeholder="Contoh: Program Kreativitas Mahasiswa (PKM)"
-            className={cn(
-              "w-full rounded-xl border border-[#E1E7F2] bg-[#F8FAFF]",
-              "px-4 py-3.5 text-base font-semibold text-[#17213A]",
-              "outline-none transition placeholder:font-normal placeholder:text-[#A6AEC0]",
-              "hover:border-[#C9D3EB]",
-              "focus:border-[#AEBBFF] focus:bg-white focus:ring-4 focus:ring-[#2032B5]/[0.07]"
-            )}
-          />
+        <div className="flex items-stretch gap-3">
+          <IconPicker value={icon} onChange={onIconChange} />
+        
+            <input
+              id="category-title"
+              type="text"
+              value={title}
+              onChange={(event) => onTitleChange(event.target.value)}
+              placeholder="Contoh: Program Kreativitas Mahasiswa (PKM)"
+              className={cn(
+                "w-full rounded-xl border border-[#E1E7F2] bg-[#F8FAFF]",
+                "px-4 py-3.5 text-base font-semibold text-[#17213A]",
+                "outline-none transition placeholder:font-normal placeholder:text-[#A6AEC0]",
+                "hover:border-[#C9D3EB]",
+                "focus:border-[#AEBBFF] focus:bg-white focus:ring-4 focus:ring-[#2032B5]/[0.07]"
+              )}
+            />
+          </div>
         </div>
 
         {/* Kelompok induk */}

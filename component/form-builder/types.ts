@@ -85,6 +85,7 @@ export interface FormBuilderData {
   method: CalcMethod;
   fields: BuilderField[];
   matrix: MatrixConfig;
+  icon: string | null;
 }
 
 export interface FieldCommonProps {

@@ -44,6 +44,7 @@ model Category {
   format            Json
   calculationMethod CalculationMethod @map("calculation_method")
   calculation       Json?
+  icon              String?           @db.VarChar(50)
 
   group        CategoryGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
   achievements Achievement[]
