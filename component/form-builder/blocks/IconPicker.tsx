@@ -1,6 +1,7 @@
+
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { createElement, useEffect, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
 
 import {
@@ -27,21 +28,28 @@ export default function IconPicker({ value, onChange }: IconPickerProps) {
     if (!open) return;
 
     const onPointerDown = (event: MouseEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+      if (!rootRef.current?.contains(event.target as Node)) {
+        setOpen(false);
+      }
     };
+
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") setOpen(false);
     };
 
     document.addEventListener("mousedown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
+
     return () => {
       document.removeEventListener("mousedown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [open]);
 
-  const Current = getCategoryIcon(value);
+  const currentIcon = createElement(getCategoryIcon(value), {
+    className: "size-6",
+    "aria-hidden": true,
+  });
 
   return (
     <div ref={rootRef} className="relative shrink-0">
@@ -59,9 +67,13 @@ export default function IconPicker({ value, onChange }: IconPickerProps) {
           open && "border-[#AEBBFF] bg-white ring-4 ring-[#0101B7]/[0.07]"
         )}
       >
-        <Current className="size-6" aria-hidden="true" />
+        {currentIcon}
+
         <ChevronDown
-          className={cn("size-4 text-[#8993AE] transition", open && "rotate-180")}
+          className={cn(
+            "size-4 text-[#8993AE] transition",
+            open && "rotate-180"
+          )}
           aria-hidden="true"
         />
       </button>
@@ -79,6 +91,7 @@ export default function IconPicker({ value, onChange }: IconPickerProps) {
           <div className="grid max-h-64 grid-cols-6 gap-1.5 overflow-y-auto pr-1">
             {CATEGORY_ICONS.map(({ key, label, icon: Icon }) => {
               const selected = key === value;
+
               return (
                 <button
                   key={key}
@@ -97,7 +110,10 @@ export default function IconPicker({ value, onChange }: IconPickerProps) {
                       : "text-[#56617B] hover:bg-[#EEF0FF] hover:text-[#0101B7]"
                   )}
                 >
-                  <Icon className="size-5" aria-hidden="true" />
+                  {createElement(Icon, {
+                    className: "size-5",
+                    "aria-hidden": true,
+                  })}
                 </button>
               );
             })}

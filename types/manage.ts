@@ -24,6 +24,7 @@ export interface CategoryField {
 export interface Category {
   id: string;
   title: string;
+  icon?: string | null;
   format: Record<string, CategoryField>;
   calculationMethod: string;
   calculation: unknown;

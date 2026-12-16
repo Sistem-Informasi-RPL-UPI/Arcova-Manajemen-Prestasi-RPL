@@ -22,8 +22,8 @@ async function TopDanLomba() {
   return (
     <>
       <Top10 students={top10} />
-      <BeritaSection items={berita} />
       <LombaSection items={lomba} />
+      <BeritaSection items={berita} />
     </>
   );
 }

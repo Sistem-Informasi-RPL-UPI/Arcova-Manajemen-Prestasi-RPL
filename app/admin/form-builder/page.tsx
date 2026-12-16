@@ -64,7 +64,6 @@ function BuilderLoader() {
 
   useEffect(() => {
     let ignore = false;
-    setError(null);
 
     async function load() {
       try {
