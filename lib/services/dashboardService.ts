@@ -23,7 +23,7 @@ export async function getDashboardData(
           full_name: true,
           angkatan: true,
           email: true,
-          photoUrl: true,
+          profilePict: true,
         },
       },
     },
@@ -70,17 +70,20 @@ export async function getDashboardData(
       nama: mhs.mahasiswa.full_name,
       angkatan: Number(mhs.mahasiswa.angkatan),
     },
+
     categories: categories.map((c) => ({
       id: c.id,
       nama: c.title,
       groupId: c.group.id,
       groupNama: c.group.title,
     })),
+
     rows: achievements.map((a) => ({
       poin: a.poin,
       tanggal: `${a.identifierMonth}-01`,
       categoryId: a.categoryId,
     })),
+
     tahun: year,
   });
 
@@ -89,7 +92,7 @@ export async function getDashboardData(
     mahasiswa: {
       ...dashboard.mahasiswa,
       email: mhs.mahasiswa.email,
-      foto: mhs.mahasiswa.photoUrl,
+      foto: mhs.mahasiswa.profilePict,
     },
   };
 }
