@@ -1,31 +1,22 @@
-import { createHash } from "node:crypto";
-import { mkdir, readdir, unlink, writeFile } from "node:fs/promises";
+import { writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import * as cheerio from "cheerio";
-import { chromium, type BrowserContext } from "playwright";
-import { prisma } from "@/lib/prisma";
-import type { Berita } from "@/types/landing";
+import type { BrowserContext } from "playwright-core";
+import { saveBerita, uploadImage } from "@/lib/berita-storage";
+import { openBrowser } from "@/lib/browser";
 import { DEFAULT_LIMIT } from "@/lib/scraper-config";
+import type { Berita } from "@/types/landing";
 
 const SOURCE_URL =
   "https://kd-cibiru.upi.edu/index.php?option=com_sppagebuilder&view=page&id=40";
-const PUBLIC_DIR = path.join(process.cwd(), "public", "berita");
-const PUBLIC_URL = "/berita";
 const EXCERPT_MAX = 380;
 const DETAIL_CONCURRENCY = 3;
-const IMAGE_CONCURRENCY = 4;
+// Di Vercel memori terbatas dan upload berjalan paralel, jadi dibuat kecil.
+const IMAGE_CONCURRENCY = 2;
 
-// false = jendela Chrome terbuka sebentar. Cloudflare jauh lebih jarang memblok mode ini.
-const HEADLESS = false;
-
-// Di luar folder proyek, supaya file watcher Next/Turbopack tidak ikut memantau profil Chrome.
-const PROFILE_DIR = path.join(os.homedir(), ".rpl-scraper-profile");
 const DEBUG_FILE = path.join(os.tmpdir(), "rpl-scraper-debug.html");
-const DETAIL_DEBUG_FILE = path.join(
-  os.tmpdir(),
-  "rpl-scraper-detail-debug.html",
-);
+const DETAIL_DEBUG_FILE = path.join(os.tmpdir(), "rpl-scraper-detail-debug.html");
 
 export type Progress = {
   id: string;
@@ -35,25 +26,6 @@ export type Progress = {
 };
 
 /* ------------------------------ browser ------------------------------ */
-
-async function openBrowser() {
-  const options = {
-    headless: HEADLESS,
-    locale: "id-ID",
-    viewport: { width: 1366, height: 800 },
-    args: ["--disable-blink-features=AutomationControlled"],
-  };
-  // Profil tetap: cookie Cloudflare yang sudah lolos dipakai lagi di run berikutnya.
-  // Pakai Google Chrome yang terpasang bila ada, kalau tidak pakai Chromium bawaan Playwright.
-  try {
-    return await chromium.launchPersistentContext(PROFILE_DIR, {
-      ...options,
-      channel: "chrome",
-    });
-  } catch {
-    return await chromium.launchPersistentContext(PROFILE_DIR, options);
-  }
-}
 
 async function fetchHtml(context: BrowserContext, url: string) {
   const page = await context.newPage();
@@ -73,7 +45,7 @@ async function fetchHtml(context: BrowserContext, url: string) {
     } catch {
       throw new Error(
         `Halaman asli tidak termuat dalam 60 detik (judul: "${await page.title()}", HTTP ${res?.status()}). ` +
-          "Jika ada kotak verifikasi Cloudflare di jendela browser, selesaikan lalu jalankan lagi.",
+          "Kemungkinan diblokir Cloudflare.",
       );
     }
     return await page.content();
@@ -174,16 +146,16 @@ async function fetchExcerpt(context: BrowserContext, url: string) {
   const html = await fetchHtml(context, url);
   const $ = cheerio.load(html);
 
-  let body = $('[itemprop="articleBody"], .com-content-article__body').first();
+  const body = $('[itemprop="articleBody"], .com-content-article__body').first();
   let text = cleanText($, body);
 
   if (!text) {
     // Cadangan: gabungkan paragraf yang cukup panjang di area konten utama.
-    const paragraphs = $("#sp-component p")
+    text = $("#sp-component p")
       .map((_, p) => cleanText($, $(p)))
       .get()
-      .filter((t) => t.length > 40);
-    text = paragraphs.join(" ");
+      .filter((t) => t.length > 40)
+      .join(" ");
   }
 
   if (!text) {
@@ -195,76 +167,17 @@ async function fetchExcerpt(context: BrowserContext, url: string) {
 
 /* ------------------------------- gambar ------------------------------- */
 
-const IMAGE_EXT: Record<string, string> = {
-  "image/webp": ".webp",
-  "image/jpeg": ".jpg",
-  "image/png": ".png",
-  "image/gif": ".gif",
-  "image/avif": ".avif",
-};
-
 /**
- * Server kampus memblok hotlink (HTTP 403 dari domain lain), jadi gambar diunduh
- * lewat sesi browser yang sama dan disimpan di public/berita/.
+ * Server kampus memblok hotlink, jadi gambar diambil lewat sesi browser
+ * yang sama lalu diunggah ke Vercel Blob.
  */
-export async function downloadImage(
-  context: BrowserContext,
-  remoteUrl: string,
-  index: number,
-) {
-  const url = new URL(remoteUrl).href; // URL ter-encode yang valid untuk request
-  const res = await context.request.get(url, {
+async function copyImage(context: BrowserContext, remoteUrl: string) {
+  const res = await context.request.get(new URL(remoteUrl).href, {
     headers: { Referer: SOURCE_URL },
     timeout: 30_000,
   });
   if (!res.ok()) throw new Error(`HTTP ${res.status()}`);
-
-  const body = await res.body();
-  const type = (res.headers()["content-type"] ?? "").split(";")[0].trim();
-  if (!type.startsWith("image/"))
-    throw new Error(`Bukan gambar (${type || "tipe tidak diketahui"})`);
-
-  const ext =
-    IMAGE_EXT[type] ?? (path.extname(new URL(url).pathname) || ".jpg");
-  // Hash di nama file agar cache next/image tidak menyajikan gambar lama.
-  const hash = createHash("sha1").update(body).digest("hex").slice(0, 8);
-  const name = `berita-${index + 1}-${hash}${ext}`;
-
-  await mkdir(PUBLIC_DIR, { recursive: true });
-  await writeFile(path.join(PUBLIC_DIR, name), body);
-  return `${PUBLIC_URL}/${name}`;
-}
-
-/** Hapus gambar berita dari run sebelumnya yang tidak dipakai lagi. */
-export async function removeStaleImages(keep: string[]) {
-  const files = await readdir(PUBLIC_DIR).catch(() => [] as string[]);
-  await Promise.all(
-    files
-      .filter(
-        (f) => f.startsWith("berita-") && !keep.includes(`${PUBLIC_URL}/${f}`),
-      )
-      .map((f) => unlink(path.join(PUBLIC_DIR, f)).catch(() => {})),
-  );
-}
-
-/* ------------------------------ database ------------------------------ */
-
-/** Menyimpan seluruh hasil scraping berita ke tabel `berita` di database. */
-async function saveBerita(items: Berita[]) {
-  await prisma.$transaction(async (tx) => {
-    await tx.berita.deleteMany();
-    if (items.length > 0) {
-      await tx.berita.createMany({
-        data: items.map((item, index) => ({
-          title: item.title,
-          excerpt: item.excerpt,
-          image: item.image || null,
-          url: item.url,
-          order: index,
-        })),
-      });
-    }
-  });
+  return uploadImage(await res.body(), res.headers()["content-type"] ?? "");
 }
 
 /* ------------------------------- runner ------------------------------- */
@@ -341,7 +254,7 @@ export async function runScraper(
     });
   }
 
-  const context = await step("browser", "Membuka browser", openBrowser);
+  const context = await step("browser", "Membuka browser", () => openBrowser("id-ID"));
   try {
     const html = await step(
       "fetch",
@@ -357,7 +270,7 @@ export async function runScraper(
         if (cards.length === 0) {
           await writeFile(DEBUG_FILE, html, "utf8");
           throw new Error(
-            `Tidak ada kartu berita (judul halaman: "${cheerio.load(html)("title").text().trim()}"). HTML yang diterima disimpan di ${DEBUG_FILE}`,
+            `Tidak ada kartu berita (judul halaman: "${cheerio.load(html)("title").text().trim()}").`,
           );
         }
         return { ...pickLatest(cards, limit), total: cards.length };
@@ -367,9 +280,7 @@ export async function runScraper(
           `${picked.length} dari ${total} berita dipilih (terbaru lebih dulu)`,
         ];
         if (picked.length < limit)
-          notes.push(
-            `diminta ${limit}, hanya ${picked.length} yang punya gambar`,
-          );
+          notes.push(`diminta ${limit}, hanya ${picked.length} yang punya gambar`);
         if (skipped > 0) notes.push(`${skipped} berita tanpa gambar dilewati`);
         return notes.join("; ");
       },
@@ -398,25 +309,23 @@ export async function runScraper(
         failed: noBody,
         detail: noBody
           ? `${noBody} berita memakai ringkasan dari halaman daftar` +
-            (detailError
-              ? `. Contoh error: ${detailError}`
-              : `. HTML halaman detail disimpan di ${DETAIL_DEBUG_FILE}`)
+            (detailError ? `. Contoh error: ${detailError}` : "")
           : undefined,
       }),
     );
 
-    // Gambar diunduh ke public/berita/. Gagal unduh tidak menghentikan proses.
+    // Gambar diunggah ke Blob. Gagal satu gambar tidak menghentikan proses.
     let imageFailed = 0;
     let imageError = "";
     await batch(
       "image",
-      "Mengunduh gambar",
+      "Mengunggah gambar",
       items,
       IMAGE_CONCURRENCY,
-      async (item, i) => {
+      async (item) => {
         if (!item.image) return;
         try {
-          item.image = await downloadImage(context, item.image, i);
+          item.image = await copyImage(context, item.image);
         } catch (error) {
           imageFailed++;
           imageError ||= errorMessage(error);
@@ -425,12 +334,9 @@ export async function runScraper(
       () => ({
         failed: imageFailed,
         detail: imageFailed
-          ? `${imageFailed} gambar gagal diunduh, memakai URL asli. Contoh error: ${imageError}`
+          ? `${imageFailed} gambar gagal diunggah, memakai URL asli. Contoh error: ${imageError}`
           : undefined,
       }),
-    );
-    await removeStaleImages(
-      items.map((item) => item.image).filter((img): img is string => Boolean(img)),
     );
 
     await step("save", `Menyimpan ${items.length} berita ke database`, () =>
