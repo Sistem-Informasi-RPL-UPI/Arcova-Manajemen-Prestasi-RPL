@@ -25,9 +25,16 @@ const nextConfig: NextConfig = {
       },
     },
   },
-  serverExternalPackages: ["@sparticuz/chromium", "playwright-core", "playwright"],
+  serverExternalPackages: [
+    "@sparticuz/chromium",
+    "playwright-core",
+    "playwright",
+  ],
   outputFileTracingIncludes: {
-    "/api/scrape": ["./node_modules/@sparticuz/chromium/bin/**"],
+    "/api/scrape": [
+      "./node_modules/@sparticuz/chromium/bin/**",
+      "./node_modules/playwright-core/**",
+    ],
   },
 };
 
