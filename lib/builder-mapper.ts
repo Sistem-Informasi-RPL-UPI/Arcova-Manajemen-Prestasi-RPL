@@ -25,6 +25,7 @@ export interface ApiCategory {
   format: Record<string, unknown> | null;
   calculationMethod: "Matrix" | "Average";
   calculation: unknown | null;
+  icon: string | null;
 }
 
 /** Group dari API -> pilihan dropdown builder */
@@ -41,6 +42,7 @@ export function toGroupOptions(groups: ApiGroup[]): GroupOption[] {
 export function emptyBuilder(groupId: string): FormBuilderData {
   return {
     title: "",
+    icon: null,
     groupId,
     method: "average",
     fields: [],
@@ -179,14 +181,26 @@ export function toPayload(data: FormBuilderData) {
       calc[r.label] = {};
       for (const c of m.columns) calc[r.label][c.label] = m.values?.[r.id]?.[c.id] ?? 0;
     }
-    return { title: data.title.trim(), format, calculationMethod: "Matrix" as const, calculation: calc };
+    return {
+      title: data.title.trim(),
+      icon: data.icon ?? null,
+      format,
+      calculationMethod: "Matrix" as const,
+      calculation: calc,
+    };
   }
 
   // Average: dropdown yang punya poin ikut dihitung (rata-rata, dibulatkan ke atas).
   const items = data.fields
     .filter((f) => f.type === "dropdown" && f.options.some((o) => (o.points ?? 0) > 0))
     .map((f) => f.title.trim());
-  return { title: data.title.trim(), format, calculationMethod: "Average" as const, calculation: { items } };
+  return {
+    title: data.title.trim(),
+    icon: data.icon ?? null,
+    format,
+    calculationMethod: "Average" as const,
+    calculation: { items },
+  };
 }
 
 /* ------------------------------ API -> builder ----------------------------- */
@@ -270,6 +284,7 @@ export function toBuilder(c: ApiCategory): FormBuilderData {
 
   return {
     title: c.title,
+    icon: c.icon ?? null,
     groupId: c.groupId,
     method: hasMatrix ? "matrix" : "average",
     fields: fieldsFromFormat(raw),

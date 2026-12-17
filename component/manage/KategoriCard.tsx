@@ -1,9 +1,13 @@
 
+"use client";
+
+import { createElement } from "react";
 import type { Category } from "@/types/manage";
+import { getCategoryIcon } from "@/lib/category-icons";
 
 interface KategoriCardProps {
   category: Category;
-  icon: string;
+  icon: string | null;
   isActive: boolean;
   onClick: () => void;
 }
@@ -14,6 +18,14 @@ export default function KategoriCard({
   isActive,
   onClick,
 }: KategoriCardProps) {
+  const categoryIcon = createElement(
+    getCategoryIcon(icon),
+    {
+      className: "size-5",
+      "aria-hidden": true,
+    }
+  );
+
   return (
     <button
       type="button"
@@ -26,13 +38,13 @@ export default function KategoriCard({
     >
       <div className="flex w-full items-center justify-between">
         <div
-          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-xl font-bold ${
+          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${
             isActive
               ? "bg-[#FFD45A] text-[#2032B5]"
               : "bg-blue-50 text-blue-700"
           }`}
         >
-          {icon}
+          {categoryIcon}
         </div>
 
         <span

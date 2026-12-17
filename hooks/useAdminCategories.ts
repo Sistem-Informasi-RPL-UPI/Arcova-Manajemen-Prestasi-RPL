@@ -114,6 +114,7 @@ export default function useAdminCategories() {
                             (category: any, categoryIndex: number) => ({
                                 id: category.id,
                                 name: category.title,
+                                icon: category.icon,
                                 displayId: `${code}.${String(
                                     categoryIndex + 1
                                 ).padStart(2, "0")}`,

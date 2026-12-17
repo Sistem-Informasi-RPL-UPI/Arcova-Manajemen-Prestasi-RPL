@@ -7,6 +7,7 @@ export async function GET() {
   try {
     const auth = await requireAuthSession();
     if (auth.errorResponse) return auth.errorResponse;
+
     const nim = auth.user.subtitle;
 
     const categories = await prisma.category.findMany({
@@ -14,6 +15,7 @@ export async function GET() {
       select: {
         id: true,
         title: true,
+        icon: true,
         format: true,
         calculationMethod: true,
         calculation: true,

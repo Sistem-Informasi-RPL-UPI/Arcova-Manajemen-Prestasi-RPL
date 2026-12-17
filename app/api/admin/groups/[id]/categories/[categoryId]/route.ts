@@ -22,7 +22,7 @@ export async function PUT(
         const { id, categoryId } = await params;
         const body = await request.json();
 
-        const { title, format, calculationMethod, calculation, isDisplayed } = body;
+        const { title, format, calculationMethod, calculation, isDisplayed, icon } = body;
 
         const existingCategory = await prisma.category.findFirst({
             where: {
@@ -80,6 +80,17 @@ export async function PUT(
             );
         }
 
+        if (
+            icon !== undefined &&
+            icon !== null &&
+            (typeof icon !== "string" || !/^[a-z0-9-]{1,50}$/.test(icon))
+        ) {
+            return NextResponse.json(
+                { success: false, message: "Ikon tidak valid" },
+                { status: 400 }
+            );
+        }
+
         const updatedCategory = await prisma.category.update({
             where: {
                 id: categoryId,
@@ -99,6 +110,7 @@ export async function PUT(
                             ? Prisma.DbNull
                             : (calculation as Prisma.InputJsonValue),
                 }),
+                ...(icon !== undefined && { icon }),
             },
         });
 

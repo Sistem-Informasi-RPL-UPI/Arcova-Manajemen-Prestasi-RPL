@@ -10,12 +10,6 @@ interface SecKategoriProps {
   onSelectCategory: (id: string) => void;
 }
 
-const categoryIcons: Record<string, string> = {
-  "Harga Satuan Pengalaman Belajar dari Kompetensi": "✥",
-  "Pengakuan Jabatan dalam Organisasi": "♙",
-  "Sertifikat Kompetensi Kerja": "▤",
-};
-
 export default function SecKategori({
   categories,
   selectedCategory,
@@ -27,7 +21,6 @@ export default function SecKategori({
         Kategori Pengalaman Belajar & Rekognisi
       </h2>
 
-      {/* Satu baris, 5 kartu terlihat; kategori tambahan digeser ke kanan/kiri. */}
       <div
         role="region"
         aria-label="Daftar kategori"
@@ -35,10 +28,13 @@ export default function SecKategori({
         className="flex snap-x snap-proximity gap-4 overflow-x-auto px-1 pb-3 pt-1 [scrollbar-width:thin]"
       >
         {categories.map((category) => (
-          <div key={category.id} className="flex w-[calc((100%-4rem)/5)] min-w-[220px] shrink-0 snap-start">
+          <div
+            key={category.id}
+            className="flex w-[calc((100%-4rem)/5)] min-w-[220px] shrink-0 snap-start"
+          >
             <KategoriCard
               category={category}
-              icon={categoryIcons[category.title] ?? "✥"}
+              icon={category.icon ?? null}
               isActive={selectedCategory === category.id}
               onClick={() => onSelectCategory(category.id)}
             />

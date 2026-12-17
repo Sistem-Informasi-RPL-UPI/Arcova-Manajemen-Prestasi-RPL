@@ -10,10 +10,13 @@ import {
 import { SelectBox } from "../shared";
 import type { CalcMethod, GroupOption } from "../types";
 import { cn } from "../utils";
+import IconPicker from "./IconPicker";
 
 interface CategoryHeaderCardProps {
   title: string;
   onTitleChange: (value: string) => void;
+  icon: string | null;
+  onIconChange: (icon: string | null) => void;
   groups: GroupOption[];
   groupId: string;
   onGroupChange: (id: string) => void;
@@ -43,6 +46,8 @@ const METHODS = [
 export default function CategoryHeaderCard({
   title,
   onTitleChange,
+  icon,
+  onIconChange,
   groups,
   groupId,
   onGroupChange,
@@ -50,9 +55,9 @@ export default function CategoryHeaderCard({
   onMethodChange,
 }: CategoryHeaderCardProps) {
   return (
-    <section className="overflow-hidden rounded-2xl border border-[#E5EAF5] bg-white shadow-[0_4px_20px_rgba(30,50,100,0.055)]">
+    <section className="rounded-2xl border border-[#E5EAF5] bg-white shadow-[0_4px_20px_rgba(30,50,100,0.055)]">
       {/* Accent */}
-      <div className="h-1.5 bg-gradient-to-r from-[#2032B5] via-[#3C69E8] to-[#8DCCF1]" />
+      <div className="h-1.5 rounded-t-2xl bg-gradient-to-r from-[#2032B5] via-[#3C69E8] to-[#8DCCF1]" />
 
       <div className="p-5 sm:p-7">
         {/* Heading */}
@@ -71,7 +76,7 @@ export default function CategoryHeaderCard({
           </div>
         </div>
 
-        {/* Nama kategori */}
+        {/* Nama kategori + ikon */}
         <div className="mb-6">
           <label
             htmlFor="category-title"
@@ -80,20 +85,24 @@ export default function CategoryHeaderCard({
             Nama Kategori <span className="text-red-500">*</span>
           </label>
 
-          <input
-            id="category-title"
-            type="text"
-            value={title}
-            onChange={(event) => onTitleChange(event.target.value)}
-            placeholder="Contoh: Program Kreativitas Mahasiswa (PKM)"
-            className={cn(
-              "w-full rounded-xl border border-[#E1E7F2] bg-[#F8FAFF]",
-              "px-4 py-3.5 text-base font-semibold text-[#17213A]",
-              "outline-none transition placeholder:font-normal placeholder:text-[#A6AEC0]",
-              "hover:border-[#C9D3EB]",
-              "focus:border-[#AEBBFF] focus:bg-white focus:ring-4 focus:ring-[#2032B5]/[0.07]"
-            )}
-          />
+          <div className="flex items-stretch gap-3">
+            <IconPicker value={icon} onChange={onIconChange} />
+
+            <input
+              id="category-title"
+              type="text"
+              value={title}
+              onChange={(event) => onTitleChange(event.target.value)}
+              placeholder="Contoh: Program Kreativitas Mahasiswa (PKM)"
+              className={cn(
+                "w-full rounded-xl border border-[#E1E7F2] bg-[#F8FAFF]",
+                "px-4 py-3.5 text-base font-semibold text-[#17213A]",
+                "outline-none transition placeholder:font-normal placeholder:text-[#A6AEC0]",
+                "hover:border-[#C9D3EB]",
+                "focus:border-[#AEBBFF] focus:bg-white focus:ring-4 focus:ring-[#2032B5]/[0.07]"
+              )}
+            />
+          </div>
         </div>
 
         {/* Kelompok induk */}

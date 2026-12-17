@@ -16,6 +16,8 @@ export async function getLandingData(): Promise<LandingData> {
           select: {
             full_name: true,
             angkatan: true,
+            profilePict: true,
+            email:true,
           },
         },
         achievements: {
@@ -44,7 +46,9 @@ export async function getLandingData(): Promise<LandingData> {
       profileId: m.id,
       nim: m.nim,
       name: m.mahasiswa.full_name,
+      email: m.mahasiswa.email,
       angkatan: Number(m.mahasiswa.angkatan),
+      photoUrl: m.mahasiswa.profilePict,
       totalPoin: m.achievements.reduce((sum, a) => sum + a.poin, 0),
       jumlahPortofolio: m.achievements.length,
     }))

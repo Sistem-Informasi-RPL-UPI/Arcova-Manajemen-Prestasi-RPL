@@ -9,9 +9,12 @@ export interface TopStudent {
   profileId: string;
   nim: string;
   name: string;
+  email?: string | null;
   angkatan: number;
   totalPoin: number;
   jumlahPortofolio: number;
+  /** URL foto profil mahasiswa. */
+  photoUrl?: string | null;
 }
 
 export interface Berita {
