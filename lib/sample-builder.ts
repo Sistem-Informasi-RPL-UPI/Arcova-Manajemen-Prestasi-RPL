@@ -31,6 +31,7 @@ const base = {
 
 export const sampleBuilder: FormBuilderData = {
   title: "Program Kreativitas Mahasiswa (PKM)",
+  icon: null, 
   groupId: "A",
   method: "average",
   fields: [
